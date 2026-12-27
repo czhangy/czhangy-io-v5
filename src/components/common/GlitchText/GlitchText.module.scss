@@ -15,13 +15,13 @@
 
             &::before {
                 animation: glitch-1 5s var(--glitch-delay, 0s) infinite;
-                color: #cc44ff;
+                color: #c4f;
             }
 
             &::after {
                 animation: glitch-2 5s calc(var(--glitch-delay, 0s) + 0.15s)
                     infinite;
-                color: #5533ff;
+                color: #53f;
             }
         }
     }
