@@ -15,22 +15,26 @@
     .session-badge {
         @include mono-label;
 
-        align-items: center;
-        background: $surface;
-        border: 1px solid $border-subtle;
-        border-radius: 0.5rem;
-        box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
-        color: $text-mid;
-        display: flex;
-        font-size: 0.8rem;
-        height: 3.25rem;
-        justify-content: center;
-        letter-spacing: 0.1em;
-        padding: 0 1.25rem;
+        color: $accent;
+        font-size: 1.25rem;
+        letter-spacing: 0.2em;
         white-space: nowrap;
 
         @media (width <= 768px) {
-            height: 2.75rem;
+            font-size: 1rem;
+        }
+    }
+
+    .preview-toggle {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+
+        &--active {
+            .session-badge {
+                color: $text-dim;
+            }
         }
     }
 

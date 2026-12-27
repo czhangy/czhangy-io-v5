@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { useSession } from '@/lib/context/SessionContext';
 import HomeIcon from '@/lib/icons/HomeIcon';
 import { Key } from '@/lib/static/enums';
@@ -16,7 +17,7 @@ const Navbar: React.FC = () => {
     // -------------------------------------------------------------------------
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const { isLoggedIn, role } = useSession();
+    const { isLoggedIn, role, isPreviewing } = useSession();
     const pathname = usePathname();
 
     // -------------------------------------------------------------------------
@@ -24,6 +25,16 @@ const Navbar: React.FC = () => {
     // -------------------------------------------------------------------------
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
+
+    // -------------------------------------------------------------------------
+    // HANDLERS
+    // -------------------------------------------------------------------------
+
+    // A full reload so no component keeps state from the previous view
+    const handleBadgeClick = (): void => {
+        AuthHelpers.setPreview(!isPreviewing);
+        window.location.reload();
+    };
 
     // -------------------------------------------------------------------------
     // RENDERING
@@ -35,11 +46,20 @@ const Navbar: React.FC = () => {
         pathname
     );
 
-    const badgeLabel: string | null = isLoggedIn
-        ? role === 'ADMIN'
-            ? 'ADMIN'
-            : 'USER'
-        : null;
+    const isAdmin: boolean = isPreviewing || role === 'ADMIN';
+    const badgeLabel: string | null = isAdmin
+        ? 'ADMIN'
+        : isLoggedIn
+          ? 'USER'
+          : null;
+
+    const badge: React.ReactNode = badgeLabel ? (
+        <GlitchText
+            as="span"
+            text={badgeLabel}
+            className={styles['session-badge']}
+        />
+    ) : null;
 
     // -------------------------------------------------------------------------
     // EFFECTS
@@ -76,9 +96,19 @@ const Navbar: React.FC = () => {
 
     return (
         <div className={styles.navbar}>
-            {badgeLabel ? (
-                <span className={styles['session-badge']}>{badgeLabel}</span>
-            ) : null}
+            {isAdmin ? (
+                <button
+                    type="button"
+                    className={`${styles['preview-toggle']} ${isPreviewing ? styles['preview-toggle--active'] : ''}`}
+                    onClick={handleBadgeClick}
+                    aria-label="Preview logged out site"
+                    aria-pressed={isPreviewing}
+                >
+                    {badge}
+                </button>
+            ) : (
+                badge
+            )}
             <div ref={containerRef} className={styles['global-nav']}>
                 <Link href="/" className={styles['home-link']}>
                     <HomeIcon />

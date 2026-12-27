@@ -195,7 +195,7 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     return (
         <div className={styles['cardistry-content']}>
             <Controls
-                backLink={{ href: '/status', label: '← Back to Status' }}
+                backLink={{ href: '/', label: '← Back to Home' }}
                 search={{
                     value: searchQuery,
                     placeholder: 'Search moves...',

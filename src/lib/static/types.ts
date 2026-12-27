@@ -43,15 +43,6 @@ export type Log = {
     updatedAt: string;
 };
 
-export type Job = {
-    id: number;
-    company: string;
-    title: string;
-    startDate: string;
-    endDate: string | null;
-    logo: string;
-};
-
 // External API responses
 export type SpotifyResponse = {
     name: string;
@@ -115,14 +106,6 @@ export type Project = {
 };
 
 export type CreateProjectParams = Omit<Project, 'id'>;
-
-export type CreateJobParams = {
-    company: string;
-    title: string;
-    startDate: string;
-    endDate: string | null;
-    logo: string;
-};
 
 export type CreateLogParams = {
     title: string;

@@ -1,7 +1,7 @@
 import Footer from '@/components/layout/Footer/Footer';
 import Navbar from '@/components/layout/Navbar/Navbar';
 import SessionProvider from '@/lib/context/SessionContext';
-import { SESSION_COOKIE } from '@/lib/static/constants';
+import { PREVIEW_COOKIE, SESSION_COOKIE } from '@/lib/static/constants';
 import '@/lib/styles/globals.scss';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
@@ -33,7 +33,11 @@ export default async function RootLayout({
 }>) {
     const cookieStore = await cookies();
     const token = cookieStore.get(SESSION_COOKIE)?.value;
-    const session = token ? await AuthHelpers.verifyToken(token) : null;
+    const role = token ? await AuthHelpers.verifyToken(token) : null;
+    const viewRole = AuthHelpers.getViewRole(
+        role,
+        cookieStore.get(PREVIEW_COOKIE)?.value
+    );
 
     return (
         <html
@@ -41,7 +45,11 @@ export default async function RootLayout({
             className={`${geistSans.variable} ${geistMono.variable}`}
         >
             <body>
-                <SessionProvider isLoggedIn={!!session} role={session}>
+                <SessionProvider
+                    isLoggedIn={!!viewRole}
+                    role={viewRole}
+                    isPreviewing={role !== viewRole}
+                >
                     <div className="page-bg" />
                     <Navbar />
                     <main className="page-main">{children}</main>

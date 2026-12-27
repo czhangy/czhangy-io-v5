@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SESSION_COOKIE } from '@/lib/static/constants';
+import { PREVIEW_COOKIE, SESSION_COOKIE } from '@/lib/static/constants';
 import { prisma } from '@/lib/static/prisma';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
 
@@ -30,6 +30,7 @@ export const POST = async (request: NextRequest) => {
                 token,
                 AuthHelpers.getSessionCookieOptions()
             );
+            response.cookies.delete(PREVIEW_COOKIE);
 
             return response;
         }

@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 > This description should be updated as the project is built out further.
 
-czhangy-io is Charles Zhang's personal site, designed with a pseudo-video game aesthetic. Planned pages include a job history/experience page, a blog, and potentially other sections typical of a developer portfolio — all presented through a game-inspired UI theme.
+czhangy-io is Charles Zhang's personal site, designed with a pseudo-video game aesthetic. Planned pages include a blog, and potentially other sections typical of a developer portfolio — all presented through a game-inspired UI theme.
 
 ## Commands
 
@@ -76,7 +76,7 @@ src/components/
     LibraryPage.module.scss
 ```
 
-**Domain directories** (`src/components/status/`, `src/components/career/`, etc.) exist only for shared child components used by pages in that feature area. They never contain page components.
+**Domain directories** (`src/components/layout/`, etc.) exist only for shared child components used by pages in that feature area. They never contain page components.
 
 **Component co-location**: If a child component is only used by a single parent component, place its directory inside the parent's directory rather than as a sibling. Components used by multiple parents live at the nearest shared ancestor level.
 

@@ -5,6 +5,7 @@ import {
     AUTH_ROUTES,
     LOGGED_OUT_NAV_ITEMS,
     NAV_ITEMS,
+    PREVIEW_COOKIE,
     SESSION_MAX_AGE,
     SESSION_REFRESH_AFTER,
 } from '@/lib/static/constants';
@@ -78,6 +79,21 @@ export default class AuthHelpers {
         } catch {
             return null;
         }
+    };
+
+    // The role the site should render for: admins previewing the logged out
+    // site are treated as visitors. API authorization is unaffected.
+    static getViewRole = (
+        role: UserRole | null,
+        previewCookie: string | undefined
+    ): UserRole | null => {
+        return role === 'ADMIN' && previewCookie ? null : role;
+    };
+
+    // Client only. Lasts until toggled off, login, or the browser closes.
+    static setPreview = (enabled: boolean): void => {
+        const expiry = enabled ? '' : '; max-age=0';
+        document.cookie = `${PREVIEW_COOKIE}=1; path=/; samesite=lax${expiry}`;
     };
 
     static isProtectedRoute = (href: string): boolean => {

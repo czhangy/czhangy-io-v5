@@ -139,7 +139,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     return (
         <div className={styles['games-content']}>
             <Controls
-                backLink={{ href: '/status', label: '← Back to Status' }}
+                backLink={{ href: '/', label: '← Back to Home' }}
                 search={{
                     value: searchQuery,
                     placeholder: 'Search games...',

@@ -5,7 +5,7 @@ export default class SpotifyHelpers {
     // PRIVATE
     // -------------------------------------------------------------------------
 
-    private static async getAccessToken(): Promise<string> {
+    private static async getAccessToken(): Promise<string | null> {
         const basic = Buffer.from(
             `${process.env.SPOTIFY_CLIENT_ID}:${process.env.SPOTIFY_CLIENT_SECRET}`
         ).toString('base64');
@@ -23,6 +23,13 @@ export default class SpotifyHelpers {
             cache: 'no-store',
         });
 
+        if (!response.ok) {
+            console.error(
+                `Spotify token refresh failed (${response.status}): ${await response.text()}`
+            );
+            return null;
+        }
+
         const data = (await response.json()) as { access_token: string };
         return data.access_token;
     }
@@ -33,6 +40,7 @@ export default class SpotifyHelpers {
 
     static async getRecentlyPlayed(): Promise<SpotifyResponse | null> {
         const accessToken = await SpotifyHelpers.getAccessToken();
+        if (!accessToken) return null;
 
         const response = await fetch(
             'https://api.spotify.com/v1/me/player/recently-played?limit=1',
@@ -42,7 +50,12 @@ export default class SpotifyHelpers {
             }
         );
 
-        if (!response.ok) return null;
+        if (!response.ok) {
+            console.error(
+                `Spotify recently played failed (${response.status}): ${await response.text()}`
+            );
+            return null;
+        }
 
         const data = (await response.json()) as {
             items: {

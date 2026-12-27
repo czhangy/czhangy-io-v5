@@ -3,6 +3,7 @@ import {
     ADMIN_ROUTE_PATTERNS,
     ADMIN_ROUTES,
     AUTH_ROUTES,
+    PREVIEW_COOKIE,
     SESSION_COOKIE,
 } from '@/lib/static/constants';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
@@ -17,13 +18,18 @@ export const proxy = async (request: NextRequest) => {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     const session = token ? await AuthHelpers.getSession(token) : null;
 
-    if (isAuthRoute && !session) {
+    const viewRole = AuthHelpers.getViewRole(
+        session?.role ?? null,
+        request.cookies.get(PREVIEW_COOKIE)?.value
+    );
+
+    if (isAuthRoute && !viewRole) {
         const loginUrl = new URL('/login', request.url);
         loginUrl.searchParams.set('callbackUrl', pathname);
         return NextResponse.redirect(loginUrl);
     }
 
-    if (isAdminRoute && session?.role !== 'ADMIN') {
+    if (isAdminRoute && viewRole !== 'ADMIN') {
         return NextResponse.redirect(new URL('/', request.url));
     }
 
