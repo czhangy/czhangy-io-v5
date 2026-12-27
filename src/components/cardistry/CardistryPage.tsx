@@ -15,7 +15,7 @@ const CardistryPage = async () => {
                 where: { key: 'move' },
             });
             if (!item) return null;
-            return list.find((m) => m.name === item.value) ?? null;
+            return list.find((m) => m.id === Number(item.value)) ?? null;
         } catch {
             return null;
         }
@@ -30,6 +30,7 @@ const CardistryPage = async () => {
     });
 
     const moves: Move[] = records.map((r) => ({
+        id: r.id,
         name: r.name,
         type: r.type,
         tutorial: r.tutorial,

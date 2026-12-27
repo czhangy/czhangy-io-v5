@@ -10,6 +10,7 @@ export const GET = async () => {
     });
     return NextResponse.json(
         games.map((g) => ({
+            id: g.id,
             name: g.name,
             genre: g.genre,
             icon: g.icon,
@@ -75,6 +76,7 @@ export const POST = async (request: NextRequest) => {
     });
 
     return NextResponse.json({
+        id: game.id,
         name: game.name,
         genre: game.genre,
         icon: game.icon,

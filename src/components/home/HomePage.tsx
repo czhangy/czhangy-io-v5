@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers';
-import ListIcon from '@/lib/icons/ListIcon';
 import { PREVIEW_COOKIE, SESSION_COOKIE } from '@/lib/static/constants';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
 import BooksPanelLoader from './BooksPanelLoader/BooksPanelLoader';
@@ -9,8 +8,8 @@ import GamePanelLoader from './GamePanelLoader/GamePanelLoader';
 import styles from './HomePage.module.scss';
 import LocationPanelLoader from './LocationPanelLoader/LocationPanelLoader';
 import LogPanel from './LogPanel/LogPanel';
-import NavPanel from './NavPanel/NavPanel';
 import NBAPanel from './NBAPanel/NBAPanel';
+import ProjectPanelLoader from './ProjectPanelLoader/ProjectPanelLoader';
 import SpotifyPanel from './SpotifyPanel/SpotifyPanel';
 import VickyPanel from './VickyPanel/VickyPanel';
 
@@ -48,11 +47,7 @@ const HomePage = async () => {
                 <VickyPanel cols={4} rows={2} mobileOrder={7} />
                 <NBAPanel cols={6} mobileOrder={4} />
                 {isLoggedIn ? <LogPanel cols={8} mobileOrder={8} /> : null}
-                <NavPanel
-                    label="BUILDING"
-                    icon={<ListIcon />}
-                    href="/projects"
-                    action="VIEW PROJECTS"
+                <ProjectPanelLoader
                     cols={isLoggedIn ? 8 : 10}
                     mobileOrder={9}
                 />

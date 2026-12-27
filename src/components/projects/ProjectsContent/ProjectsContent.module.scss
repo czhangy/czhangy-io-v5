@@ -1,19 +1,23 @@
-@use '@/styles/constants' as *;
-@use '@/styles/mixins' as *;
-
 .projects-content {
     display: flex;
     flex-direction: column;
     gap: 2rem;
     margin-top: 2rem;
 
-    .grid {
-        display: grid;
-        gap: 1.25rem;
-        grid-template-columns: repeat(2, 1fr);
+    // Cards laid out across the tabletop
+    .top {
+        align-items: stretch;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        min-height: 12rem;
+        padding: 1rem 2rem;
+        place-content: center center;
 
-        @media (width <= 768px) {
-            grid-template-columns: 1fr;
+        @media (width > 768px) {
+            min-height: 26rem;
+            padding: 2rem 3rem;
+            transform-style: preserve-3d;
         }
     }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
 import styles from './Modal.module.scss';
@@ -9,9 +9,27 @@ type ModalProps = {
     title: string;
     children: React.ReactNode;
     onClose: () => void;
+    isBlueprint?: boolean;
+    // Where on screen the modal grows from, and shrinks back to
+    originRect?: DOMRect;
+    // Fires as the closing animation begins, ahead of onClose
+    onCloseStart?: () => void;
 };
 
-const Modal: React.FC<ModalProps> = ({ title, children, onClose }) => {
+const Modal: React.FC<ModalProps> = ({
+    title,
+    children,
+    onClose,
+    isBlueprint = false,
+    originRect,
+    onCloseStart,
+}) => {
+    // -------------------------------------------------------------------------
+    // HOOKS
+    // -------------------------------------------------------------------------
+
+    const modalRef = useRef<HTMLDivElement>(null);
+
     // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
@@ -40,6 +58,27 @@ const Modal: React.FC<ModalProps> = ({ title, children, onClose }) => {
         };
     }, []);
 
+    useLayoutEffect(() => {
+        const modal = modalRef.current;
+        if (!modal || !originRect) return;
+
+        // Offsets ignore the running animation's transform, unlike client rects
+        const x =
+            originRect.left +
+            originRect.width / 2 -
+            (modal.offsetLeft + modal.offsetWidth / 2);
+        const y =
+            originRect.top +
+            originRect.height / 2 -
+            (modal.offsetTop + modal.offsetHeight / 2);
+        modal.style.setProperty('--from-x', `${x}px`);
+        modal.style.setProperty('--from-y', `${y}px`);
+        modal.style.setProperty(
+            '--from-scale',
+            String(originRect.width / modal.offsetWidth)
+        );
+    }, [originRect]);
+
     // -------------------------------------------------------------------------
     // HANDLERS
     // -------------------------------------------------------------------------
@@ -49,6 +88,7 @@ const Modal: React.FC<ModalProps> = ({ title, children, onClose }) => {
             onClose();
         } else {
             setIsClosing(true);
+            onCloseStart?.();
         }
     };
 
@@ -72,7 +112,10 @@ const Modal: React.FC<ModalProps> = ({ title, children, onClose }) => {
             onClick={handleOverlayClick}
             onAnimationEnd={handleAnimationEnd}
         >
-            <div className={styles.modal}>
+            <div
+                ref={modalRef}
+                className={`${styles.modal}${isBlueprint ? ` ${styles['modal--blueprint']}` : ''}${originRect ? ` ${styles['modal--grows']}` : ''}`}
+            >
                 <div className={styles.header}>
                     <span className={styles.title}>{title}</span>
                     <button

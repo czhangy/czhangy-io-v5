@@ -54,7 +54,7 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
     };
 
     const handleSelect = async (move: Move): Promise<void> => {
-        const updated = await MoveHelpers.highlight(move.name);
+        const updated = await MoveHelpers.highlight(move.id);
         if (!updated) return;
         setActiveMove(updated);
         handleCancel();

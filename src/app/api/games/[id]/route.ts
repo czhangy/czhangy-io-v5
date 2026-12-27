@@ -12,14 +12,13 @@ const authorize = async (request: NextRequest): Promise<boolean> => {
 
 export const PUT = async (
     request: NextRequest,
-    { params }: { params: Promise<{ name: string }> }
+    { params }: { params: Promise<{ id: string }> }
 ) => {
     if (!(await authorize(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name } = await params;
-    const decodedName = decodeURIComponent(name);
+    const { id } = await params;
 
     const {
         name: newName,
@@ -53,7 +52,7 @@ export const PUT = async (
     }
 
     const current = await prisma.games.findUnique({
-        where: { name: decodedName },
+        where: { id: Number(id) },
     });
     if (!current) {
         return NextResponse.json({ error: 'Game not found' }, { status: 404 });
@@ -62,7 +61,7 @@ export const PUT = async (
     const conflict = await prisma.games.findUnique({
         where: { name: newName.trim() },
     });
-    if (conflict && conflict.name !== decodedName) {
+    if (conflict && conflict.id !== Number(id)) {
         return NextResponse.json(
             { error: 'Game already exists' },
             { status: 409 }
@@ -70,7 +69,7 @@ export const PUT = async (
     }
 
     const game = await prisma.games.update({
-        where: { name: decodedName },
+        where: { id: Number(id) },
         data: {
             name: newName.trim(),
             genre: genre.trim(),
@@ -80,6 +79,7 @@ export const PUT = async (
     });
 
     return NextResponse.json({
+        id: game.id,
         name: game.name,
         genre: game.genre,
         icon: game.icon,
@@ -89,16 +89,15 @@ export const PUT = async (
 
 export const DELETE = async (
     request: NextRequest,
-    { params }: { params: Promise<{ name: string }> }
+    { params }: { params: Promise<{ id: string }> }
 ) => {
     if (!(await authorize(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name } = await params;
-    const decodedName = decodeURIComponent(name);
+    const { id } = await params;
 
-    await prisma.games.delete({ where: { name: decodedName } });
+    await prisma.games.delete({ where: { id: Number(id) } });
 
     return NextResponse.json({ success: true });
 };

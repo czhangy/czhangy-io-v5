@@ -26,10 +26,11 @@ const CardistryPanelData = async ({
             });
             if (!item) return null;
             const move = await prisma.moves.findUnique({
-                where: { name: item.value },
+                where: { id: Number(item.value) },
             });
             if (move) {
                 return {
+                    id: move.id,
                     name: move.name,
                     type: move.type,
                     tutorial: move.tutorial,

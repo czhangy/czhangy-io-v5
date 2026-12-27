@@ -31,7 +31,7 @@ export default class MoveHelpers {
     };
 
     static update = async (
-        name: string,
+        id: number,
         params: {
             name: string;
             type: string;
@@ -40,7 +40,7 @@ export default class MoveHelpers {
             count?: number;
         }
     ): Promise<Move> => {
-        const res = await fetch(`/api/moves/${encodeURIComponent(name)}`, {
+        const res = await fetch(`/api/moves/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(params),
@@ -54,15 +54,15 @@ export default class MoveHelpers {
         return (await res.json()) as Move;
     };
 
-    static highlight = async (name: string): Promise<Move | null> => {
-        const res = await fetch(`/api/moves/${encodeURIComponent(name)}`, {
+    static highlight = async (id: number): Promise<Move | null> => {
+        const res = await fetch(`/api/moves/${id}`, {
             method: 'PATCH',
         });
         return res.ok ? ((await res.json()) as Move) : null;
     };
 
-    static delete = async (name: string): Promise<boolean> => {
-        const res = await fetch(`/api/moves/${encodeURIComponent(name)}`, {
+    static delete = async (id: number): Promise<boolean> => {
+        const res = await fetch(`/api/moves/${id}`, {
             method: 'DELETE',
         });
         return res.ok;

@@ -110,3 +110,84 @@
         opacity: 0.5;
     }
 }
+
+// Drafting sheet: fine accent grid over the surface color.
+@mixin blueprint-sheet {
+    background-color: $surface;
+    background-image:
+        linear-gradient(rgb($accent, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgb($accent, 0.1) 1px, transparent 1px);
+    background-size: 1.25rem 1.25rem;
+    border: 1px solid rgb($accent, 0.4);
+}
+
+// The four edge faces of a 3D slab, folded back from a parent that has a border
+// of $border width. Apply to the face class that carries the side modifiers.
+@mixin box-faces($depth, $border) {
+    &--top,
+    &--bottom {
+        height: $depth;
+        left: -$border;
+        right: -$border;
+    }
+
+    &--left,
+    &--right {
+        bottom: -$border;
+        top: -$border;
+        width: $depth;
+    }
+
+    &--top {
+        top: -$border;
+        transform: rotateX(-90deg);
+        transform-origin: top;
+    }
+
+    &--right {
+        right: -$border;
+        transform: rotateY(-90deg);
+        transform-origin: right;
+    }
+
+    &--bottom {
+        bottom: -$border;
+        transform: rotateX(90deg);
+        transform-origin: bottom;
+    }
+
+    &--left {
+        left: -$border;
+        transform: rotateY(90deg);
+        transform-origin: left;
+    }
+}
+
+// A sheet resting on the 3D project table that stands up to face the viewer on
+// hover. Needs --tilt, and a .side class for its CardSides faces.
+@mixin table-sheet {
+    box-shadow: 0 6px 12px rgb(black, 0.5);
+
+    // Raised by the depth of its sides, so it rests on the table
+    transform: translateZ(10px) rotate(var(--tilt));
+    transform-origin: bottom;
+    transform-style: preserve-3d;
+
+    .side {
+        display: block;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            box-shadow:
+                0 28px 32px rgb(black, 0.6),
+                0 0 16px rgb($accent, 0.3);
+            transform: translateZ(40px) rotateX(-30deg);
+
+            // Seen head-on, so no edges show
+            .side {
+                display: none;
+            }
+        }
+    }
+}

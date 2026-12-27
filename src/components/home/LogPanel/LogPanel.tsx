@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
-import QuoteIcon from '@/lib/icons/QuoteIcon';
+import QuoteMarksIcon from '@/lib/icons/QuoteMarksIcon';
 import LogPanelData from './LogPanelData/LogPanelData';
 
 type LogPanelProps = {
@@ -14,7 +14,7 @@ const LogPanel: React.FC<LogPanelProps> = ({ cols, mobileOrder }) => {
     // -------------------------------------------------------------------------
 
     const LABEL: string = 'BRAINDUMPING';
-    const ICON: React.ReactNode = <QuoteIcon />;
+    const ICON: React.ReactNode = <QuoteMarksIcon />;
 
     // -------------------------------------------------------------------------
     // MARKUP

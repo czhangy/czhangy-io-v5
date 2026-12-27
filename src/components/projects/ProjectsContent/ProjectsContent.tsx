@@ -1,15 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Controls from '@/components/common/Controls/Controls';
 import { useSession } from '@/lib/context/SessionContext';
-import { PROJECT_STATUSES } from '@/lib/static/constants';
 import { Project } from '@/lib/static/types';
 import ProjectHelpers from '@/lib/utils/ProjectHelpers';
+import AddProjectCard from './AddProjectCard/AddProjectCard';
 import AddProjectModal from './AddProjectModal/AddProjectModal';
 import EditProjectModal from './EditProjectModal/EditProjectModal';
 import ProjectCard from './ProjectCard/ProjectCard';
 import styles from './ProjectsContent.module.scss';
+import ProjectTable from './ProjectTable/ProjectTable';
+import ViewProjectModal from './ViewProjectModal/ViewProjectModal';
 
 type ProjectsContentProps = {
     projects: Project[];
@@ -18,6 +19,13 @@ type ProjectsContentProps = {
 const ProjectsContent: React.FC<ProjectsContentProps> = ({
     projects: initialProjects,
 }) => {
+    // -------------------------------------------------------------------------
+    // CONSTANTS
+    // -------------------------------------------------------------------------
+
+    // Order the cards are laid out on the table
+    const STATUS_ORDER: string[] = ['In Development', 'Live', 'Archived'];
+
     // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
@@ -29,6 +37,11 @@ const ProjectsContent: React.FC<ProjectsContentProps> = ({
     // -------------------------------------------------------------------------
 
     const [projects, setProjects] = useState<Project[]>(initialProjects);
+    const [viewing, setViewing] = useState<{
+        id: number;
+        originRect: DOMRect;
+        isClosing: boolean;
+    } | null>(null);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
 
@@ -53,14 +66,21 @@ const ProjectsContent: React.FC<ProjectsContentProps> = ({
         setProjects((prev) => prev.filter((p) => p.id !== id));
     };
 
+    const handleEditViewed = (project: Project): void => {
+        setViewing(null);
+        setEditingProject(project);
+    };
+
+    const handleViewCloseStart = (): void => {
+        setViewing((prev) => (prev ? { ...prev, isClosing: true } : null));
+    };
+
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    const getStatusRank = (project: Project): number => {
-        const index = PROJECT_STATUSES.indexOf(project.status);
-        return index === -1 ? PROJECT_STATUSES.length : index;
-    };
+    // Scattered but repeatable, so server and client renders match
+    const getTilt = (index: number): number => ((index * 5 + 2) % 7) - 3;
 
     // -------------------------------------------------------------------------
     // RENDERING
@@ -68,9 +88,14 @@ const ProjectsContent: React.FC<ProjectsContentProps> = ({
 
     const isAdmin: boolean = role === 'ADMIN';
 
+    const viewingProject: Project | undefined = projects.find(
+        (p) => p.id === viewing?.id
+    );
+
     const sortedProjects: Project[] = [...projects].sort(
         (a, b) =>
-            getStatusRank(a) - getStatusRank(b) || a.name.localeCompare(b.name)
+            STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
+            a.name.localeCompare(b.name)
     );
 
     // -------------------------------------------------------------------------
@@ -79,31 +104,50 @@ const ProjectsContent: React.FC<ProjectsContentProps> = ({
 
     return (
         <div className={styles['projects-content']}>
-            <Controls
-                add={{
-                    label: 'Add Project',
-                    isAdmin,
-                    onClick: () => setIsAddOpen(true),
-                }}
-            >
-                {isAddOpen ? (
-                    <AddProjectModal
-                        onClose={() => setIsAddOpen(false)}
-                        onAdd={handleAdd}
-                    />
-                ) : null}
-            </Controls>
-            <div className={styles.grid}>
-                {sortedProjects.map((project) => (
-                    <ProjectCard
-                        key={project.id}
-                        project={project}
-                        isAdmin={isAdmin}
-                        onEdit={() => setEditingProject(project)}
-                        onDelete={() => handleDelete(project.id)}
-                    />
-                ))}
-            </div>
+            <ProjectTable>
+                <div className={styles.top}>
+                    {sortedProjects.map((project, index) => (
+                        <ProjectCard
+                            key={project.id}
+                            project={project}
+                            tilt={getTilt(index)}
+                            isOpen={
+                                viewing?.id === project.id && !viewing.isClosing
+                            }
+                            onSelect={(originRect: DOMRect) =>
+                                setViewing({
+                                    id: project.id,
+                                    originRect,
+                                    isClosing: false,
+                                })
+                            }
+                        />
+                    ))}
+                    {isAdmin ? (
+                        <AddProjectCard
+                            tilt={getTilt(sortedProjects.length)}
+                            onClick={() => setIsAddOpen(true)}
+                        />
+                    ) : null}
+                </div>
+            </ProjectTable>
+            {isAddOpen ? (
+                <AddProjectModal
+                    onClose={() => setIsAddOpen(false)}
+                    onAdd={handleAdd}
+                />
+            ) : null}
+            {viewing && viewingProject ? (
+                <ViewProjectModal
+                    project={viewingProject}
+                    isAdmin={isAdmin}
+                    originRect={viewing.originRect}
+                    onClose={() => setViewing(null)}
+                    onCloseStart={handleViewCloseStart}
+                    onEdit={() => handleEditViewed(viewingProject)}
+                    onDelete={() => handleDelete(viewingProject.id)}
+                />
+            ) : null}
             {editingProject ? (
                 <EditProjectModal
                     project={editingProject}

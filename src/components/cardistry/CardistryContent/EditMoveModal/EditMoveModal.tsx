@@ -27,7 +27,7 @@ const EditMoveModal: React.FC<EditMoveModalProps> = ({
         notes?: string;
         count?: number;
     }): Promise<void> => {
-        const updated = await MoveHelpers.update(move.name, values);
+        const updated = await MoveHelpers.update(move.id, values);
         onEdit(updated);
         onClose();
     };

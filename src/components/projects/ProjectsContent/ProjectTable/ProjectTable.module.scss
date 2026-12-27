@@ -1,0 +1,206 @@
+@use 'sass:list';
+@use 'sass:math';
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$table-base: color-mix(in srgb, black 45%, $background);
+$table-fill: color-mix(in srgb, $accent 6%, $table-base);
+$table-line: color-mix(in srgb, $accent 70%, $background);
+$thickness: 20px;
+
+// Where the planks butt together in each row, from back to front, as
+// percentages across the table
+$plank-joints: (
+    (22, 67),
+    (44, 81),
+    (14, 57),
+    (33, 73),
+    (26, 52),
+    (61, 86),
+    (38, 79),
+    (17, 48),
+    (55, 89),
+    (29, 64)
+);
+$row-height: math.div(100, list.length($plank-joints));
+$seams: '';
+
+@function seam($x1, $y1, $x2, $y2) {
+    @return "%3Cline x1='#{$x1}%25' y1='#{$y1}%25' x2='#{$x2}%25' y2='#{$y2}%25'/%3E";
+}
+
+@function drawing($lines) {
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' stroke='#{rgba($accent, 0.2)}' stroke-width='2'%3E#{$lines}%3C/svg%3E");
+}
+
+@for $row from 1 through list.length($plank-joints) {
+    $top: ($row - 1) * $row-height;
+    $bottom: $row * $row-height;
+    $seams: $seams + seam(0, $top, 100, $top);
+
+    @each $across in list.nth($plank-joints, $row) {
+        $seams: $seams + seam($across, $top, $across, $bottom);
+    }
+}
+
+// The front and back faces show the ends of the nearest and farthest rows, so
+// those rows' joints carry down them
+$front-seams: '';
+$back-seams: '';
+
+@each $across in list.nth($plank-joints, list.length($plank-joints)) {
+    $front-seams: $front-seams + seam($across, 0, $across, 100);
+}
+
+@each $across in list.nth($plank-joints, 1) {
+    $back-seams: $back-seams + seam($across, 0, $across, 100);
+}
+
+// The left and right faces run across every row, so show where rows meet
+$end-seams: '';
+
+@for $row from 1 to list.length($plank-joints) {
+    $depth: $row * $row-height;
+    $end-seams: $end-seams + seam(0, $depth, 100, $depth);
+}
+
+.stage {
+    position: relative;
+
+    .reset {
+        @include game-button;
+
+        cursor: pointer;
+        display: none;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 1;
+    }
+
+    .table {
+        // The tabletop itself, which the cards are laid out on
+        background:
+            drawing($seams) center / 100% 100% no-repeat,
+            linear-gradient($table-base, $table-fill);
+        border: 2px solid $table-line;
+        position: relative;
+    }
+
+    // Faces that only exist once the table is three-dimensional
+    .side,
+    .underside {
+        display: none;
+        position: absolute;
+    }
+
+    .side {
+        background: $table-fill;
+        border: 2px solid $table-line;
+
+        @include box-faces($thickness, 2px);
+
+        &--top {
+            background: drawing($back-seams) $table-fill;
+        }
+
+        &--right,
+        &--left {
+            background: drawing($end-seams) $table-fill;
+        }
+
+        &--bottom {
+            background: drawing($front-seams) $table-fill;
+        }
+    }
+
+    // Planked like the top
+    .underside {
+        background:
+            drawing($seams) center / 100% 100% no-repeat,
+            $table-fill;
+        border: 2px solid $table-line;
+        box-shadow: 0 0 12px rgb($accent, 0.3);
+        inset: -2px;
+        transform: translateZ(-$thickness);
+
+        // Taped up underneath. The flip makes it read the right way round, at
+        // the top right, once the table has been tipped over
+        .polaroid {
+            background: $foreground;
+            bottom: 2.5rem;
+            box-shadow: 0 4px 10px rgb(black, 0.5);
+            padding: 0.35rem 0.35rem 0.15rem;
+            position: absolute;
+            right: 3rem;
+            transform: scaleY(-1) rotate(35deg);
+            width: 6.5rem;
+
+            .photo {
+                aspect-ratio: 3 / 4;
+                display: block;
+                object-fit: cover;
+                width: 100%;
+            }
+
+            .caption {
+                color: $background;
+                display: block;
+                font-family: $font-script;
+                font-size: 1.15rem;
+                line-height: 1.5;
+                text-align: center;
+            }
+
+            // Strip of tape across the top edge
+            &::before {
+                background: rgb($accent, 0.45);
+                content: '';
+                height: 1rem;
+                left: 50%;
+                position: absolute;
+                top: -0.6rem;
+                transform: translateX(-50%) rotate(-3deg);
+                width: 3rem;
+            }
+        }
+    }
+
+    @media (width > 768px) {
+        cursor: grab;
+        padding: 2rem 0 3rem;
+        perspective: 1600px;
+        user-select: none;
+
+        .reset {
+            display: block;
+        }
+
+        .table {
+            transform: rotateX(var(--pitch)) rotateZ(var(--yaw));
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+        }
+
+        .side,
+        .underside {
+            display: block;
+        }
+
+        &--dragging {
+            cursor: grabbing;
+
+            .table {
+                transition: none;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .table {
+        transition: none;
+    }
+}

@@ -26,10 +26,11 @@ const GamePanelData = async ({
             });
             if (!item) return null;
             const g = await prisma.games.findUnique({
-                where: { name: item.value },
+                where: { id: Number(item.value) },
             });
             if (g) {
                 return {
+                    id: g.id,
                     name: g.name,
                     genre: g.genre,
                     icon: g.icon,

@@ -1,5 +1,6 @@
 // Models
 export type Move = {
+    id: number;
     name: string;
     type: string;
     tutorial: string;
@@ -9,6 +10,7 @@ export type Move = {
 };
 
 export type Game = {
+    id: number;
     name: string;
     genre: string;
     icon: string;
@@ -104,6 +106,8 @@ export type Project = {
     status: string;
     url: string;
 };
+
+export type CreateGameParams = Omit<Game, 'id'>;
 
 export type CreateProjectParams = Omit<Project, 'id'>;
 

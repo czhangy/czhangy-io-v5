@@ -1,0 +1,77 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// A blank sheet, sized like the project cards around it
+.add-card {
+    @include blueprint-sheet;
+
+    border-style: dashed;
+    color: $text-dim;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 9rem;
+    padding: 0.4rem;
+    position: relative;
+    transform: rotate(var(--tilt));
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        color 0.15s ease,
+        transform 0.15s ease;
+    width: 8.5rem;
+
+    .plus {
+        @include mono-label;
+
+        align-self: center;
+        font-size: 2.5rem;
+        margin: auto 0;
+    }
+
+    // Matches the title block on a project card
+    .label {
+        @include mono-label;
+
+        align-self: stretch;
+        background: $background;
+        border: 1px solid rgb($accent, 0.4);
+        color: inherit;
+        cursor: pointer;
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        padding: 0.4rem;
+
+        // Stretches the button's hit area over the whole card
+        &::after {
+            @include fill-parent;
+
+            content: '';
+        }
+    }
+
+    &:has(:focus-visible) {
+        border-color: $accent;
+        color: $accent;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            border-color: $accent;
+            box-shadow: 0 0 12px rgb($accent, 0.25);
+            color: $accent;
+        }
+    }
+}
+
+@media (width > 768px) {
+    .add-card {
+        @include table-sheet;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .add-card {
+        transition: none;
+    }
+}

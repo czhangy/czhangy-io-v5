@@ -15,7 +15,7 @@ const GamesPage = async () => {
                 where: { key: 'game' },
             });
             if (!item) return null;
-            return list.find((g) => g.name === item.value) ?? null;
+            return list.find((g) => g.id === Number(item.value)) ?? null;
         } catch {
             return null;
         }
@@ -29,6 +29,7 @@ const GamesPage = async () => {
         orderBy: [{ rating: 'desc' }, { name: 'asc' }],
     });
     const games: Game[] = records.map((g) => ({
+        id: g.id,
         name: g.name,
         genre: g.genre,
         icon: g.icon,

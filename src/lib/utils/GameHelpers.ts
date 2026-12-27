@@ -1,4 +1,4 @@
-import { Game } from '@/lib/static/types';
+import { CreateGameParams, Game } from '@/lib/static/types';
 
 export default class GameHelpers {
     // -------------------------------------------------------------------------
@@ -10,7 +10,7 @@ export default class GameHelpers {
         return res.ok ? ((await res.json()) as Game[]) : null;
     };
 
-    static create = async (params: Game): Promise<Game> => {
+    static create = async (params: CreateGameParams): Promise<Game> => {
         const res = await fetch('/api/games', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -25,8 +25,11 @@ export default class GameHelpers {
         return (await res.json()) as Game;
     };
 
-    static update = async (name: string, params: Game): Promise<Game> => {
-        const res = await fetch(`/api/games/${encodeURIComponent(name)}`, {
+    static update = async (
+        id: number,
+        params: CreateGameParams
+    ): Promise<Game> => {
+        const res = await fetch(`/api/games/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(params),
@@ -40,8 +43,8 @@ export default class GameHelpers {
         return (await res.json()) as Game;
     };
 
-    static delete = async (name: string): Promise<boolean> => {
-        const res = await fetch(`/api/games/${encodeURIComponent(name)}`, {
+    static delete = async (id: number): Promise<boolean> => {
+        const res = await fetch(`/api/games/${id}`, {
             method: 'DELETE',
         });
         return res.ok;
