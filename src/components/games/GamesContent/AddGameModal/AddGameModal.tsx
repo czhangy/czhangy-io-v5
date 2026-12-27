@@ -2,7 +2,7 @@
 
 import Modal from '@/components/common/Modal/Modal';
 import GameForm from '@/components/games/GamesContent/GameForm/GameForm';
-import { Game } from '@/lib/static/types';
+import { CreateGameParams, Game } from '@/lib/static/types';
 import GameHelpers from '@/lib/utils/GameHelpers';
 
 type AddGameModalProps = {
@@ -15,7 +15,7 @@ const AddGameModal: React.FC<AddGameModalProps> = ({ onClose, onAdd }) => {
     // HANDLERS
     // -------------------------------------------------------------------------
 
-    const handleSubmit = async (values: Game): Promise<void> => {
+    const handleSubmit = async (values: CreateGameParams): Promise<void> => {
         const created = await GameHelpers.create(values);
         onAdd(created);
         onClose();

@@ -1,0 +1,14 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$depth: 10px;
+
+// Faces that give a card its thickness, folded back from each edge. Hidden
+// until the card using them shows them
+.side {
+    background: color-mix(in srgb, $accent 35%, $background);
+    display: none;
+    position: absolute;
+
+    @include box-faces($depth, 1px);
+}

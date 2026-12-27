@@ -10,6 +10,7 @@ export const GET = async () => {
     });
     return NextResponse.json(
         moves.map((m) => ({
+            id: m.id,
             name: m.name,
             type: m.type,
             tutorial: m.tutorial,
@@ -73,11 +74,12 @@ export const POST = async (request: NextRequest) => {
 
     await prisma.highlights.upsert({
         where: { key: 'move' },
-        update: { value: move.name },
-        create: { key: 'move', value: move.name },
+        update: { value: String(move.id) },
+        create: { key: 'move', value: String(move.id) },
     });
 
     return NextResponse.json({
+        id: move.id,
         name: move.name,
         type: move.type,
         tutorial: move.tutorial,

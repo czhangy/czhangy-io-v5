@@ -4,7 +4,7 @@ import SessionProvider from '@/lib/context/SessionContext';
 import { PREVIEW_COOKIE, SESSION_COOKIE } from '@/lib/static/constants';
 import '@/lib/styles/globals.scss';
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Caveat, Geist, Geist_Mono } from 'next/font/google';
 import { cookies } from 'next/headers';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
 
@@ -16,6 +16,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
     variable: '--font-geist-mono',
     subsets: ['latin'],
+});
+
+// Handwriting, used sparingly, so it isn't preloaded on every page
+const caveat = Caveat({
+    variable: '--font-caveat',
+    subsets: ['latin'],
+    preload: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +49,7 @@ export default async function RootLayout({
     return (
         <html
             lang="en"
-            className={`${geistSans.variable} ${geistMono.variable}`}
+            className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable}`}
         >
             <body>
                 <SessionProvider

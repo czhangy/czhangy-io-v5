@@ -42,8 +42,8 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const [editingGame, setEditingGame] = useState<Game | null>(null);
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [highlightedName, setHighlightedName] = useState<string | null>(
-        highlightedGame?.name ?? null
+    const [highlightedId, setHighlightedId] = useState<number | null>(
+        highlightedGame?.id ?? null
     );
 
     // -------------------------------------------------------------------------
@@ -55,7 +55,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
             const ratingDiff = b.rating - a.rating;
             return ratingDiff !== 0 ? ratingDiff : a.name.localeCompare(b.name);
         });
-        const index = nextGames.findIndex((g) => g.name === game.name);
+        const index = nextGames.findIndex((g) => g.id === game.id);
         setGames(nextGames);
         setPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
     };
@@ -63,7 +63,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const handleUpdate = (updated: Game): void => {
         setGames((prev) =>
             prev
-                .map((g) => (g.name === updated.name ? updated : g))
+                .map((g) => (g.id === updated.id ? updated : g))
                 .sort((a, b) => {
                     const ratingDiff = b.rating - a.rating;
                     return ratingDiff !== 0
@@ -74,17 +74,17 @@ const GamesContent: React.FC<GamesContentProps> = ({
         setEditingGame(null);
     };
 
-    const handleDelete = async (name: string): Promise<void> => {
-        const success = await GameHelpers.delete(name);
+    const handleDelete = async (id: number): Promise<void> => {
+        const success = await GameHelpers.delete(id);
         if (!success) return;
-        const nextGames = games.filter((g) => g.name !== name);
+        const nextGames = games.filter((g) => g.id !== id);
         const newTotalPages = Math.max(
             1,
             Math.ceil(filterGames(nextGames).length / ITEMS_PER_PAGE)
         );
         setGames(nextGames);
         setPage((p) => Math.min(p, newTotalPages));
-        if (name === highlightedName) setHighlightedName(null);
+        if (id === highlightedId) setHighlightedId(null);
     };
 
     const handleSearchChange = (value: string): void => {
@@ -107,7 +107,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const filterGames = (list: Game[]): Game[] =>
         list.filter(
             (g) =>
-                g.name !== highlightedName &&
+                g.id !== highlightedId &&
                 g.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
 
@@ -118,7 +118,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const isAdmin: boolean = role === 'ADMIN';
 
     const spotlightGame: Game | null =
-        games.find((g) => g.name === highlightedName) ?? null;
+        games.find((g) => g.id === highlightedId) ?? null;
 
     const filteredGames: Game[] = filterGames(games);
 
@@ -171,7 +171,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
                         searchQuery={searchQuery}
                         isAdmin={isAdmin}
                         onEdit={() => setEditingGame(spotlightGame)}
-                        onDelete={() => handleDelete(spotlightGame.name)}
+                        onDelete={() => handleDelete(spotlightGame.id)}
                         highlightLabel={HIGHLIGHT_LABEL}
                     />
                 </ul>
@@ -179,12 +179,12 @@ const GamesContent: React.FC<GamesContentProps> = ({
             <ul className={styles.list}>
                 {paginatedGames.map((game) => (
                     <GameListItem
-                        key={game.name}
+                        key={game.id}
                         game={game}
                         searchQuery={searchQuery}
                         isAdmin={isAdmin}
                         onEdit={() => setEditingGame(game)}
-                        onDelete={() => handleDelete(game.name)}
+                        onDelete={() => handleDelete(game.id)}
                     />
                 ))}
             </ul>

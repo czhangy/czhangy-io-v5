@@ -79,7 +79,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
     };
 
     const handleSelectGame = async (selected: Game): Promise<void> => {
-        await HighlightHelpers.set('game', selected.name);
+        await HighlightHelpers.set('game', String(selected.id));
         setGame(selected);
         setIsEditing(false);
         setGames([]);
@@ -107,7 +107,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
             setIsSaving(false);
             return;
         }
-        await HighlightHelpers.set('game', created.name);
+        await HighlightHelpers.set('game', String(created.id));
         setGame(created);
         setIsEditing(false);
         setGames([]);
@@ -205,7 +205,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
                                 <ul className={styles.dropdown}>
                                     {filteredGames.map((g) => (
                                         <li
-                                            key={g.name}
+                                            key={g.id}
                                             className={styles['dropdown-item']}
                                             onMouseDown={(
                                                 e: React.MouseEvent

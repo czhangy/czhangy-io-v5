@@ -5,14 +5,14 @@ import AddButton from '@/components/common/AddButton/AddButton';
 import FormField from '@/components/common/FormField/FormField';
 import { GAME_GENRES } from '@/lib/static/constants';
 import { Key } from '@/lib/static/enums';
-import { Game } from '@/lib/static/types';
+import { CreateGameParams } from '@/lib/static/types';
 import UrlHelpers from '@/lib/utils/UrlHelpers';
 import styles from './GameForm.module.scss';
 
 type GameFormProps = {
     submitLabel: string;
-    initialValues?: Partial<Game>;
-    onSubmit: (values: Game) => Promise<void>;
+    initialValues?: Partial<CreateGameParams>;
+    onSubmit: (values: CreateGameParams) => Promise<void>;
     onClose: () => void;
 };
 

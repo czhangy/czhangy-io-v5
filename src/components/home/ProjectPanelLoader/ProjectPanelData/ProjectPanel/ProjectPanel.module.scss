@@ -1,0 +1,58 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.content {
+    align-items: center;
+    color: $foreground;
+    display: flex;
+    gap: 0.75rem;
+    min-width: 0;
+    text-decoration: none;
+
+    .icon {
+        border-radius: 2px;
+        flex-shrink: 0;
+        object-fit: contain;
+    }
+
+    .info {
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        justify-content: center;
+        min-width: 0;
+
+        .name {
+            @include mono-label;
+
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.15s ease;
+            white-space: nowrap;
+        }
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            .info .name {
+                color: $accent;
+            }
+        }
+    }
+}
+
+.edit-form {
+    display: flex;
+    width: 100%;
+}
+
+.empty {
+    @include mono-label;
+
+    color: $text-dim;
+    font-size: 1rem;
+}

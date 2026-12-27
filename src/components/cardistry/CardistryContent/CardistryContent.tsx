@@ -39,13 +39,13 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     const [moves, setMoves] = useState<Move[]>(initialMoves);
     const [page, setPage] = useState<number>(1);
     const [editingMove, setEditingMove] = useState<Move | null>(null);
-    const [incrementingMoves, setIncrementingMoves] = useState<Set<string>>(
+    const [incrementingMoves, setIncrementingMoves] = useState<Set<number>>(
         new Set()
     );
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [highlightedName, setHighlightedName] = useState<string | null>(
-        highlightedMove?.name ?? null
+    const [highlightedId, setHighlightedId] = useState<number | null>(
+        highlightedMove?.id ?? null
     );
 
     // -------------------------------------------------------------------------
@@ -53,19 +53,19 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     // -------------------------------------------------------------------------
 
     const handleAdd = (move: Move): void => {
-        const filtered = moves.filter((m) => m.name !== move.name);
+        const filtered = moves.filter((m) => m.id !== move.id);
         const nextMoves = [...filtered, move].sort(
             (a, b) =>
                 new Date(a.createdAt).getTime() -
                 new Date(b.createdAt).getTime()
         );
         setMoves(nextMoves);
-        setHighlightedName(move.name);
+        setHighlightedId(move.id);
     };
 
     const handleUpdate = (updated: Move): void => {
         setMoves((prev) =>
-            prev.map((m) => (m.name === updated.name ? updated : m))
+            prev.map((m) => (m.id === updated.id ? updated : m))
         );
         setEditingMove(null);
     };
@@ -74,9 +74,9 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
         move: Move,
         amount: number
     ): Promise<void> => {
-        setIncrementingMoves((prev) => new Set(prev).add(move.name));
+        setIncrementingMoves((prev) => new Set(prev).add(move.id));
         try {
-            const updated = await MoveHelpers.update(move.name, {
+            const updated = await MoveHelpers.update(move.id, {
                 name: move.name,
                 type: move.type,
                 tutorial: move.tutorial,
@@ -84,33 +84,33 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
                 count: move.count + amount,
             });
             setMoves((prev) =>
-                prev.map((m) => (m.name === updated.name ? updated : m))
+                prev.map((m) => (m.id === updated.id ? updated : m))
             );
         } catch {
             return;
         } finally {
             setIncrementingMoves((prev) => {
                 const next = new Set(prev);
-                next.delete(move.name);
+                next.delete(move.id);
                 return next;
             });
         }
     };
 
     const handleHighlight = async (move: Move): Promise<void> => {
-        const updated = await MoveHelpers.highlight(move.name);
+        const updated = await MoveHelpers.highlight(move.id);
         if (!updated) return;
-        setHighlightedName(updated.name);
+        setHighlightedId(updated.id);
     };
 
-    const handleDelete = async (name: string): Promise<void> => {
-        const success = await MoveHelpers.delete(name);
+    const handleDelete = async (id: number): Promise<void> => {
+        const success = await MoveHelpers.delete(id);
         if (!success) return;
 
-        const nextMoves = moves.filter((m) => m.name !== name);
+        const nextMoves = moves.filter((m) => m.id !== id);
 
-        let nextHighlightedName = highlightedName;
-        if (name === highlightedName) {
+        let nextHighlightedId = highlightedId;
+        if (id === highlightedId) {
             const latestMove = nextMoves.reduce<Move | null>(
                 (latest, m) =>
                     !latest ||
@@ -120,15 +120,15 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
                         : latest,
                 null
             );
-            nextHighlightedName = latestMove?.name ?? null;
+            nextHighlightedId = latestMove?.id ?? null;
             if (latestMove) {
-                await MoveHelpers.highlight(latestMove.name);
+                await MoveHelpers.highlight(latestMove.id);
             }
         }
 
         const nextFiltered = nextMoves.filter(
             (m) =>
-                m.name !== nextHighlightedName &&
+                m.id !== nextHighlightedId &&
                 m.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
         const newTotalPages = Math.max(
@@ -137,7 +137,7 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
         );
 
         setMoves(nextMoves);
-        setHighlightedName(nextHighlightedName);
+        setHighlightedId(nextHighlightedId);
         setPage((p) => Math.min(p, newTotalPages));
     };
 
@@ -162,7 +162,7 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
         list
             .filter(
                 (m) =>
-                    m.name !== highlightedName &&
+                    m.id !== highlightedId &&
                     m.name.toLowerCase().includes(searchQuery.toLowerCase())
             )
             .sort((a, b) => a.name.localeCompare(b.name));
@@ -174,7 +174,7 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     const isAdmin: boolean = role === 'ADMIN';
 
     const spotlightMove: Move | null =
-        moves.find((m) => m.name === highlightedName) ?? null;
+        moves.find((m) => m.id === highlightedId) ?? null;
 
     const filteredMoves: Move[] = filterMoves(moves);
 
@@ -226,28 +226,26 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
                         move={spotlightMove}
                         searchQuery={searchQuery}
                         isAdmin={isAdmin}
-                        isIncrementing={incrementingMoves.has(
-                            spotlightMove.name
-                        )}
+                        isIncrementing={incrementingMoves.has(spotlightMove.id)}
                         onIncrement={(amount) =>
                             handleIncrement(spotlightMove, amount)
                         }
                         onEdit={() => setEditingMove(spotlightMove)}
-                        onDelete={() => handleDelete(spotlightMove.name)}
+                        onDelete={() => handleDelete(spotlightMove.id)}
                         highlighted
                     />
                 ) : null}
                 {paginatedMoves.map((move) => (
                     <MoveListItem
-                        key={move.name}
+                        key={move.id}
                         move={move}
                         searchQuery={searchQuery}
                         isAdmin={isAdmin}
-                        isIncrementing={incrementingMoves.has(move.name)}
+                        isIncrementing={incrementingMoves.has(move.id)}
                         onIncrement={(amount) => handleIncrement(move, amount)}
                         onHighlight={() => handleHighlight(move)}
                         onEdit={() => setEditingMove(move)}
-                        onDelete={() => handleDelete(move.name)}
+                        onDelete={() => handleDelete(move.id)}
                     />
                 ))}
             </ul>

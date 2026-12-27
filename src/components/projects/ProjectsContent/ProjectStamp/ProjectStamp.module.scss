@@ -1,0 +1,25 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.stamp {
+    @include mono-label;
+
+    border: 2px solid currentcolor;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    padding: 0.15rem 0.4rem;
+    pointer-events: none;
+    transform: rotate(-4deg);
+
+    &--live {
+        color: $success;
+    }
+
+    &--wip {
+        color: $warning;
+    }
+
+    &--eol {
+        color: $error;
+    }
+}

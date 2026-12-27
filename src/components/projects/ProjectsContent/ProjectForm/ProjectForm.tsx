@@ -103,7 +103,7 @@ const ProjectForm: React.FC<ProjectFormProps> = ({
                 label="Description"
                 value={description}
                 onChange={setDescription}
-                onKeyDown={handleKeyDown}
+                multiline
             />
             <FormField
                 label="Icon"

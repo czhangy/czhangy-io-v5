@@ -45,6 +45,41 @@
     }
 }
 
+@keyframes modal-grow-in {
+    0% {
+        opacity: 0;
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes modal-grow-out {
+    0% {
+        opacity: 1;
+        transform: none;
+    }
+
+    // Stays solid until it has nearly landed, then hands over to the origin
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+}
+
 .overlay {
     align-items: center;
     animation: overlay-in 0.2s ease forwards;
@@ -101,11 +136,24 @@
         }
     }
 
+    // Follows the base block so it wins the override
+    .modal--blueprint {
+        @include blueprint-sheet;
+    }
+
+    .modal--grows {
+        animation: modal-grow-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
     &--closing {
         animation: overlay-out 0.2s ease forwards;
 
         .modal {
             animation: modal-out 0.2s ease forwards;
+        }
+
+        .modal--grows {
+            animation: modal-grow-out 0.2s ease-in forwards;
         }
     }
 }

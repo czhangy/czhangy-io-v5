@@ -12,17 +12,16 @@ const authorize = async (request: NextRequest): Promise<boolean> => {
 
 export const PATCH = async (
     request: NextRequest,
-    { params }: { params: Promise<{ name: string }> }
+    { params }: { params: Promise<{ id: string }> }
 ) => {
     if (!(await authorize(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name } = await params;
-    const decodedName = decodeURIComponent(name);
+    const { id } = await params;
 
     const move = await prisma.moves.findUnique({
-        where: { name: decodedName },
+        where: { id: Number(id) },
     });
 
     if (!move) {
@@ -31,11 +30,12 @@ export const PATCH = async (
 
     await prisma.highlights.upsert({
         where: { key: 'move' },
-        update: { value: move.name },
-        create: { key: 'move', value: move.name },
+        update: { value: String(move.id) },
+        create: { key: 'move', value: String(move.id) },
     });
 
     return NextResponse.json({
+        id: move.id,
         name: move.name,
         type: move.type,
         tutorial: move.tutorial,
@@ -47,14 +47,13 @@ export const PATCH = async (
 
 export const PUT = async (
     request: NextRequest,
-    { params }: { params: Promise<{ name: string }> }
+    { params }: { params: Promise<{ id: string }> }
 ) => {
     if (!(await authorize(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name } = await params;
-    const decodedName = decodeURIComponent(name);
+    const { id } = await params;
 
     const {
         name: newName,
@@ -89,7 +88,7 @@ export const PUT = async (
     }
 
     const currentMove = await prisma.moves.findUnique({
-        where: { name: decodedName },
+        where: { id: Number(id) },
     });
     if (!currentMove) {
         return NextResponse.json({ error: 'Move not found' }, { status: 404 });
@@ -98,7 +97,7 @@ export const PUT = async (
     const conflict = await prisma.moves.findUnique({
         where: { name: newName.trim() },
     });
-    if (conflict && conflict.name !== decodedName) {
+    if (conflict && conflict.id !== Number(id)) {
         return NextResponse.json(
             { error: 'Move already exists' },
             { status: 409 }
@@ -106,7 +105,7 @@ export const PUT = async (
     }
 
     const move = await prisma.moves.update({
-        where: { name: decodedName },
+        where: { id: Number(id) },
         data: {
             name: newName.trim(),
             type: type.trim(),
@@ -117,6 +116,7 @@ export const PUT = async (
     });
 
     return NextResponse.json({
+        id: move.id,
         name: move.name,
         type: move.type,
         tutorial: move.tutorial,
@@ -128,15 +128,14 @@ export const PUT = async (
 
 export const DELETE = async (
     request: NextRequest,
-    { params }: { params: Promise<{ name: string }> }
+    { params }: { params: Promise<{ id: string }> }
 ) => {
     if (!(await authorize(request))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name } = await params;
-    const decodedName = decodeURIComponent(name);
+    const { id } = await params;
 
-    await prisma.moves.delete({ where: { name: decodedName } });
+    await prisma.moves.delete({ where: { id: Number(id) } });
     return NextResponse.json({ success: true });
 };
