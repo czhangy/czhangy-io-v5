@@ -15,7 +15,7 @@ const ProjectStamp: React.FC<ProjectStampProps> = ({ status }) => {
             label: 'WIP',
             modifier: styles['stamp--wip'],
         },
-        Archived: { label: 'SCRAPPED', modifier: styles['stamp--scrapped'] },
+        Archived: { label: 'EOL', modifier: styles['stamp--eol'] },
     };
 
     // -------------------------------------------------------------------------
