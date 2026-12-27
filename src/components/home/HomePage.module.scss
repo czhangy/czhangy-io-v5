@@ -4,10 +4,14 @@
 .home-page {
     @include full-height;
 
+    align-items: center;
     display: flex;
+    flex-direction: column;
     padding: 1.5rem;
-    position: relative;
-    width: 100%;
+
+    @media (width <= 768px) {
+        padding: 1rem;
+    }
 
     &::before {
         background-image: url('/img/bg.png');
@@ -19,55 +23,30 @@
         opacity: 0.08;
         pointer-events: none;
         position: fixed;
+
+        // Keeps the image behind the panels
+        z-index: -1;
     }
 
-    .left-panel {
-        align-items: center;
-        display: flex;
-        flex: 1;
-        justify-content: center;
-    }
+    .grid {
+        display: grid;
+        gap: 1rem;
+        grid-auto-rows: 8.5rem;
+        grid-template-columns: repeat(16, 1fr);
+        margin-top: 2rem;
+        max-width: 72rem;
+        width: 100%;
 
-    .right-panel {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        padding-left: 4rem;
-        padding-right: 2rem;
-        padding-top: 10vh;
-    }
-
-    .title {
-        @include mono-label;
-
-        color: $accent;
-        font-size: clamp(2rem, 5vw, 3.5rem);
-        letter-spacing: 0.2em;
-    }
-
-    @media (width <= 768px) {
-        align-items: center;
-        flex-direction: column;
-        gap: 4rem;
-        justify-content: center;
-        padding: 1rem;
-
-        .left-panel {
-            flex: unset;
-            order: 2;
+        @media (width <= 1024px) {
+            grid-template-columns: repeat(8, 1fr);
         }
 
-        .right-panel {
-            align-items: center;
-            flex: unset;
-            order: 1;
-            padding-left: 0;
-            padding-right: 0;
-            padding-top: 0;
+        @media (width <= 768px) {
+            grid-template-columns: repeat(4, 1fr);
         }
 
-        .title {
-            font-size: 2rem;
+        @media (width <= 480px) {
+            grid-template-columns: 1fr;
         }
     }
 }

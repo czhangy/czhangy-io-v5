@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     logging: false,
     devIndicators: false,
     turbopack: {},
+    redirects: async () => [
+        { source: '/status', destination: '/', permanent: false },
+    ],
     images: {
         remotePatterns: [
             {

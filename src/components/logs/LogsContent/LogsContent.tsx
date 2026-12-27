@@ -118,6 +118,7 @@ const LogsContent: React.FC<LogsContentProps> = ({ initialEntries }) => {
     return (
         <div className={styles['logs-content']}>
             <Controls
+                backLink={{ href: '/', label: '← Back to Home' }}
                 filter={{
                     value: tagFilter,
                     options: allTags,

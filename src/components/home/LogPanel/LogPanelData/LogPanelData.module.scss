@@ -1,0 +1,70 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.log {
+    align-items: flex-start;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+    padding: 0 0.5rem;
+    text-decoration: none;
+    width: 100%;
+
+    .top-row {
+        align-items: baseline;
+        display: flex;
+        gap: 0.75rem;
+        justify-content: space-between;
+        width: 100%;
+
+        .title {
+            @include mono-label;
+
+            font-size: 1rem;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .date {
+            @include mono-label;
+
+            color: $text-dim;
+            flex-shrink: 0;
+            font-size: 0.75rem;
+        }
+    }
+
+    .tags {
+        display: flex;
+        gap: 0.25rem;
+        max-width: 100%;
+        overflow: hidden;
+
+        .tag-pill {
+            @include tag-pill;
+
+            white-space: nowrap;
+        }
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            .title {
+                color: $accent;
+            }
+        }
+    }
+}
+
+.empty {
+    @include mono-label;
+
+    color: $text-dim;
+    font-size: 0.8rem;
+    width: 100%;
+}

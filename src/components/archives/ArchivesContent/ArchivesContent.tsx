@@ -138,7 +138,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     return (
         <div className={styles['archives-content']}>
             <Controls
-                backLink={{ href: '/status', label: '← Back to Status' }}
+                backLink={{ href: '/', label: '← Back to Home' }}
                 search={{
                     value: searchQuery,
                     placeholder: 'Search content...',

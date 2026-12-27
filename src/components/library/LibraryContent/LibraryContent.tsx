@@ -136,7 +136,7 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     return (
         <div className={styles['library-content']}>
             <Controls
-                backLink={{ href: '/status', label: '← Back to Status' }}
+                backLink={{ href: '/', label: '← Back to Home' }}
                 search={{
                     value: searchQuery,
                     placeholder: 'Search books...',

@@ -6,9 +6,14 @@ import styles from './GlitchText.module.scss';
 type GlitchTextProps = {
     text: string;
     className?: string;
+    as?: 'h1' | 'span';
 };
 
-const GlitchText: React.FC<GlitchTextProps> = ({ text, className }) => {
+const GlitchText: React.FC<GlitchTextProps> = ({
+    text,
+    className,
+    as: Tag = 'h1',
+}) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -104,7 +109,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({ text, className }) => {
     // -------------------------------------------------------------------------
 
     return (
-        <h1 className={`${styles['glitch-text']} ${className ?? ''}`}>
+        <Tag className={`${styles['glitch-text']} ${className ?? ''}`}>
             {displayText.split('').map((char, i) =>
                 char === ' ' ? (
                     <span key={i} className={styles.space}>
@@ -125,7 +130,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({ text, className }) => {
                     </span>
                 )
             )}
-        </h1>
+        </Tag>
     );
 };
 

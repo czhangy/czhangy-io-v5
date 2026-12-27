@@ -1,6 +1,7 @@
 import { NavItem } from './types';
 
 export const SESSION_COOKIE = 'session';
+export const PREVIEW_COOKIE = 'preview-logged-out';
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 export const SESSION_REFRESH_AFTER = 60 * 60 * 24;
 export const LOG_DRAFT_ID = 'draft';
@@ -76,10 +77,12 @@ export const AUTH_ROUTES = ['/logs'];
 export const ADMIN_ROUTES = ['/register', '/logs/new'];
 export const ADMIN_ROUTE_PATTERNS = [/^\/logs\/[^/]+\/edit$/];
 export const NAV_ITEMS: NavItem[] = [
-    { href: '/status', label: 'Status' },
-    { href: '/career', label: 'Career' },
     { href: '/projects', label: 'Projects' },
     { href: '/logs', label: 'Logs' },
+    { href: '/status/library', label: 'Library' },
+    { href: '/status/archives', label: 'Archives' },
+    { href: '/status/carding', label: 'Carding' },
+    { href: '/status/games', label: 'Games' },
 ];
 export const LOGGED_OUT_NAV_ITEMS: NavItem[] = [
     ...NAV_ITEMS,
