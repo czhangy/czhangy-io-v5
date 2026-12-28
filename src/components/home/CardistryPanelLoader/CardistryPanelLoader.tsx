@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import CardsIcon from '@/lib/icons/CardsIcon';
 import CardistryPanelData from './CardistryPanelData/CardistryPanelData';
@@ -6,11 +5,13 @@ import CardistryPanelData from './CardistryPanelData/CardistryPanelData';
 type CardistryPanelLoaderProps = {
     cols: number;
     rows?: number;
+    isLoading: boolean;
 };
 
 const CardistryPanelLoader: React.FC<CardistryPanelLoaderProps> = ({
     cols,
     rows,
+    isLoading,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -23,25 +24,16 @@ const CardistryPanelLoader: React.FC<CardistryPanelLoaderProps> = ({
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                />
-            }
-        >
-            <CardistryPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+        />
+    ) : (
+        <CardistryPanelData label={LABEL} icon={ICON} cols={cols} rows={rows} />
     );
 };
 

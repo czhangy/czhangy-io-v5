@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import BasketballIcon from '@/lib/icons/BasketballIcon';
 import NBAPanelData from './NBAPanelData/NBAPanelData';
@@ -7,9 +6,15 @@ type NBAPanelProps = {
     cols: number;
     rows?: number;
     mobileOrder?: number;
+    isLoading: boolean;
 };
 
-const NBAPanel: React.FC<NBAPanelProps> = ({ cols, rows, mobileOrder }) => {
+const NBAPanel: React.FC<NBAPanelProps> = ({
+    cols,
+    rows,
+    mobileOrder,
+    isLoading,
+}) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -21,27 +26,23 @@ const NBAPanel: React.FC<NBAPanelProps> = ({ cols, rows, mobileOrder }) => {
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                    mobileOrder={mobileOrder}
-                />
-            }
-        >
-            <NBAPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-                mobileOrder={mobileOrder}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+            mobileOrder={mobileOrder}
+        />
+    ) : (
+        <NBAPanelData
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            mobileOrder={mobileOrder}
+        />
     );
 };
 

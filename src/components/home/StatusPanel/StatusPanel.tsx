@@ -32,7 +32,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
 
     return (
         <div
-            className={`${styles.panel}${isLoading ? ` ${styles['panel--loading']}` : ''}`}
+            className={styles.panel}
             style={
                 {
                     '--cols': cols,
@@ -68,7 +68,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
                 className={`${styles.body}${noPadding ? ` ${styles['body--no-padding']}` : ''}`}
             >
                 {isLoading ? (
-                    <div className={styles['loading-rule']} />
+                    <div className={styles['loading-shimmer']} />
                 ) : (
                     children
                 )}
