@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Move } from '@/lib/static/types';
 import styles from './CardSpring.module.scss';
+import TuckBox from './TuckBox/TuckBox';
 
 type CardSpringProps = {
     moves: Move[];
-    // Faces the viewer on arrival
+    // Faces the viewer on arrival, with null meaning the tuck box
     initialId: number | null;
+    hasTuckBox: boolean;
     renderCard: (
         move: Move,
         isFocused: boolean,
@@ -20,6 +22,7 @@ type CardSpringProps = {
 const CardSpring: React.FC<CardSpringProps> = ({
     moves,
     initialId,
+    hasTuckBox,
     renderCard,
     renderAddCard,
 }) => {
@@ -34,6 +37,7 @@ const CardSpring: React.FC<CardSpringProps> = ({
     const DRAG_THRESHOLD_PX: number = 6;
     // Never taken by a move
     const ADD_CARD_ID: number = -1;
+    const TUCK_BOX_ID: number = -2;
 
     type Entry = {
         id: number;
@@ -57,7 +61,9 @@ const CardSpring: React.FC<CardSpringProps> = ({
     // STATE
     // -------------------------------------------------------------------------
 
-    const [focusedId, setFocusedId] = useState<number | null>(initialId);
+    const [focusedId, setFocusedId] = useState<number>(
+        initialId ?? TUCK_BOX_ID
+    );
 
     // -------------------------------------------------------------------------
     // RENDERING
@@ -69,6 +75,14 @@ const CardSpring: React.FC<CardSpringProps> = ({
         render: (isFocused: boolean, distance: number) =>
             renderCard(move, isFocused, distance),
     }));
+    // The deck's box sits at the start of the spring
+    if (hasTuckBox) {
+        entries.unshift({
+            id: TUCK_BOX_ID,
+            name: 'Tuck Box',
+            render: (isFocused: boolean) => <TuckBox isFocused={isFocused} />,
+        });
+    }
     if (renderAddCard) {
         entries.push({
             id: ADD_CARD_ID,
@@ -77,11 +91,17 @@ const CardSpring: React.FC<CardSpringProps> = ({
         });
     }
 
-    // Falls back to the first card once a search has filtered out the last one
-    const focusedIndex: number = Math.max(
-        0,
-        entries.findIndex((entry) => entry.id === focusedId)
+    const foundIndex: number = entries.findIndex(
+        (entry) => entry.id === focusedId
     );
+    // Falls back to the first card past the box, as when a search has filtered
+    // out the last one
+    const firstCardIndex: number = Math.min(
+        hasTuckBox ? 1 : 0,
+        entries.length - 1
+    );
+    const focusedIndex: number =
+        foundIndex === -1 ? firstCardIndex : foundIndex;
 
     // -------------------------------------------------------------------------
     // HANDLERS
@@ -140,7 +160,7 @@ const CardSpring: React.FC<CardSpringProps> = ({
             0,
             Math.min(entries.length - 1, index)
         );
-        setFocusedId(entries[clamped]?.id ?? null);
+        setFocusedId(entries[clamped].id);
     };
 
     // -------------------------------------------------------------------------

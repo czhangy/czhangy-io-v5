@@ -15,11 +15,13 @@ import MoveCard from './MoveCard/MoveCard';
 type CardistryContentProps = {
     initialMoves: Move[];
     highlightedMove: Move | null;
+    opensOnHighlight: boolean;
 };
 
 const CardistryContent: React.FC<CardistryContentProps> = ({
     initialMoves,
     highlightedMove,
+    opensOnHighlight,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -165,7 +167,9 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
             {hasCards ? (
                 <CardSpring
                     moves={filteredMoves}
-                    initialId={highlightedId}
+                    initialId={opensOnHighlight ? highlightedId : null}
+                    // Gets out of the way of search results
+                    hasTuckBox={!searchQuery.trim()}
                     renderCard={(move, isFocused, distance) => (
                         <MoveCard
                             move={move}

@@ -4,7 +4,12 @@ import { Move } from '@/lib/static/types';
 import CardistryContent from './CardistryContent/CardistryContent';
 import styles from './CardistryPage.module.scss';
 
-const CardistryPage = async () => {
+type CardistryPageProps = {
+    // Arrives at the highlighted card rather than the tuck box
+    opensOnHighlight: boolean;
+};
+
+const CardistryPage = async ({ opensOnHighlight }: CardistryPageProps) => {
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
@@ -51,6 +56,7 @@ const CardistryPage = async () => {
                 <CardistryContent
                     initialMoves={moves}
                     highlightedMove={highlightedMove}
+                    opensOnHighlight={opensOnHighlight}
                 />
             </div>
         </div>

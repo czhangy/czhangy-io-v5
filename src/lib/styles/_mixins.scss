@@ -254,5 +254,5 @@
         color-mix(in srgb, $accent 12%, $surface),
         $surface 70%
     );
-    border: 1px solid rgba($accent, 0.5);
+    border: 1px solid $border-accent;
 }
