@@ -1,20 +1,30 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
 .cardistry-content {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     margin-top: 2rem;
 
-    .list {
-        display: grid;
-        gap: 0.75rem;
-        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-        list-style: none;
-        margin: 0;
-        padding: 0;
+    .search {
+        align-self: center;
+        width: 50%;
     }
 
-    .pagination {
-        display: flex;
-        justify-content: center;
+    .empty {
+        @include mono-label;
+
+        color: $text-mid;
+        margin: 0;
+        padding: 3rem 0;
+        text-align: center;
+    }
+
+    // Half of a phone's width would be too tight to type in
+    @media (width <= 768px) {
+        .search {
+            width: 100%;
+        }
     }
 }

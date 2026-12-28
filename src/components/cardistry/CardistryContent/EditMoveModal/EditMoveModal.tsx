@@ -7,12 +7,17 @@ import MoveHelpers from '@/lib/utils/MoveHelpers';
 
 type EditMoveModalProps = {
     move: Move;
+    // The card it grows out of
+    originRect: DOMRect;
+    onCloseStart: () => void;
     onClose: () => void;
     onEdit: (move: Move) => void;
 };
 
 const EditMoveModal: React.FC<EditMoveModalProps> = ({
     move,
+    originRect,
+    onCloseStart,
     onClose,
     onEdit,
 }) => {
@@ -37,7 +42,13 @@ const EditMoveModal: React.FC<EditMoveModalProps> = ({
     // -------------------------------------------------------------------------
 
     return (
-        <Modal title="EDIT MOVE" onClose={onClose}>
+        <Modal
+            title="EDIT CARD"
+            onClose={onClose}
+            originRect={originRect}
+            onCloseStart={onCloseStart}
+            variant="playing-card"
+        >
             <MoveForm
                 submitLabel="Save"
                 initialValues={move}

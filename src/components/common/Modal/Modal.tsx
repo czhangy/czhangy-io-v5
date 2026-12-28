@@ -9,7 +9,7 @@ type ModalProps = {
     title: string;
     children: React.ReactNode;
     onClose: () => void;
-    isBlueprint?: boolean;
+    variant?: 'blueprint' | 'playing-card';
     // Where on screen the modal grows from, and shrinks back to
     originRect?: DOMRect;
     // Fires as the closing animation begins, ahead of onClose
@@ -20,7 +20,7 @@ const Modal: React.FC<ModalProps> = ({
     title,
     children,
     onClose,
-    isBlueprint = false,
+    variant,
     originRect,
     onCloseStart,
 }) => {
@@ -114,7 +114,9 @@ const Modal: React.FC<ModalProps> = ({
         >
             <div
                 ref={modalRef}
-                className={`${styles.modal}${isBlueprint ? ` ${styles['modal--blueprint']}` : ''}${originRect ? ` ${styles['modal--grows']}` : ''}`}
+                // Repeated upside down in a playing card's other corner
+                data-title={title}
+                className={`${styles.modal}${variant ? ` ${styles[`modal--${variant}`]}` : ''}${originRect ? ` ${styles['modal--grows']}` : ''}`}
             >
                 <div className={styles.header}>
                     <span className={styles.title}>{title}</span>

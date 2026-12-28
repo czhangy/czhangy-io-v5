@@ -1,0 +1,57 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// A blank card, shaped like the move cards around it
+.add-card {
+    @include mono-label;
+
+    align-items: center;
+    aspect-ratio: 5 / 7;
+    background: $surface;
+    border: 1px dashed rgba($accent, 0.5);
+    border-radius: 0.7rem;
+    color: $text-dim;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    justify-content: center;
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        color 0.15s ease;
+    width: 100%;
+
+    .plus {
+        font-size: 3rem;
+        line-height: 1;
+    }
+
+    .label {
+        font-size: 0.8rem;
+        letter-spacing: 0.15em;
+    }
+
+    &:focus-visible {
+        border-color: $accent;
+        color: $accent;
+    }
+
+    &--open {
+        visibility: hidden;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            border-color: $accent;
+            box-shadow: 0 0 14px rgba($accent, 0.45);
+            color: $accent;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .add-card {
+        transition: none;
+    }
+}

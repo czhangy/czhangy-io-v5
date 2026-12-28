@@ -141,6 +141,30 @@
         @include blueprint-sheet;
     }
 
+    // A card laid face up, titled in opposite corners
+    .modal--playing-card {
+        @include playing-card-surface;
+
+        border-radius: 1rem;
+
+        .header {
+            .title {
+                color: $accent;
+            }
+        }
+
+        &::after {
+            @include mono-label;
+
+            align-self: flex-end;
+            color: $accent;
+            content: attr(data-title);
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            rotate: 180deg;
+        }
+    }
+
     .modal--grows {
         animation: modal-grow-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }

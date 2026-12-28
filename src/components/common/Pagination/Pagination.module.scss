@@ -30,7 +30,7 @@
         @media (hover: hover) {
             &:not(:disabled):hover {
                 border-color: $accent;
-                color: $foreground;
+                color: $accent;
             }
         }
     }

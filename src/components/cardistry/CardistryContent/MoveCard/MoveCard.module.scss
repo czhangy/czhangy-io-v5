@@ -1,0 +1,241 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+@keyframes deal {
+    from {
+        opacity: 0;
+        transform: translateY(-2rem) rotate(-8deg);
+    }
+}
+
+// Everything on the card is sized from its width
+.move-card {
+    animation: deal 0.35s calc(var(--deal) * 40ms) ease-out backwards;
+    aspect-ratio: 5 / 7;
+    container-type: inline-size;
+    perspective: 900px;
+
+    .tilt {
+        height: 100%;
+        transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+        transform-style: preserve-3d;
+        transition: transform 0.2s ease;
+
+        .flipper {
+            display: grid;
+            grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.45s ease;
+
+            // Both faces share one cell, back to back
+            .front,
+            .back {
+                backface-visibility: hidden;
+
+                @include playing-card-surface;
+
+                border-radius: 4.5cqw;
+                box-shadow: 0 4px 10px rgb(black, 0.45);
+                color: $foreground;
+                display: flex;
+                flex-direction: column;
+                grid-area: 1 / 1;
+                overflow: hidden;
+                padding: 7cqw;
+                position: relative;
+                transition: box-shadow 0.2s ease;
+
+                // Covers the face, beneath the other controls
+                .flip {
+                    background: transparent;
+                    border: 0;
+                    cursor: pointer;
+
+                    @include fill-parent;
+
+                    &:focus-visible {
+                        outline: 2px solid $accent;
+                        outline-offset: -5px;
+                    }
+                }
+
+                // The move type runs down the side, where a playing card shows
+                // its rank
+                .corner {
+                    @include mono-label;
+
+                    color: $accent;
+                    font-size: 7cqw;
+                    left: 6cqw;
+                    letter-spacing: 0.15em;
+                    line-height: 1;
+                    pointer-events: none;
+                    position: absolute;
+                    text-transform: uppercase;
+                    top: 7cqw;
+                    writing-mode: vertical-rl;
+
+                    &--bottom {
+                        inset: auto 6cqw 7cqw auto;
+                        rotate: 180deg;
+                    }
+                }
+
+                .center {
+                    align-items: center;
+                    display: flex;
+                    flex: 1;
+                    flex-direction: column;
+                    gap: 5cqw;
+                    justify-content: center;
+                    min-height: 0;
+
+                    // Clear of the corners
+                    padding: 0 8cqw;
+
+                    .name {
+                        @include mono-label;
+
+                        font-size: 8cqw;
+                        line-height: 1.25;
+                        max-width: 100%;
+                        overflow-wrap: anywhere;
+                        padding: 0 6cqw;
+                        text-align: center;
+                    }
+
+                    .pips {
+                        display: flex;
+                        gap: 5cqw;
+                        padding: 1cqw 0;
+
+                        .pip {
+                            border: 1px solid $border-subtle;
+                            height: 6cqw;
+                            rotate: 45deg;
+                            width: 6cqw;
+
+                            &--filled {
+                                background: $accent;
+                                border-color: $accent;
+                            }
+                        }
+                    }
+
+                    .count {
+                        @include mono-label;
+
+                        color: $text-mid;
+                        font-size: 6.5cqw;
+                    }
+
+                    .increments {
+                        display: flex;
+                        gap: 3cqw;
+                        position: relative;
+
+                        .increment {
+                            @include mono-label;
+
+                            background: transparent;
+                            border: 1px solid $border-subtle;
+                            border-radius: 1.5cqw;
+                            color: $text-mid;
+                            cursor: pointer;
+                            font-size: 7cqw;
+                            padding: 2.5cqw 3cqw;
+                            transition:
+                                border-color 0.15s ease,
+                                color 0.15s ease;
+
+                            &:disabled {
+                                cursor: not-allowed;
+                                opacity: 0.4;
+                            }
+
+                            @media (hover: hover) {
+                                &:hover:not(:disabled) {
+                                    border-color: $accent;
+                                    color: $accent;
+                                }
+                            }
+                        }
+                    }
+
+                    .tutorial {
+                        @include game-button;
+
+                        font-size: 6.5cqw;
+                        padding: 2.5cqw 5cqw;
+                        position: relative;
+                    }
+
+                    .actions {
+                        gap: 7cqw;
+                        position: relative;
+                    }
+                }
+            }
+
+            // Both sit just proud of the planes holding them. Level with those,
+            // the pointer flickers between the face and what's behind it
+            .front {
+                transform: translateZ(1px);
+            }
+
+            .back {
+                transform: rotateY(180deg) translateZ(1px);
+            }
+        }
+    }
+
+    // Hidden while its place is taken by the modal
+    &--open {
+        visibility: hidden;
+    }
+
+    &--tilted {
+        .tilt {
+            transform: translateY(-0.5rem) rotateX(var(--tilt-x))
+                rotateY(var(--tilt-y));
+
+            .flipper {
+                .front,
+                .back {
+                    box-shadow:
+                        0 18px 24px rgb(black, 0.55),
+                        0 0 14px rgba($accent, 0.45);
+                }
+            }
+        }
+    }
+
+    &--flipped {
+        .tilt {
+            .flipper {
+                transform: rotateY(180deg);
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .move-card {
+        animation: none;
+
+        .tilt {
+            transition: none;
+
+            .flipper {
+                transition: none;
+            }
+        }
+
+        &--tilted {
+            .tilt {
+                transform: none;
+            }
+        }
+    }
+}
