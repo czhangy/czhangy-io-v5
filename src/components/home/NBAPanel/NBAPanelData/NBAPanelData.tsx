@@ -3,6 +3,7 @@ import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import { NBAGameResponse } from '@/lib/static/types';
 import DateHelpers from '@/lib/utils/DateHelpers';
 import ESPNHelpers from '@/lib/utils/ESPNHelpers';
+import Confetti from './Confetti/Confetti';
 import styles from './NBAPanelData.module.scss';
 
 type NBAPanelDataProps = {
@@ -36,6 +37,7 @@ const NBAPanelData = async ({
         warriors && opponent
             ? `${warriors.abbreviation} ${warriorsAreHome ? 'vs.' : '@'} ${opponent.abbreviation}`
             : '';
+    const warriorsWon: boolean = isRecent && !!warriors?.isWinner;
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -111,6 +113,7 @@ const NBAPanelData = async ({
             ) : (
                 <p className={styles.empty}>No recent Warriors games</p>
             )}
+            {warriorsWon ? <Confetti /> : null}
         </StatusPanel>
     );
 };
