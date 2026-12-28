@@ -1,0 +1,37 @@
+@use '@/styles/constants' as *;
+
+.polaroid {
+    background: $foreground;
+    box-shadow: 0 4px 10px rgb(black, 0.5);
+    padding: 0.35rem 0.35rem 0.15rem;
+    position: absolute;
+    width: 6.5rem;
+
+    .photo {
+        aspect-ratio: 3 / 4;
+        display: block;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    .caption {
+        color: $background;
+        display: block;
+        font-family: $font-script;
+        font-size: 1.15rem;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    // Strip of tape across the top edge
+    &::before {
+        background: rgb($accent, 0.45);
+        content: '';
+        height: 1rem;
+        left: 50%;
+        position: absolute;
+        top: -0.6rem;
+        transform: translateX(-50%) rotate(-3deg);
+        width: 3rem;
+    }
+}

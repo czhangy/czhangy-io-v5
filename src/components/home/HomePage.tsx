@@ -5,10 +5,10 @@ import AuthHelpers from '@/lib/utils/AuthHelpers';
 import BooksPanelLoader from './BooksPanelLoader/BooksPanelLoader';
 import CardistryPanelLoader from './CardistryPanelLoader/CardistryPanelLoader';
 import ContentPanelLoader from './ContentPanelLoader/ContentPanelLoader';
+import FilePanel from './FilePanel/FilePanel';
 import GamePanelLoader from './GamePanelLoader/GamePanelLoader';
 import styles from './HomePage.module.scss';
 import LocationPanelLoader from './LocationPanelLoader/LocationPanelLoader';
-import LogPanel from './LogPanel/LogPanel';
 import NBAPanel from './NBAPanel/NBAPanel';
 import ProjectPanelLoader from './ProjectPanelLoader/ProjectPanelLoader';
 import SocialPanel from './SocialPanel/SocialPanel';
@@ -60,7 +60,7 @@ const HomePage = async () => {
             />
             <NBAPanel isLoading={isLoading} cols={6} mobileOrder={4} />
             {isLoggedIn ? (
-                <LogPanel isLoading={isLoading} cols={6} mobileOrder={8} />
+                <FilePanel isLoading={isLoading} cols={6} mobileOrder={8} />
             ) : null}
             <CardistryPanelLoader
                 isLoading={isLoading}
