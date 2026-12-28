@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
@@ -139,17 +140,11 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
                         placeholder="— Select a move —"
                     />
                 </div>
-            ) : activeMove?.tutorial ? (
-                <a
-                    href={activeMove.tutorial}
-                    className={styles.content}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
-                    {moveDetails}
-                </a>
             ) : (
-                <div className={styles.content}>{moveDetails}</div>
+                // The carding page opens on this move's card
+                <Link href="/status/carding" className={styles.content}>
+                    {moveDetails}
+                </Link>
             )}
         </StatusPanel>
     );

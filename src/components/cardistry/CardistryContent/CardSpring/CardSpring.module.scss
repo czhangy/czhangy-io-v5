@@ -1,0 +1,95 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.stage {
+    cursor: grab;
+
+    // Sideways swipes riffle, while vertical ones still scroll the page
+    overflow: clip;
+    touch-action: pan-y;
+    user-select: none;
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    .cards {
+        --card-width: 15rem;
+
+        // Room either side of the front card, then between the rest
+        --gap: 8rem;
+        --step: 3rem;
+
+        height: calc(var(--card-width) * 1.4 + 6rem);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        perspective: 1400px;
+
+        // The side cards sit behind this list's own plane, which would
+        // otherwise swallow their clicks
+        pointer-events: none;
+        position: relative;
+        transform-style: preserve-3d;
+
+        // Cards arc down and away from the one in front, like a spring
+        .slot {
+            left: calc(50% - var(--card-width) / 2);
+            pointer-events: auto;
+            position: absolute;
+            top: 1.5rem;
+            transform: translateX(calc(var(--side) * var(--gap)))
+                translateX(calc(var(--offset) * var(--step)))
+                translateY(calc(var(--distance) * var(--distance) * 0.07rem))
+                translateZ(calc(var(--distance) * -45px))
+                rotateY(calc(var(--side) * -50deg))
+                rotate(calc(var(--offset) * 2deg));
+            transition:
+                opacity 0.3s ease,
+                transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+                visibility 0.3s;
+            width: var(--card-width);
+
+            // Fades toward the back of the spring. Washed over with the page
+            // color, so cards behind don't show through
+            &::after {
+                background: $background;
+                border-radius: calc(var(--card-width) * 0.045);
+                content: '';
+                opacity: calc(var(--distance) * 0.13 - 0.2);
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+
+                @include fill-parent;
+            }
+
+            .pick {
+                background: transparent;
+                border: 0;
+                cursor: pointer;
+
+                @include fill-parent;
+            }
+
+            &--hidden {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+    }
+
+    @media (width <= 768px) {
+        .cards {
+            --card-width: 12rem;
+            --gap: 4.5rem;
+            --step: 1.5rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .cards .slot,
+    .stage .cards .slot::after {
+        transition: none;
+    }
+}

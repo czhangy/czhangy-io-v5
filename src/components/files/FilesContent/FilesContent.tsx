@@ -134,16 +134,13 @@ const FilesContent: React.FC<FilesContentProps> = ({
         <div className={styles['files-content']}>
             <CrtMonitor>
                 <div className={styles.terminal}>
-                    <div className={styles.status}>
-                        <Link href="/" className={styles.action}>
-                            ← EXIT
-                        </Link>
-                        {isAdmin ? (
+                    {isAdmin ? (
+                        <div className={styles.status}>
                             <Link href="/files/new" className={styles.action}>
                                 + NEW
                             </Link>
-                        ) : null}
-                    </div>
+                        </div>
+                    ) : null}
                     <label className={styles.prompt}>
                         <span className={styles.command}>&gt; find</span>
                         <input

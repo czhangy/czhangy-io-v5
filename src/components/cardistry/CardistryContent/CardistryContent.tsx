@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import Controls from '@/components/common/Controls/Controls';
-import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
 import { Move } from '@/lib/static/types';
 import MoveHelpers from '@/lib/utils/MoveHelpers';
+import AddCard from './AddCard/AddCard';
 import AddMoveModal from './AddMoveModal/AddMoveModal';
 import styles from './CardistryContent.module.scss';
+import CardSpring from './CardSpring/CardSpring';
 import EditMoveModal from './EditMoveModal/EditMoveModal';
-import MoveListItem from './MoveListItem/MoveListItem';
+import MoveCard from './MoveCard/MoveCard';
 
 type CardistryContentProps = {
     initialMoves: Move[];
@@ -24,7 +25,11 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const ITEMS_PER_PAGE: number = 19;
+    // Where a card's modal grows from, and whether it is on its way back
+    type CardModal = {
+        originRect: DOMRect;
+        isClosing: boolean;
+    };
 
     // -------------------------------------------------------------------------
     // HOOKS
@@ -37,12 +42,15 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     // -------------------------------------------------------------------------
 
     const [moves, setMoves] = useState<Move[]>(initialMoves);
-    const [page, setPage] = useState<number>(1);
-    const [editingMove, setEditingMove] = useState<Move | null>(null);
+    // Null while the modal for editing a move is shut
+    const [editing, setEditing] = useState<(CardModal & { move: Move }) | null>(
+        null
+    );
     const [incrementingMoves, setIncrementingMoves] = useState<Set<number>>(
         new Set()
     );
-    const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
+    // Null while the modal for adding a move is shut
+    const [adding, setAdding] = useState<CardModal | null>(null);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [highlightedId, setHighlightedId] = useState<number | null>(
         highlightedMove?.id ?? null
@@ -53,13 +61,7 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
     // -------------------------------------------------------------------------
 
     const handleAdd = (move: Move): void => {
-        const filtered = moves.filter((m) => m.id !== move.id);
-        const nextMoves = [...filtered, move].sort(
-            (a, b) =>
-                new Date(a.createdAt).getTime() -
-                new Date(b.createdAt).getTime()
-        );
-        setMoves(nextMoves);
+        setMoves((prev) => [...prev.filter((m) => m.id !== move.id), move]);
         setHighlightedId(move.id);
     };
 
@@ -67,7 +69,15 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
         setMoves((prev) =>
             prev.map((m) => (m.id === updated.id ? updated : m))
         );
-        setEditingMove(null);
+        setEditing(null);
+    };
+
+    const handleAddCloseStart = (): void => {
+        setAdding((prev) => (prev ? { ...prev, isClosing: true } : null));
+    };
+
+    const handleEditCloseStart = (): void => {
+        setEditing((prev) => (prev ? { ...prev, isClosing: true } : null));
     };
 
     const handleIncrement = async (
@@ -97,12 +107,6 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
         }
     };
 
-    const handleHighlight = async (move: Move): Promise<void> => {
-        const updated = await MoveHelpers.highlight(move.id);
-        if (!updated) return;
-        setHighlightedId(updated.id);
-    };
-
     const handleDelete = async (id: number): Promise<void> => {
         const success = await MoveHelpers.delete(id);
         if (!success) return;
@@ -126,46 +130,9 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
             }
         }
 
-        const nextFiltered = nextMoves.filter(
-            (m) =>
-                m.id !== nextHighlightedId &&
-                m.name.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-        const newTotalPages = Math.max(
-            1,
-            Math.ceil(nextFiltered.length / ITEMS_PER_PAGE)
-        );
-
         setMoves(nextMoves);
         setHighlightedId(nextHighlightedId);
-        setPage((p) => Math.min(p, newTotalPages));
     };
-
-    const handleSearchChange = (value: string): void => {
-        setSearchQuery(value);
-        setPage(1);
-    };
-
-    const handlePrevPage = (): void => {
-        setPage((p) => p - 1);
-    };
-
-    const handleNextPage = (): void => {
-        setPage((p) => p + 1);
-    };
-
-    // -------------------------------------------------------------------------
-    // COMPUTATIONS
-    // -------------------------------------------------------------------------
-
-    const filterMoves = (list: Move[]): Move[] =>
-        list
-            .filter(
-                (m) =>
-                    m.id !== highlightedId &&
-                    m.name.toLowerCase().includes(searchQuery.toLowerCase())
-            )
-            .sort((a, b) => a.name.localeCompare(b.name));
 
     // -------------------------------------------------------------------------
     // RENDERING
@@ -173,20 +140,13 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
 
     const isAdmin: boolean = role === 'ADMIN';
 
-    const spotlightMove: Move | null =
-        moves.find((m) => m.id === highlightedId) ?? null;
-
-    const filteredMoves: Move[] = filterMoves(moves);
-
-    const totalPages: number = Math.max(
-        1,
-        Math.ceil(filteredMoves.length / ITEMS_PER_PAGE)
-    );
-
-    const paginatedMoves: Move[] = filteredMoves.slice(
-        (page - 1) * ITEMS_PER_PAGE,
-        page * ITEMS_PER_PAGE
-    );
+    const filteredMoves: Move[] = moves
+        .filter((m) =>
+            m.name.toLowerCase().includes(searchQuery.trim().toLowerCase())
+        )
+        .sort((a, b) => a.name.localeCompare(b.name));
+    // Admins always have the blank card to show
+    const hasCards: boolean = isAdmin || filteredMoves.length > 0;
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -194,73 +154,80 @@ const CardistryContent: React.FC<CardistryContentProps> = ({
 
     return (
         <div className={styles['cardistry-content']}>
-            <Controls
-                backLink={{ href: '/', label: '← Back to Home' }}
-                search={{
-                    value: searchQuery,
-                    placeholder: 'Search moves...',
-                    onChange: handleSearchChange,
-                }}
-                add={{
-                    label: 'Add Move',
-                    isAdmin,
-                    onClick: () => setIsAddOpen(true),
-                }}
-                pagination={{
-                    page,
-                    totalPages,
-                    onPrev: handlePrevPage,
-                    onNext: handleNextPage,
-                }}
-            >
-                {isAddOpen ? (
-                    <AddMoveModal
-                        onClose={() => setIsAddOpen(false)}
-                        onAdd={handleAdd}
-                    />
-                ) : null}
-            </Controls>
-            <ul className={styles.list}>
-                {spotlightMove ? (
-                    <MoveListItem
-                        move={spotlightMove}
-                        searchQuery={searchQuery}
-                        isAdmin={isAdmin}
-                        isIncrementing={incrementingMoves.has(spotlightMove.id)}
-                        onIncrement={(amount) =>
-                            handleIncrement(spotlightMove, amount)
-                        }
-                        onEdit={() => setEditingMove(spotlightMove)}
-                        onDelete={() => handleDelete(spotlightMove.id)}
-                        highlighted
-                    />
-                ) : null}
-                {paginatedMoves.map((move) => (
-                    <MoveListItem
-                        key={move.id}
-                        move={move}
-                        searchQuery={searchQuery}
-                        isAdmin={isAdmin}
-                        isIncrementing={incrementingMoves.has(move.id)}
-                        onIncrement={(amount) => handleIncrement(move, amount)}
-                        onHighlight={() => handleHighlight(move)}
-                        onEdit={() => setEditingMove(move)}
-                        onDelete={() => handleDelete(move.id)}
-                    />
-                ))}
-            </ul>
-            <div className={styles.pagination}>
-                <Pagination
-                    page={page}
-                    totalPages={totalPages}
-                    onPrev={handlePrevPage}
-                    onNext={handleNextPage}
+            {adding ? (
+                <AddMoveModal
+                    originRect={adding.originRect}
+                    onClose={() => setAdding(null)}
+                    onCloseStart={handleAddCloseStart}
+                    onAdd={handleAdd}
+                />
+            ) : null}
+            {hasCards ? (
+                <CardSpring
+                    moves={filteredMoves}
+                    initialId={highlightedId}
+                    renderCard={(move, isFocused, distance) => (
+                        <MoveCard
+                            move={move}
+                            distance={distance}
+                            searchQuery={searchQuery}
+                            isAdmin={isAdmin}
+                            isFocused={isFocused}
+                            isIncrementing={incrementingMoves.has(move.id)}
+                            onIncrement={(amount) =>
+                                handleIncrement(move, amount)
+                            }
+                            isOpen={
+                                editing?.move.id === move.id &&
+                                !editing.isClosing
+                            }
+                            onEdit={(originRect: DOMRect) =>
+                                setEditing({
+                                    move,
+                                    originRect,
+                                    isClosing: false,
+                                })
+                            }
+                            onDelete={() => handleDelete(move.id)}
+                        />
+                    )}
+                    renderAddCard={
+                        isAdmin
+                            ? (isFocused) => (
+                                  <AddCard
+                                      isFocused={isFocused}
+                                      isOpen={
+                                          adding !== null && !adding.isClosing
+                                      }
+                                      onSelect={(originRect: DOMRect) =>
+                                          setAdding({
+                                              originRect,
+                                              isClosing: false,
+                                          })
+                                      }
+                                  />
+                              )
+                            : undefined
+                    }
+                />
+            ) : (
+                <p className={styles.empty}>No cards found.</p>
+            )}
+            <div className={styles.search}>
+                <Controls
+                    search={{
+                        value: searchQuery,
+                        placeholder: 'Search cards...',
+                        onChange: setSearchQuery,
+                    }}
                 />
             </div>
-            {editingMove ? (
+            {editing ? (
                 <EditMoveModal
-                    move={editingMove}
-                    onClose={() => setEditingMove(null)}
+                    move={editing.move}
+                    originRect={editing.originRect}
+                    onCloseStart={handleEditCloseStart}
+                    onClose={() => setEditing(null)}
                     onEdit={handleUpdate}
                 />
             ) : null}

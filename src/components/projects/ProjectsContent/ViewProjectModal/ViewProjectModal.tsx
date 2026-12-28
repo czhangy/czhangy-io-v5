@@ -36,7 +36,7 @@ const ViewProjectModal: React.FC<ViewProjectModalProps> = ({
             onClose={onClose}
             originRect={originRect}
             onCloseStart={onCloseStart}
-            isBlueprint
+            variant="blueprint"
         >
             <div className={styles.drawing}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

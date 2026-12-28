@@ -6,11 +6,19 @@ import { Move } from '@/lib/static/types';
 import MoveHelpers from '@/lib/utils/MoveHelpers';
 
 type AddMoveModalProps = {
+    // The blank card it grows out of
+    originRect: DOMRect;
+    onCloseStart: () => void;
     onClose: () => void;
     onAdd: (move: Move) => void;
 };
 
-const AddMoveModal: React.FC<AddMoveModalProps> = ({ onClose, onAdd }) => {
+const AddMoveModal: React.FC<AddMoveModalProps> = ({
+    originRect,
+    onCloseStart,
+    onClose,
+    onAdd,
+}) => {
     // -------------------------------------------------------------------------
     // HANDLERS
     // -------------------------------------------------------------------------
@@ -31,7 +39,13 @@ const AddMoveModal: React.FC<AddMoveModalProps> = ({ onClose, onAdd }) => {
     // -------------------------------------------------------------------------
 
     return (
-        <Modal title="ADD MOVE" onClose={onClose}>
+        <Modal
+            title="NEW CARD"
+            onClose={onClose}
+            originRect={originRect}
+            onCloseStart={onCloseStart}
+            variant="playing-card"
+        >
             <MoveForm
                 submitLabel="Add"
                 onSubmit={handleSubmit}

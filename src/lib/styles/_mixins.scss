@@ -81,7 +81,7 @@
     @media (hover: hover) {
         &:hover {
             border-color: $accent;
-            color: $foreground;
+            color: $accent;
         }
     }
 }
@@ -245,4 +245,14 @@
     @include tag-pill;
 
     font-size: 0.65rem;
+}
+
+// Face of a playing card: an accent glow at its center, within an accent edge.
+@mixin playing-card-surface {
+    background: radial-gradient(
+        circle at center,
+        color-mix(in srgb, $accent 12%, $surface),
+        $surface 70%
+    );
+    border: 1px solid rgba($accent, 0.5);
 }

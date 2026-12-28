@@ -92,7 +92,7 @@ $vents: repeating-linear-gradient(
                 @media (hover: hover) {
                     &:hover {
                         border-color: $accent;
-                        color: $foreground;
+                        color: $accent;
                     }
                 }
             }
