@@ -51,6 +51,7 @@ const NBAPanelData = async ({
             rows={rows}
             mobileOrder={mobileOrder}
         >
+            {warriorsWon ? <Confetti /> : null}
             {game && isRecent ? (
                 <a
                     href={game.boxScoreUrl}
@@ -113,7 +114,6 @@ const NBAPanelData = async ({
             ) : (
                 <p className={styles.empty}>No recent Warriors games</p>
             )}
-            {warriorsWon ? <Confetti /> : null}
         </StatusPanel>
     );
 };
