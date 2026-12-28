@@ -4,6 +4,7 @@ import { useState } from 'react';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
+import usePanelEdit from '@/components/home/usePanelEdit';
 import { Project } from '@/lib/static/types';
 import HighlightHelpers from '@/lib/utils/HighlightHelpers';
 import styles from './ProjectPanel.module.scss';
@@ -25,13 +26,18 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
     cols,
 }) => {
     // -------------------------------------------------------------------------
+    // HOOKS
+    // -------------------------------------------------------------------------
+
+    const { editFormRef, isEditing, setIsEditing } = usePanelEdit();
+
+    // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
 
     const [highlightedId, setHighlightedId] = useState<number | null>(
         initialId
     );
-    const [isEditing, setIsEditing] = useState<boolean>(false);
 
     // -------------------------------------------------------------------------
     // HANDLERS
@@ -74,7 +80,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
             href="/projects"
         >
             {isEditing ? (
-                <div className={styles['edit-form']}>
+                <div ref={editFormRef} className={styles['edit-form']}>
                     <PanelDropdown
                         options={projects.map((p) => p.name)}
                         value={project?.name ?? ''}

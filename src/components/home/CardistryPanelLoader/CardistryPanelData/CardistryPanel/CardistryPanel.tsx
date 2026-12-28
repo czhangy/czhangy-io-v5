@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
+import usePanelEdit from '@/components/home/usePanelEdit';
 import { Move } from '@/lib/static/types';
 import CardistryHelpers from '@/lib/utils/CardistryHelpers';
 import MoveHelpers from '@/lib/utils/MoveHelpers';
@@ -30,14 +31,13 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
     // HOOKS
     // -------------------------------------------------------------------------
 
-    const editFormRef = useRef<HTMLDivElement>(null);
+    const { editFormRef, isEditing, setIsEditing } = usePanelEdit();
 
     // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
 
     const [activeMove, setActiveMove] = useState<Move | null>(initialMove);
-    const [isEditing, setIsEditing] = useState<boolean>(false);
     const [moves, setMoves] = useState<Move[]>([]);
 
     // -------------------------------------------------------------------------
@@ -74,26 +74,6 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
         }
         await handleEdit();
     };
-
-    // -------------------------------------------------------------------------
-    // EFFECTS
-    // -------------------------------------------------------------------------
-
-    useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (
-                editFormRef.current &&
-                !editFormRef.current.contains(e.target as Node)
-            ) {
-                handleCancel();
-            }
-        };
-        if (isEditing) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-        return () =>
-            document.removeEventListener('mousedown', handleClickOutside);
-    }, [isEditing]);
 
     // -------------------------------------------------------------------------
     // RENDERING

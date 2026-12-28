@@ -9,7 +9,6 @@ type PanelDropdownProps = {
     onChange: (value: string) => void;
     options: (string | number)[];
     placeholder?: string;
-    compact?: boolean;
 };
 
 const PanelDropdown: React.FC<PanelDropdownProps> = ({
@@ -17,7 +16,6 @@ const PanelDropdown: React.FC<PanelDropdownProps> = ({
     onChange,
     options,
     placeholder,
-    compact = false,
 }) => {
     // -------------------------------------------------------------------------
     // HOOKS
@@ -83,7 +81,7 @@ const PanelDropdown: React.FC<PanelDropdownProps> = ({
     return (
         <div
             ref={wrapperRef}
-            className={`${styles['panel-select']}${compact ? ` ${styles['panel-select--compact']}` : ''}`}
+            className={styles['panel-select']}
             onKeyDown={handleKeyDown}
         >
             <button

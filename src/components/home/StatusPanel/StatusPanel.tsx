@@ -33,6 +33,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
 
     return (
         <div
+            data-panel
             className={styles.panel}
             style={
                 {

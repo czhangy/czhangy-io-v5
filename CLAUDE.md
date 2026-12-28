@@ -6,6 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 > If a code style change is requested multiple times, recommend writing a new ESLint rule in `.eslint-rules/` to enforce the convention automatically, if appropriate.
 
+> Always push right after every commit.
+
+> After every push, present the GitHub link to the PR to the user (the PR URL if one exists, otherwise the branch's compare/new-PR link).
+
+> Leave pull request descriptions empty. Don't write a body or add attribution lines to PRs.
+
 > Build verification is not necessary for any change.
 
 > Never start a dev server (`npm run dev`) to perform end-to-end verification, especially when implementing or changing API routes. Rely on type-checking, linting, and static review instead. If live/browser verification is genuinely needed, ask the user to run it themselves rather than starting a server directly.
