@@ -4,8 +4,12 @@
 .stage {
     cursor: grab;
 
+    // Headroom for the tuck box's lid to open into without being clipped
+    margin-top: -4rem;
+
     // Sideways swipes riffle, while vertical ones still scroll the page
     overflow: clip;
+    padding-top: 4rem;
     touch-action: pan-y;
     user-select: none;
 

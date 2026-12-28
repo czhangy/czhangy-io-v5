@@ -128,6 +128,7 @@ Before writing a raw CSS value in a component SCSS file, check whether it belong
 
 **Color tokens** — use named tokens instead of raw `rgba()` calls:
 
+- `$border-accent` — `rgba($accent, 0.5)`, for the edges of playing cards and their box
 - `$border-subtle` — `rgba($foreground, 0.15)`, for subtle container borders
 - `$text-dim` — `rgba($foreground, 0.4)`, for inactive interactive text (e.g. buttons)
 - `$text-mid` — `rgba($foreground, 0.5)`, for secondary/subtext

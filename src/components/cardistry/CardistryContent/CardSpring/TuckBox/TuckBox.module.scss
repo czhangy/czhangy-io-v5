@@ -1,0 +1,228 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// Fills a card's place in the spring, with everything sized from its width
+.tuck-box {
+    aspect-ratio: 5 / 7;
+    container-type: inline-size;
+    cursor: grab;
+    perspective: 900px;
+
+    // Dragging turns the box, so a swipe over it can't also scroll the page
+    touch-action: none;
+
+    &:focus-visible {
+        outline: 1px solid $accent;
+        outline-offset: 10cqw;
+    }
+
+    .box {
+        --width: 100cqw;
+        --height: 140cqw;
+        --depth: 30cqw;
+
+        height: 100%;
+        position: relative;
+        transform: translateZ(calc(var(--depth) / -2)) rotateX(var(--pitch))
+            rotateY(var(--yaw));
+        transform-style: preserve-3d;
+        transition: transform 0.2s ease;
+
+        .face {
+            align-items: center;
+            backface-visibility: hidden;
+            color: $accent;
+            display: flex;
+            justify-content: center;
+            position: absolute;
+
+            @include playing-card-surface;
+
+            .frame {
+                align-items: center;
+                border: 1px solid $border-accent;
+                border-radius: 3cqw;
+                display: flex;
+                flex-direction: column;
+                gap: 5cqw;
+                justify-content: center;
+
+                @include fill-parent;
+
+                margin: 6cqw;
+
+                .emblem {
+                    font-size: 45cqw;
+                    line-height: 1;
+                    text-shadow: 0 0 14px rgba($accent, 0.6);
+                }
+
+                .brand {
+                    @include mono-label;
+
+                    color: $foreground;
+                    font-size: 10cqw;
+                    letter-spacing: 0.2em;
+                }
+
+                .caption {
+                    @include mono-label;
+
+                    color: $text-mid;
+                    font-size: 5.5cqw;
+                    letter-spacing: 0.15em;
+                }
+            }
+
+            .spine {
+                @include mono-label;
+
+                font-size: 7.5cqw;
+                letter-spacing: 0.25em;
+                text-orientation: sideways;
+                white-space: nowrap;
+                writing-mode: vertical-rl;
+            }
+
+            // Where a thumb takes hold of the lid
+            .notch {
+                background: $surface;
+                border: 1px solid $border-accent;
+                border-radius: 0 0 100% 100% / 0 0 200% 200%;
+                border-top: 0;
+                height: 6cqw;
+                left: 37.5cqw;
+                position: absolute;
+                top: 0;
+                width: 25cqw;
+            }
+
+            // The deck, seen once the lid is up
+            .mouth {
+                backface-visibility: hidden;
+                background: repeating-linear-gradient(
+                    $accent 0 1px,
+                    $surface 1px 3px
+                );
+                border: 2cqw solid $background;
+
+                @include fill-parent;
+            }
+
+            // Hinged along the front edge
+            .lid {
+                @include playing-card-surface;
+                @include fill-parent;
+
+                transform: translateZ(1px);
+                transform-origin: bottom;
+                transform-style: preserve-3d;
+                transition: transform 0.35s ease;
+
+                // Tucks down inside the back of the box
+                .tongue {
+                    @include playing-card-surface;
+
+                    border-radius: 8cqw 8cqw 0 0;
+                    bottom: calc(100% - 1px);
+                    height: 16cqw;
+                    left: 4cqw;
+                    position: absolute;
+                    right: 4cqw;
+                    transform: rotateX(90deg);
+                    transform-origin: bottom;
+                }
+            }
+
+            &--front,
+            &--back {
+                @include fill-parent;
+            }
+
+            &--front {
+                transform: translateZ(calc(var(--depth) / 2));
+            }
+
+            // Patterned like the back of a card
+            &--back {
+                transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+
+                .frame {
+                    background: repeating-linear-gradient(
+                        45deg,
+                        rgba($accent, 0.2) 0 2px,
+                        transparent 2px 8px
+                    );
+
+                    // Taped on a little crooked
+                    .photo {
+                        transform: rotate(-5deg);
+                    }
+                }
+            }
+
+            &--left,
+            &--right {
+                height: var(--height);
+                left: calc((var(--width) - var(--depth)) / 2);
+                top: 0;
+                width: var(--depth);
+            }
+
+            &--left {
+                transform: rotateY(-90deg) translateZ(calc(var(--width) / 2));
+            }
+
+            &--right {
+                transform: rotateY(90deg) translateZ(calc(var(--width) / 2));
+            }
+
+            &--top,
+            &--bottom {
+                height: var(--depth);
+                left: 0;
+                top: calc((var(--height) - var(--depth)) / 2);
+                width: var(--width);
+            }
+
+            // Only a frame for the lid and mouth, which draw themselves
+            &--top {
+                backface-visibility: visible;
+                background: none;
+                border: 0;
+                transform: rotateX(90deg) translateZ(calc(var(--height) / 2));
+                transform-style: preserve-3d;
+            }
+
+            &--bottom {
+                transform: rotateX(-90deg) translateZ(calc(var(--height) / 2));
+            }
+        }
+    }
+
+    &--open {
+        .box {
+            .face {
+                .lid {
+                    transform: translateZ(1px) rotateX(-110deg);
+                }
+            }
+        }
+    }
+
+    // Keeps pace with the pointer
+    &--dragging {
+        cursor: grabbing;
+
+        .box {
+            transition: none;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tuck-box .box,
+    .tuck-box .box .face .lid {
+        transition: none;
+    }
+}

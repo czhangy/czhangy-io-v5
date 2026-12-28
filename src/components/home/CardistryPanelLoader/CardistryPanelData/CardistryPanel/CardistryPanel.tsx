@@ -142,7 +142,10 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
                 </div>
             ) : (
                 // The carding page opens on this move's card
-                <Link href="/status/carding" className={styles.content}>
+                <Link
+                    href="/status/carding?card=highlighted"
+                    className={styles.content}
+                >
                     {moveDetails}
                 </Link>
             )}
