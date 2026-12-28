@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import TVIcon from '@/lib/icons/TVIcon';
 import ContentPanelData from './ContentPanelData/ContentPanelData';
@@ -7,12 +6,14 @@ type ContentPanelLoaderProps = {
     cols: number;
     rows?: number;
     mobileOrder?: number;
+    isLoading: boolean;
 };
 
 const ContentPanelLoader: React.FC<ContentPanelLoaderProps> = ({
     cols,
     rows,
     mobileOrder,
+    isLoading,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -25,27 +26,23 @@ const ContentPanelLoader: React.FC<ContentPanelLoaderProps> = ({
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                    mobileOrder={mobileOrder}
-                />
-            }
-        >
-            <ContentPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-                mobileOrder={mobileOrder}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+            mobileOrder={mobileOrder}
+        />
+    ) : (
+        <ContentPanelData
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            mobileOrder={mobileOrder}
+        />
     );
 };
 

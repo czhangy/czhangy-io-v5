@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import HammerIcon from '@/lib/icons/HammerIcon';
 import ProjectPanelData from './ProjectPanelData/ProjectPanelData';
@@ -6,11 +5,13 @@ import ProjectPanelData from './ProjectPanelData/ProjectPanelData';
 type ProjectPanelLoaderProps = {
     cols: number;
     mobileOrder: number;
+    isLoading: boolean;
 };
 
 const ProjectPanelLoader: React.FC<ProjectPanelLoaderProps> = ({
     cols,
     mobileOrder,
+    isLoading,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -23,25 +24,21 @@ const ProjectPanelLoader: React.FC<ProjectPanelLoaderProps> = ({
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    mobileOrder={mobileOrder}
-                    isLoading
-                />
-            }
-        >
-            <ProjectPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                mobileOrder={mobileOrder}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            mobileOrder={mobileOrder}
+            isLoading
+        />
+    ) : (
+        <ProjectPanelData
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            mobileOrder={mobileOrder}
+        />
     );
 };
 

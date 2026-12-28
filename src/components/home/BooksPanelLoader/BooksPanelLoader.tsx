@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import BookIcon from '@/lib/icons/BookIcon';
 import BooksPanelData from './BooksPanelData/BooksPanelData';
@@ -8,6 +7,7 @@ type BooksPanelLoaderProps = {
     rows?: number;
     limit: number;
     mobileOrder?: number;
+    isLoading: boolean;
 };
 
 const BooksPanelLoader: React.FC<BooksPanelLoaderProps> = ({
@@ -15,6 +15,7 @@ const BooksPanelLoader: React.FC<BooksPanelLoaderProps> = ({
     rows,
     limit,
     mobileOrder,
+    isLoading,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -27,28 +28,24 @@ const BooksPanelLoader: React.FC<BooksPanelLoaderProps> = ({
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                    mobileOrder={mobileOrder}
-                />
-            }
-        >
-            <BooksPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-                limit={limit}
-                mobileOrder={mobileOrder}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+            mobileOrder={mobileOrder}
+        />
+    ) : (
+        <BooksPanelData
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            limit={limit}
+            mobileOrder={mobileOrder}
+        />
     );
 };
 

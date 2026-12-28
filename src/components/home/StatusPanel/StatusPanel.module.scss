@@ -83,21 +83,25 @@
         flex: 1;
         justify-content: center;
         padding: 0.75rem;
+        position: relative;
 
         &--no-padding {
             padding: 0;
         }
 
-        .loading-rule {
-            animation: rule-pulse 2s ease-in-out infinite;
-            background: $text-dim;
-            height: 1px;
-            width: 30%;
-        }
-    }
+        .loading-shimmer {
+            @include fill-parent;
 
-    &--loading {
-        animation: border-pulse 2s ease-in-out infinite;
+            animation: shimmer 1.5s linear infinite;
+            background: linear-gradient(
+                    100deg,
+                    transparent 30%,
+                    rgba($accent, 0.15) 50%,
+                    transparent 70%
+                )
+                rgba($foreground, 0.03);
+            background-size: 200% 100%;
+        }
     }
 
     @media (width <= 1024px) {
@@ -113,34 +117,23 @@
     }
 }
 
-@keyframes border-pulse {
-    0%,
-    100% {
-        border-color: $border-subtle;
+@keyframes shimmer {
+    from {
+        background-position: 150% 0;
     }
 
-    50% {
-        border-color: rgba($accent, 0.5);
-    }
-}
-
-@keyframes rule-pulse {
-    0%,
-    100% {
-        opacity: 0.2;
-    }
-
-    50% {
-        opacity: 0.7;
+    to {
+        background-position: -50% 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .panel--loading {
-        animation: none;
-    }
-
-    .loading-rule {
-        animation: none;
+    .panel {
+        .body {
+            .loading-shimmer {
+                animation: none;
+                background-image: none;
+            }
+        }
     }
 }

@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import { PREVIEW_COOKIE, SESSION_COOKIE } from '@/lib/static/constants';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
@@ -27,30 +28,57 @@ const HomePage = async () => {
     const isLoggedIn: boolean = !!viewRole;
 
     // -------------------------------------------------------------------------
+    // COMPUTATIONS
+    // -------------------------------------------------------------------------
+
+    // One shared boundary: every panel stays a skeleton until all have resolved
+    const renderPanels = (isLoading: boolean): React.ReactNode => (
+        <>
+            <LocationPanelLoader isLoading={isLoading} cols={5} />
+            <SpotifyPanel isLoading={isLoading} cols={5} />
+            <ContentPanelLoader
+                isLoading={isLoading}
+                cols={6}
+                rows={3}
+                mobileOrder={5}
+            />
+            <GamePanelLoader isLoading={isLoading} cols={5} />
+            <CardistryPanelLoader isLoading={isLoading} cols={5} />
+            <BooksPanelLoader
+                isLoading={isLoading}
+                cols={6}
+                rows={isLoggedIn ? 2 : 3}
+                limit={isLoggedIn ? 3 : 5}
+                mobileOrder={6}
+            />
+            <VickyPanel
+                isLoading={isLoading}
+                cols={4}
+                rows={2}
+                mobileOrder={7}
+            />
+            <NBAPanel isLoading={isLoading} cols={6} mobileOrder={4} />
+            {isLoggedIn ? (
+                <LogPanel isLoading={isLoading} cols={8} mobileOrder={8} />
+            ) : null}
+            <ProjectPanelLoader
+                isLoading={isLoading}
+                cols={isLoggedIn ? 8 : 10}
+                mobileOrder={9}
+            />
+        </>
+    );
+
+    // -------------------------------------------------------------------------
     // MARKUP
     // -------------------------------------------------------------------------
 
     return (
         <div className={styles['home-page']}>
             <div className={styles.grid}>
-                <LocationPanelLoader cols={5} />
-                <SpotifyPanel cols={5} />
-                <ContentPanelLoader cols={6} rows={3} mobileOrder={5} />
-                <GamePanelLoader cols={5} />
-                <CardistryPanelLoader cols={5} />
-                <BooksPanelLoader
-                    cols={6}
-                    rows={isLoggedIn ? 2 : 3}
-                    limit={isLoggedIn ? 3 : 5}
-                    mobileOrder={6}
-                />
-                <VickyPanel cols={4} rows={2} mobileOrder={7} />
-                <NBAPanel cols={6} mobileOrder={4} />
-                {isLoggedIn ? <LogPanel cols={8} mobileOrder={8} /> : null}
-                <ProjectPanelLoader
-                    cols={isLoggedIn ? 8 : 10}
-                    mobileOrder={9}
-                />
+                <Suspense fallback={renderPanels(true)}>
+                    {renderPanels(false)}
+                </Suspense>
             </div>
         </div>
     );

@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import HeadphonesIcon from '@/lib/icons/HeadphonesIcon';
 import SpotifyPanelData from './SpotifyPanelData/SpotifyPanelData';
@@ -6,9 +5,14 @@ import SpotifyPanelData from './SpotifyPanelData/SpotifyPanelData';
 type SpotifyPanelProps = {
     cols: number;
     rows?: number;
+    isLoading: boolean;
 };
 
-const SpotifyPanel: React.FC<SpotifyPanelProps> = ({ cols, rows }) => {
+const SpotifyPanel: React.FC<SpotifyPanelProps> = ({
+    cols,
+    rows,
+    isLoading,
+}) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -20,25 +24,16 @@ const SpotifyPanel: React.FC<SpotifyPanelProps> = ({ cols, rows }) => {
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                />
-            }
-        >
-            <SpotifyPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+        />
+    ) : (
+        <SpotifyPanelData label={LABEL} icon={ICON} cols={cols} rows={rows} />
     );
 };
 

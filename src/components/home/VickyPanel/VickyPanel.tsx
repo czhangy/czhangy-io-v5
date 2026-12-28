@@ -7,9 +7,15 @@ type VickyPanelProps = {
     cols: number;
     rows?: number;
     mobileOrder?: number;
+    isLoading: boolean;
 };
 
-const VickyPanel: React.FC<VickyPanelProps> = ({ cols, rows, mobileOrder }) => {
+const VickyPanel: React.FC<VickyPanelProps> = ({
+    cols,
+    rows,
+    mobileOrder,
+    isLoading,
+}) => {
     // -------------------------------------------------------------------------
     // MARKUP
     // -------------------------------------------------------------------------
@@ -21,6 +27,7 @@ const VickyPanel: React.FC<VickyPanelProps> = ({ cols, rows, mobileOrder }) => {
             cols={cols}
             rows={rows}
             noPadding
+            isLoading={isLoading}
             mobileOrder={mobileOrder}
         >
             <div className={styles['image-wrapper']}>

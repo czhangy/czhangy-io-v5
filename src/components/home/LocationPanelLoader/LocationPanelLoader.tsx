@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import LocationIcon from '@/lib/icons/LocationIcon';
 import LocationPanelData from './LocationPanelData/LocationPanelData';
@@ -6,11 +5,13 @@ import LocationPanelData from './LocationPanelData/LocationPanelData';
 type LocationPanelLoaderProps = {
     cols: number;
     rows?: number;
+    isLoading: boolean;
 };
 
 const LocationPanelLoader: React.FC<LocationPanelLoaderProps> = ({
     cols,
     rows,
+    isLoading,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -23,25 +24,16 @@ const LocationPanelLoader: React.FC<LocationPanelLoaderProps> = ({
     // MARKUP
     // -------------------------------------------------------------------------
 
-    return (
-        <Suspense
-            fallback={
-                <StatusPanel
-                    label={LABEL}
-                    icon={ICON}
-                    cols={cols}
-                    rows={rows}
-                    isLoading
-                />
-            }
-        >
-            <LocationPanelData
-                label={LABEL}
-                icon={ICON}
-                cols={cols}
-                rows={rows}
-            />
-        </Suspense>
+    return isLoading ? (
+        <StatusPanel
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            isLoading
+        />
+    ) : (
+        <LocationPanelData label={LABEL} icon={ICON} cols={cols} rows={rows} />
     );
 };
 
