@@ -1,6 +1,6 @@
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
 import InstagramIcon from '@/lib/icons/InstagramIcon';
-import LinkIcon from '@/lib/icons/LinkIcon';
+import MegaphoneIcon from '@/lib/icons/MegaphoneIcon';
 import TwitterIcon from '@/lib/icons/TwitterIcon';
 import styles from './SocialPanel.module.scss';
 
@@ -39,7 +39,7 @@ const SocialPanel: React.FC<SocialPanelProps> = ({
     return (
         <StatusPanel
             label="POSTING"
-            icon={<LinkIcon />}
+            icon={<MegaphoneIcon />}
             cols={cols}
             noPadding
             isLoading={isLoading}

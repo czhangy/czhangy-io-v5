@@ -2,6 +2,9 @@ const QuoteMarksIcon: React.FC = () => {
     return (
         <svg
             fill="currentColor"
+            stroke="currentColor"
+            strokeLinejoin="round"
+            strokeWidth="0.66"
             width="800px"
             height="800px"
             viewBox="0 0 32 32"
