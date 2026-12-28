@@ -7,6 +7,7 @@ type CardistryPanelDataProps = {
     icon: React.ReactNode;
     cols: number;
     rows?: number;
+    mobileOrder: number;
 };
 
 const CardistryPanelData = async ({
@@ -14,6 +15,7 @@ const CardistryPanelData = async ({
     icon,
     cols,
     rows,
+    mobileOrder,
 }: CardistryPanelDataProps) => {
     // -------------------------------------------------------------------------
     // COMPUTATIONS
@@ -60,6 +62,7 @@ const CardistryPanelData = async ({
             icon={icon}
             cols={cols}
             rows={rows}
+            mobileOrder={mobileOrder}
         />
     );
 };

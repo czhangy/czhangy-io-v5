@@ -15,6 +15,7 @@ type CardistryPanelProps = {
     icon: React.ReactNode;
     cols: number;
     rows?: number;
+    mobileOrder: number;
 };
 
 const CardistryPanel: React.FC<CardistryPanelProps> = ({
@@ -23,6 +24,7 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
     icon,
     cols,
     rows,
+    mobileOrder,
 }) => {
     // -------------------------------------------------------------------------
     // HOOKS
@@ -102,6 +104,34 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
             ? CardistryHelpers.getProficiency(activeMove.count)
             : null;
 
+    const moveDetails: React.ReactNode = (
+        <>
+            <div className={styles.left}>
+                <span className={styles.name}>{activeMove?.name ?? '—'}</span>
+                {activeMove?.type ? (
+                    <div className={styles.metadata}>
+                        <span className={styles['type-tag']}>
+                            {CardistryHelpers.getTypeLabel(activeMove.type)}
+                        </span>
+                    </div>
+                ) : null}
+            </div>
+            {proficiency ? (
+                <div className={styles.proficiency}>
+                    <div className={styles.pips}>
+                        {[0, 1, 2].map((i) => (
+                            <span
+                                key={i}
+                                className={`${styles.pip}${i < proficiency.tier ? ` ${styles['pip--filled']}` : ''}`}
+                            />
+                        ))}
+                    </div>
+                    <span className={styles.count}>{proficiency.display}</span>
+                </div>
+            ) : null}
+        </>
+    );
+
     const headerAction: React.ReactNode = (
         <EditButton onClick={handleToggleEdit} active={isEditing} />
     );
@@ -117,6 +147,7 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
             cols={cols}
             rows={rows}
             headerAction={headerAction}
+            mobileOrder={mobileOrder}
             href="/status/carding"
         >
             {isEditing ? (
@@ -128,38 +159,17 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
                         placeholder="— Select a move —"
                     />
                 </div>
+            ) : activeMove?.tutorial ? (
+                <a
+                    href={activeMove.tutorial}
+                    className={styles.content}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {moveDetails}
+                </a>
             ) : (
-                <div className={styles.content}>
-                    <div className={styles.left}>
-                        <span className={styles.name}>
-                            {activeMove?.name ?? '—'}
-                        </span>
-                        {activeMove?.type ? (
-                            <div className={styles.metadata}>
-                                <span className={styles['type-tag']}>
-                                    {CardistryHelpers.getTypeLabel(
-                                        activeMove.type
-                                    )}
-                                </span>
-                            </div>
-                        ) : null}
-                    </div>
-                    {proficiency ? (
-                        <div className={styles.proficiency}>
-                            <div className={styles.pips}>
-                                {[0, 1, 2].map((i) => (
-                                    <span
-                                        key={i}
-                                        className={`${styles.pip}${i < proficiency.tier ? ` ${styles['pip--filled']}` : ''}`}
-                                    />
-                                ))}
-                            </div>
-                            <span className={styles.count}>
-                                {proficiency.display}
-                            </span>
-                        </div>
-                    ) : null}
-                </div>
+                <div className={styles.content}>{moveDetails}</div>
             )}
         </StatusPanel>
     );

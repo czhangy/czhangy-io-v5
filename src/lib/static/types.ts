@@ -77,6 +77,7 @@ export type NBATeamResponse = {
 
 export type NBAGameResponse = {
     date: string;
+    boxScoreUrl: string;
     away: NBATeamResponse;
     home: NBATeamResponse;
 };

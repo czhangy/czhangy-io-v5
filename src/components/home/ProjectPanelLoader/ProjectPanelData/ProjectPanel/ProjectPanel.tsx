@@ -15,7 +15,6 @@ type ProjectPanelProps = {
     label: string;
     icon: React.ReactNode;
     cols: number;
-    mobileOrder: number;
 };
 
 const ProjectPanel: React.FC<ProjectPanelProps> = ({
@@ -24,7 +23,6 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
     label,
     icon,
     cols,
-    mobileOrder,
 }) => {
     // -------------------------------------------------------------------------
     // STATE
@@ -74,7 +72,6 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
             cols={cols}
             headerAction={headerAction}
             href="/projects"
-            mobileOrder={mobileOrder}
         >
             {isEditing ? (
                 <div className={styles['edit-form']}>

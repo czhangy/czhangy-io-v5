@@ -5,12 +5,14 @@ import CardistryPanelData from './CardistryPanelData/CardistryPanelData';
 type CardistryPanelLoaderProps = {
     cols: number;
     rows?: number;
+    mobileOrder: number;
     isLoading: boolean;
 };
 
 const CardistryPanelLoader: React.FC<CardistryPanelLoaderProps> = ({
     cols,
     rows,
+    mobileOrder,
     isLoading,
 }) => {
     // -------------------------------------------------------------------------
@@ -31,9 +33,16 @@ const CardistryPanelLoader: React.FC<CardistryPanelLoaderProps> = ({
             cols={cols}
             rows={rows}
             isLoading
+            mobileOrder={mobileOrder}
         />
     ) : (
-        <CardistryPanelData label={LABEL} icon={ICON} cols={cols} rows={rows} />
+        <CardistryPanelData
+            label={LABEL}
+            icon={ICON}
+            cols={cols}
+            rows={rows}
+            mobileOrder={mobileOrder}
+        />
     );
 };
 

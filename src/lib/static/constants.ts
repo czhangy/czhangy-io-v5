@@ -77,17 +77,17 @@ export const AUTH_ROUTES = ['/logs'];
 export const ADMIN_ROUTES = ['/register', '/logs/new'];
 export const ADMIN_ROUTE_PATTERNS = [/^\/logs\/[^/]+\/edit$/];
 export const NAV_ITEMS: NavItem[] = [
-    { href: '/projects', label: 'Projects' },
-    { href: '/logs', label: 'Logs' },
-    { href: '/status/library', label: 'Library' },
     { href: '/status/archives', label: 'Archives' },
     { href: '/status/carding', label: 'Carding' },
     { href: '/status/games', label: 'Games' },
+    { href: '/status/library', label: 'Library' },
+    { href: '/logs', label: 'Logs' },
+    { href: '/projects', label: 'Projects' },
 ];
 export const LOGGED_OUT_NAV_ITEMS: NavItem[] = [
     ...NAV_ITEMS,
     { href: '/login', label: 'Log In' },
-];
+].sort((a: NavItem, b: NavItem) => a.label.localeCompare(b.label));
 export const ADMIN_NAV_ITEMS: NavItem[] = [
     ...NAV_ITEMS,
     { href: '/register', label: 'Register' },

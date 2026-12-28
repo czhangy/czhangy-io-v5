@@ -4,13 +4,11 @@ import ProjectPanelData from './ProjectPanelData/ProjectPanelData';
 
 type ProjectPanelLoaderProps = {
     cols: number;
-    mobileOrder: number;
     isLoading: boolean;
 };
 
 const ProjectPanelLoader: React.FC<ProjectPanelLoaderProps> = ({
     cols,
-    mobileOrder,
     isLoading,
 }) => {
     // -------------------------------------------------------------------------
@@ -25,20 +23,9 @@ const ProjectPanelLoader: React.FC<ProjectPanelLoaderProps> = ({
     // -------------------------------------------------------------------------
 
     return isLoading ? (
-        <StatusPanel
-            label={LABEL}
-            icon={ICON}
-            cols={cols}
-            mobileOrder={mobileOrder}
-            isLoading
-        />
+        <StatusPanel label={LABEL} icon={ICON} cols={cols} isLoading />
     ) : (
-        <ProjectPanelData
-            label={LABEL}
-            icon={ICON}
-            cols={cols}
-            mobileOrder={mobileOrder}
-        />
+        <ProjectPanelData label={LABEL} icon={ICON} cols={cols} />
     );
 };
 

@@ -9,6 +9,7 @@ import { Key } from '@/lib/static/enums';
 import { Game } from '@/lib/static/types';
 import GameHelpers from '@/lib/utils/GameHelpers';
 import HighlightHelpers from '@/lib/utils/HighlightHelpers';
+import GameName from './GameName/GameName';
 import styles from './GamePanel.module.scss';
 
 type GamePanelProps = {
@@ -265,7 +266,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
                                 height={56}
                             />
                             <div className={styles.info}>
-                                <span className={styles.name}>{game.name}</span>
+                                <GameName name={game.name} />
                                 <span className={styles['genre-tag']}>
                                     {game.genre}
                                 </span>

@@ -1,0 +1,7 @@
+@use '@/styles/mixins' as *;
+
+.name {
+    @include panel-title;
+
+    overflow: hidden;
+}

@@ -50,7 +50,12 @@ const NBAPanelData = async ({
             mobileOrder={mobileOrder}
         >
             {game && isRecent ? (
-                <div className={styles.game}>
+                <a
+                    href={game.boxScoreUrl}
+                    className={styles.game}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
                     <div className={styles['team-block']}>
                         <Image
                             className={styles.logo}
@@ -102,7 +107,7 @@ const NBAPanelData = async ({
                             {opponent!.streak ? ` (${opponent!.streak})` : ''}
                         </span>
                     </div>
-                </div>
+                </a>
             ) : (
                 <p className={styles.empty}>No recent Warriors games</p>
             )}

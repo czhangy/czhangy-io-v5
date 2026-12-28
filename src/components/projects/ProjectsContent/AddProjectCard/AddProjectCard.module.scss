@@ -67,6 +67,12 @@
 @media (width > 768px) {
     .add-card {
         @include table-sheet;
+
+        transition:
+            border-color 0.45s ease,
+            box-shadow 0.45s ease,
+            color 0.45s ease,
+            transform 0.45s ease;
     }
 }
 

@@ -2,6 +2,8 @@
 @use '@/styles/mixins' as *;
 
 .content {
+    @include stretched-link;
+
     align-items: center;
     color: $foreground;
     display: flex;
@@ -24,23 +26,12 @@
         min-width: 0;
 
         .name {
-            @include mono-label;
+            @include panel-title;
 
-            font-size: 1.1rem;
-            letter-spacing: 0.1em;
             max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
-            transition: color 0.15s ease;
             white-space: nowrap;
-        }
-    }
-
-    @media (hover: hover) {
-        &:hover {
-            .info .name {
-                color: $accent;
-            }
         }
     }
 }
@@ -51,8 +42,5 @@
 }
 
 .empty {
-    @include mono-label;
-
-    color: $text-dim;
-    font-size: 1rem;
+    @include panel-empty;
 }

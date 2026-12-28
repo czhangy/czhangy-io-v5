@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PanelGlow from './PanelGlow/PanelGlow';
 import styles from './StatusPanel.module.scss';
 
 type StatusPanelProps = {
@@ -44,9 +45,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
                 } as React.CSSProperties
             }
         >
-            <div
-                className={`${styles.header}${href ? ` ${styles['header--linked']}` : ''}`}
-            >
+            <div className={styles.header}>
                 {href ? (
                     <Link
                         href={href}
@@ -65,6 +64,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
                 ) : null}
             </div>
             <div
+                data-panel-body
                 className={`${styles.body}${noPadding ? ` ${styles['body--no-padding']}` : ''}`}
             >
                 {isLoading ? (
@@ -73,6 +73,7 @@ const StatusPanel: React.FC<StatusPanelProps> = ({
                     children
                 )}
             </div>
+            <PanelGlow />
         </div>
     );
 };
