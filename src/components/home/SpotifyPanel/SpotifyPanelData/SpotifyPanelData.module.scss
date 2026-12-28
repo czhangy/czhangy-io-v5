@@ -4,6 +4,8 @@
 $spotify-green: #1db954;
 
 .track {
+    @include stretched-link;
+
     align-items: center;
     color: inherit;
     display: flex;
@@ -11,13 +13,6 @@ $spotify-green: #1db954;
     max-width: 85%;
     min-width: 0;
     text-decoration: none;
-    transition: opacity 0.15s ease;
-
-    @media (hover: hover) {
-        &:hover {
-            opacity: 0.75;
-        }
-    }
 
     .album-art {
         border-radius: 2px;
@@ -31,20 +26,18 @@ $spotify-green: #1db954;
         min-width: 0;
 
         .name {
-            @include mono-label;
+            @include panel-title;
 
             color: $spotify-green;
-            font-size: 1rem;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
 
         .artist {
-            @include mono-label;
+            @include panel-subtitle;
 
             color: $text-mid;
-            font-size: 0.75rem;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -53,6 +46,5 @@ $spotify-green: #1db954;
 }
 
 .empty {
-    color: $text-dim;
-    font-size: 0.85rem;
+    @include panel-empty;
 }

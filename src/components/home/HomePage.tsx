@@ -11,6 +11,7 @@ import LocationPanelLoader from './LocationPanelLoader/LocationPanelLoader';
 import LogPanel from './LogPanel/LogPanel';
 import NBAPanel from './NBAPanel/NBAPanel';
 import ProjectPanelLoader from './ProjectPanelLoader/ProjectPanelLoader';
+import SocialPanel from './SocialPanel/SocialPanel';
 import SpotifyPanel from './SpotifyPanel/SpotifyPanel';
 import VickyPanel from './VickyPanel/VickyPanel';
 
@@ -43,7 +44,7 @@ const HomePage = async () => {
                 mobileOrder={5}
             />
             <GamePanelLoader isLoading={isLoading} cols={5} />
-            <CardistryPanelLoader isLoading={isLoading} cols={5} />
+            <ProjectPanelLoader isLoading={isLoading} cols={5} />
             <BooksPanelLoader
                 isLoading={isLoading}
                 cols={6}
@@ -59,13 +60,14 @@ const HomePage = async () => {
             />
             <NBAPanel isLoading={isLoading} cols={6} mobileOrder={4} />
             {isLoggedIn ? (
-                <LogPanel isLoading={isLoading} cols={8} mobileOrder={8} />
+                <LogPanel isLoading={isLoading} cols={6} mobileOrder={8} />
             ) : null}
-            <ProjectPanelLoader
+            <CardistryPanelLoader
                 isLoading={isLoading}
-                cols={isLoggedIn ? 8 : 10}
+                cols={6}
                 mobileOrder={9}
             />
+            <SocialPanel isLoading={isLoading} cols={4} mobileOrder={10} />
         </>
     );
 

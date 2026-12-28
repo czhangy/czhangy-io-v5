@@ -205,6 +205,10 @@
                 color: rgba($foreground, 0.2);
                 pointer-events: none;
             }
+
+            &--separated {
+                border-top: 1px solid $border-subtle;
+            }
         }
 
         @media (width <= 768px) {

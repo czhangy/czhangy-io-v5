@@ -126,16 +126,24 @@ const Navbar: React.FC = () => {
                     <nav
                         className={`${styles.menu} ${isOpen ? styles['menu--open'] : ''}`}
                     >
-                        {allItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className={`${styles['menu-item']} ${!isLoggedIn && AuthHelpers.isProtectedRoute(item.href) ? styles['menu-item--disabled'] : ''}`}
-                                onClick={() => setIsOpen(false)}
-                            >
-                                {item.label.toUpperCase()}
-                            </Link>
-                        ))}
+                        {allItems.map((item: NavItem) => {
+                            const isDisabled: boolean =
+                                !isLoggedIn &&
+                                AuthHelpers.isProtectedRoute(item.href);
+                            const isSeparated: boolean =
+                                item.href === '/register';
+
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className={`${styles['menu-item']}${isDisabled ? ` ${styles['menu-item--disabled']}` : ''}${isSeparated ? ` ${styles['menu-item--separated']}` : ''}`}
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    {item.label.toUpperCase()}
+                                </Link>
+                            );
+                        })}
                     </nav>
                 </div>
             </div>

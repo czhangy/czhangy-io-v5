@@ -2,9 +2,8 @@
 @use '@/styles/mixins' as *;
 
 .location {
-    @include mono-label;
+    @include panel-title;
 
-    font-size: 1.4rem;
     text-align: center;
     width: 100%;
 }

@@ -5,11 +5,6 @@
     position: relative;
     width: 100%;
 
-    &--compact {
-        flex: none;
-        width: 3.5rem;
-    }
-
     .trigger {
         @include mono-label;
 

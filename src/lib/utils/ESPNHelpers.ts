@@ -33,6 +33,7 @@ type ESPNCompetitor = {
 };
 
 type ESPNEvent = {
+    id: string;
     date: string;
     competitions: { competitors: ESPNCompetitor[] }[];
 };
@@ -177,6 +178,7 @@ export default class ESPNHelpers {
 
         return {
             date: last.date,
+            boxScoreUrl: `https://www.espn.com/nba/boxscore/_/gameId/${last.id}`,
             away: mapTeam(away, awayDetails),
             home: mapTeam(home, homeDetails),
         };

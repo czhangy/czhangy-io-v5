@@ -1,0 +1,31 @@
+@use '@/styles/constants' as *;
+
+.links {
+    align-self: stretch;
+    display: flex;
+    flex: 1;
+
+    .link {
+        align-items: center;
+        color: $text-mid;
+        display: flex;
+        flex: 1;
+        justify-content: center;
+
+        svg {
+            height: 2rem;
+            width: 2rem;
+        }
+
+        &:focus-visible {
+            outline: 1px solid $accent;
+            outline-offset: -1px;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: $accent;
+            }
+        }
+    }
+}

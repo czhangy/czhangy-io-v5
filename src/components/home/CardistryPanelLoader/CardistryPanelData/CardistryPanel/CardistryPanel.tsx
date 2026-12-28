@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
+import usePanelEdit from '@/components/home/usePanelEdit';
 import { Move } from '@/lib/static/types';
 import CardistryHelpers from '@/lib/utils/CardistryHelpers';
 import MoveHelpers from '@/lib/utils/MoveHelpers';
@@ -15,6 +16,7 @@ type CardistryPanelProps = {
     icon: React.ReactNode;
     cols: number;
     rows?: number;
+    mobileOrder: number;
 };
 
 const CardistryPanel: React.FC<CardistryPanelProps> = ({
@@ -23,19 +25,19 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
     icon,
     cols,
     rows,
+    mobileOrder,
 }) => {
     // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
-    const editFormRef = useRef<HTMLDivElement>(null);
+    const { editFormRef, isEditing, setIsEditing } = usePanelEdit();
 
     // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
 
     const [activeMove, setActiveMove] = useState<Move | null>(initialMove);
-    const [isEditing, setIsEditing] = useState<boolean>(false);
     const [moves, setMoves] = useState<Move[]>([]);
 
     // -------------------------------------------------------------------------
@@ -74,26 +76,6 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
     };
 
     // -------------------------------------------------------------------------
-    // EFFECTS
-    // -------------------------------------------------------------------------
-
-    useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
-            if (
-                editFormRef.current &&
-                !editFormRef.current.contains(e.target as Node)
-            ) {
-                handleCancel();
-            }
-        };
-        if (isEditing) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-        return () =>
-            document.removeEventListener('mousedown', handleClickOutside);
-    }, [isEditing]);
-
-    // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
 
@@ -101,6 +83,34 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
         activeMove && !CardistryHelpers.isRoutine(activeMove.type)
             ? CardistryHelpers.getProficiency(activeMove.count)
             : null;
+
+    const moveDetails: React.ReactNode = (
+        <>
+            <div className={styles.left}>
+                <span className={styles.name}>{activeMove?.name ?? '—'}</span>
+                {activeMove?.type ? (
+                    <div className={styles.metadata}>
+                        <span className={styles['type-tag']}>
+                            {CardistryHelpers.getTypeLabel(activeMove.type)}
+                        </span>
+                    </div>
+                ) : null}
+            </div>
+            {proficiency ? (
+                <div className={styles.proficiency}>
+                    <div className={styles.pips}>
+                        {[0, 1, 2].map((i) => (
+                            <span
+                                key={i}
+                                className={`${styles.pip}${i < proficiency.tier ? ` ${styles['pip--filled']}` : ''}`}
+                            />
+                        ))}
+                    </div>
+                    <span className={styles.count}>{proficiency.display}</span>
+                </div>
+            ) : null}
+        </>
+    );
 
     const headerAction: React.ReactNode = (
         <EditButton onClick={handleToggleEdit} active={isEditing} />
@@ -117,6 +127,7 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
             cols={cols}
             rows={rows}
             headerAction={headerAction}
+            mobileOrder={mobileOrder}
             href="/status/carding"
         >
             {isEditing ? (
@@ -128,38 +139,17 @@ const CardistryPanel: React.FC<CardistryPanelProps> = ({
                         placeholder="— Select a move —"
                     />
                 </div>
+            ) : activeMove?.tutorial ? (
+                <a
+                    href={activeMove.tutorial}
+                    className={styles.content}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {moveDetails}
+                </a>
             ) : (
-                <div className={styles.content}>
-                    <div className={styles.left}>
-                        <span className={styles.name}>
-                            {activeMove?.name ?? '—'}
-                        </span>
-                        {activeMove?.type ? (
-                            <div className={styles.metadata}>
-                                <span className={styles['type-tag']}>
-                                    {CardistryHelpers.getTypeLabel(
-                                        activeMove.type
-                                    )}
-                                </span>
-                            </div>
-                        ) : null}
-                    </div>
-                    {proficiency ? (
-                        <div className={styles.proficiency}>
-                            <div className={styles.pips}>
-                                {[0, 1, 2].map((i) => (
-                                    <span
-                                        key={i}
-                                        className={`${styles.pip}${i < proficiency.tier ? ` ${styles['pip--filled']}` : ''}`}
-                                    />
-                                ))}
-                            </div>
-                            <span className={styles.count}>
-                                {proficiency.display}
-                            </span>
-                        </div>
-                    ) : null}
-                </div>
+                <div className={styles.content}>{moveDetails}</div>
             )}
         </StatusPanel>
     );

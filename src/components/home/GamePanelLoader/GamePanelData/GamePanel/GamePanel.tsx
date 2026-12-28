@@ -1,14 +1,14 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
-import { GAME_GENRES } from '@/lib/static/constants';
-import { Key } from '@/lib/static/enums';
+import usePanelEdit from '@/components/home/usePanelEdit';
 import { Game } from '@/lib/static/types';
 import GameHelpers from '@/lib/utils/GameHelpers';
 import HighlightHelpers from '@/lib/utils/HighlightHelpers';
+import GameName from './GameName/GameName';
 import styles from './GamePanel.module.scss';
 
 type GamePanelProps = {
@@ -27,31 +27,17 @@ const GamePanel: React.FC<GamePanelProps> = ({
     rows,
 }) => {
     // -------------------------------------------------------------------------
-    // CONSTANTS
-    // -------------------------------------------------------------------------
-
-    const RATING_OPTIONS: number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
-
-    // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
-    const formRef = useRef<HTMLDivElement>(null);
+    const { editFormRef, isEditing, setIsEditing } = usePanelEdit();
 
     // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
 
     const [game, setGame] = useState<Game | null>(initialGame);
-    const [isEditing, setIsEditing] = useState<boolean>(false);
     const [games, setGames] = useState<Game[]>([]);
-    const [isFetching, setIsFetching] = useState<boolean>(false);
-    const [newName, setNewName] = useState<string>('');
-    const [newGenre, setNewGenre] = useState<string>('');
-    const [newIcon, setNewIcon] = useState<string>('');
-    const [newRating, setNewRating] = useState<string>('1');
-    const [isSaving, setIsSaving] = useState<boolean>(false);
-    const [showDropdown, setShowDropdown] = useState<boolean>(false);
 
     // -------------------------------------------------------------------------
     // HANDLERS
@@ -59,87 +45,21 @@ const GamePanel: React.FC<GamePanelProps> = ({
 
     const handleEdit = async (): Promise<void> => {
         setIsEditing(true);
-        setNewName('');
-        setNewGenre('');
-        setNewIcon('');
-        setNewRating('1');
-        setIsFetching(true);
         const games = await GameHelpers.list();
         if (games) setGames(games);
-        setIsFetching(false);
     };
 
     const handleCancel = (): void => {
         setIsEditing(false);
         setGames([]);
-        setNewName('');
-        setNewGenre('');
-        setNewIcon('');
-        setNewRating('1');
     };
 
-    const handleSelectGame = async (selected: Game): Promise<void> => {
+    const handleDropdownChange = async (value: string): Promise<void> => {
+        const selected = games.find((g) => g.name === value);
+        if (!selected) return;
         await HighlightHelpers.set('game', String(selected.id));
         setGame(selected);
-        setIsEditing(false);
-        setGames([]);
-        setNewName('');
-        setNewGenre('');
-        setNewIcon('');
-        setNewRating('1');
-    };
-
-    const handleSaveNew = async (): Promise<void> => {
-        const name = newName.trim();
-        const genre = newGenre.trim();
-        const icon = newIcon.trim();
-        if (!name || !genre || !icon) return;
-        setIsSaving(true);
-        let created: Game;
-        try {
-            created = await GameHelpers.create({
-                name,
-                genre,
-                icon,
-                rating: parseFloat(newRating),
-            });
-        } catch {
-            setIsSaving(false);
-            return;
-        }
-        await HighlightHelpers.set('game', String(created.id));
-        setGame(created);
-        setIsEditing(false);
-        setGames([]);
-        setNewName('');
-        setNewGenre('');
-        setNewIcon('');
-        setNewRating('1');
-        setIsSaving(false);
-    };
-
-    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-        setNewName(e.target.value);
-    };
-
-    const handleNameFocus = (): void => {
-        setShowDropdown(true);
-    };
-
-    const handleNameBlur = (): void => {
-        setShowDropdown(false);
-    };
-
-    const handleGenreChange = (value: string): void => {
-        setNewGenre(value);
-    };
-
-    const handleIconChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-        setNewIcon(e.target.value);
-    };
-
-    const handleRatingChange = (value: string): void => {
-        setNewRating(value);
+        handleCancel();
     };
 
     const handleToggleEdit = async (): Promise<void> => {
@@ -150,10 +70,6 @@ const GamePanel: React.FC<GamePanelProps> = ({
         await handleEdit();
     };
 
-    const handleKeyDown = (e: React.KeyboardEvent): void => {
-        if (e.key === Key.Enter) handleSaveNew();
-    };
-
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -161,13 +77,6 @@ const GamePanel: React.FC<GamePanelProps> = ({
     const headerAction: React.ReactNode = (
         <EditButton onClick={handleToggleEdit} active={isEditing} />
     );
-
-    const filteredGames: Game[] = games.filter((g) =>
-        g.name.toLowerCase().includes(newName.toLowerCase())
-    );
-
-    const canSave: boolean =
-        !!newName.trim() && !!newGenre.trim() && !!newIcon.trim();
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -183,74 +92,13 @@ const GamePanel: React.FC<GamePanelProps> = ({
             href="/status/games"
         >
             {isEditing ? (
-                <div
-                    ref={formRef}
-                    className={styles['edit-form']}
-                    onKeyDown={handleKeyDown}
-                >
-                    <div className={styles['top-row']}>
-                        <div className={styles['name-wrapper']}>
-                            <input
-                                className={styles['name-input']}
-                                value={newName}
-                                onChange={handleNameChange}
-                                onFocus={handleNameFocus}
-                                onBlur={handleNameBlur}
-                                placeholder="Game name..."
-                                autoFocus
-                            />
-                            {isFetching ? (
-                                <span className={styles.spinner} />
-                            ) : showDropdown && filteredGames.length > 0 ? (
-                                <ul className={styles.dropdown}>
-                                    {filteredGames.map((g) => (
-                                        <li
-                                            key={g.id}
-                                            className={styles['dropdown-item']}
-                                            onMouseDown={(
-                                                e: React.MouseEvent
-                                            ) => e.preventDefault()}
-                                            onClick={() => handleSelectGame(g)}
-                                        >
-                                            <span
-                                                className={styles['item-name']}
-                                            >
-                                                {g.name}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : null}
-                        </div>
-                        <PanelDropdown
-                            options={RATING_OPTIONS}
-                            value={newRating}
-                            onChange={handleRatingChange}
-                            compact
-                        />
-                    </div>
-                    <div className={styles.row}>
-                        <PanelDropdown
-                            options={GAME_GENRES}
-                            value={newGenre}
-                            onChange={handleGenreChange}
-                            placeholder="Genre"
-                        />
-                        <input
-                            className={styles['field-input']}
-                            value={newIcon}
-                            onChange={handleIconChange}
-                            placeholder="Icon URL"
-                        />
-                        <button
-                            type="button"
-                            className={styles['save-btn']}
-                            onClick={handleSaveNew}
-                            disabled={isSaving || !canSave}
-                        >
-                            SAVE
-                        </button>
-                    </div>
+                <div ref={editFormRef} className={styles['edit-form']}>
+                    <PanelDropdown
+                        value={game?.name ?? ''}
+                        onChange={handleDropdownChange}
+                        options={games.map((g) => g.name)}
+                        placeholder="— Select a game —"
+                    />
                 </div>
             ) : (
                 <div className={styles.content}>
@@ -265,7 +113,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
                                 height={56}
                             />
                             <div className={styles.info}>
-                                <span className={styles.name}>{game.name}</span>
+                                <GameName name={game.name} />
                                 <span className={styles['genre-tag']}>
                                     {game.genre}
                                 </span>

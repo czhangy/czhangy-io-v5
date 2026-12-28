@@ -2,6 +2,8 @@
 @use '@/styles/mixins' as *;
 
 .log {
+    @include stretched-link;
+
     align-items: flex-start;
     color: inherit;
     display: flex;
@@ -20,22 +22,19 @@
         width: 100%;
 
         .title {
-            @include mono-label;
+            @include panel-title;
 
-            font-size: 1rem;
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
-            transition: color 0.15s ease;
             white-space: nowrap;
         }
 
         .date {
-            @include mono-label;
+            @include panel-subtitle;
 
             color: $text-dim;
             flex-shrink: 0;
-            font-size: 0.75rem;
         }
     }
 
@@ -46,25 +45,15 @@
         overflow: hidden;
 
         .tag-pill {
-            @include tag-pill;
+            @include panel-tag;
 
             white-space: nowrap;
-        }
-    }
-
-    @media (hover: hover) {
-        &:hover {
-            .title {
-                color: $accent;
-            }
         }
     }
 }
 
 .empty {
-    @include mono-label;
+    @include panel-empty;
 
-    color: $text-dim;
-    font-size: 0.8rem;
     width: 100%;
 }

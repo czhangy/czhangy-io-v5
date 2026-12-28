@@ -6,14 +6,12 @@ type ProjectPanelDataProps = {
     label: string;
     icon: React.ReactNode;
     cols: number;
-    mobileOrder: number;
 };
 
 const ProjectPanelData = async ({
     label,
     icon,
     cols,
-    mobileOrder,
 }: ProjectPanelDataProps) => {
     // -------------------------------------------------------------------------
     // COMPUTATIONS
@@ -66,7 +64,6 @@ const ProjectPanelData = async ({
             label={label}
             icon={icon}
             cols={cols}
-            mobileOrder={mobileOrder}
         />
     );
 };

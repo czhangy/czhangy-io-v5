@@ -2,13 +2,15 @@
 @use '@/styles/mixins' as *;
 
 .panel {
-    background: $background;
+    background: $surface;
     border: 1px solid $border-subtle;
+    box-shadow: 0 4px 12px rgb(black, 0.5);
     display: flex;
     flex-direction: column;
     grid-column: span var(--cols);
     grid-row: span var(--rows);
     min-width: 0;
+    position: relative;
     transition: border-color 0.3s ease;
 
     .header {
@@ -37,7 +39,6 @@
             .icon {
                 color: $text-dim;
                 display: flex;
-                transition: color 0.15s ease;
 
                 svg {
                     height: 13px;
@@ -51,7 +52,16 @@
                 color: $text-dim;
                 font-size: 0.7rem;
                 letter-spacing: 0.15em;
-                transition: color 0.15s ease;
+            }
+        }
+
+        // Keyed to the link itself so that header buttons don't highlight it
+        @media (hover: hover) {
+            .header-link:hover ~ .header-left {
+                .icon,
+                .label {
+                    color: $accent;
+                }
             }
         }
 
@@ -61,19 +71,6 @@
 
             // Keeps header buttons clickable above the header link
             position: relative;
-        }
-
-        &--linked {
-            @media (hover: hover) {
-                &:hover {
-                    .header-left {
-                        .icon,
-                        .label {
-                            color: $accent;
-                        }
-                    }
-                }
-            }
         }
     }
 

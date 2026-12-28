@@ -191,3 +191,58 @@
         }
     }
 }
+
+// Stretches a link's click and hover area over its nearest positioned ancestor,
+// without changing how its content is laid out.
+@mixin stretched-link {
+    &::after {
+        content: '';
+
+        @include fill-parent;
+    }
+
+    // Tints the whole stretched area, not only the content
+    @media (hover: hover) {
+        &:hover::after {
+            background: rgba($accent, 0.08);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 1px solid $accent;
+            outline-offset: -1px;
+        }
+    }
+}
+
+// Name of the single item a home panel features.
+@mixin panel-title {
+    @include mono-label;
+
+    font-size: 1.1rem;
+}
+
+// Supporting details beneath or beside a home panel's content.
+@mixin panel-subtitle {
+    @include mono-label;
+
+    font-size: 0.75rem;
+}
+
+// Placeholder message shown when a home panel has nothing to display.
+@mixin panel-empty {
+    @include mono-label;
+
+    color: $text-dim;
+    font-size: 0.85rem;
+}
+
+// Slightly smaller tag pill that fits the tighter space of home panels.
+@mixin panel-tag {
+    @include tag-pill;
+
+    font-size: 0.65rem;
+}
