@@ -75,7 +75,7 @@ model Projects {
     createdAt   DateTime @default(now()) @db.Timestamptz(3)
 }
 
-model Logs {
+model Files {
     id        Int      @id @default(autoincrement())
     slug      String   @unique
     title     String   @unique
@@ -85,9 +85,9 @@ model Logs {
     updatedAt DateTime @updatedAt
 }
 
-// Singleton row holding the in-progress "new log" draft, so autosave
+// Singleton row holding the in-progress "new file" draft, so autosave
 // survives across devices/sessions for the single admin user.
-model LogDraft {
+model FileDraft {
     id        String   @id @default("draft")
     title     String   @default("")
     tags      String[] @default([])

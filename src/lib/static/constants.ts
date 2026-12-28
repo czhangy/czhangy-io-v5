@@ -4,7 +4,7 @@ export const SESSION_COOKIE = 'session';
 export const PREVIEW_COOKIE = 'preview-logged-out';
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 export const SESSION_REFRESH_AFTER = 60 * 60 * 24;
-export const LOG_DRAFT_ID = 'draft';
+export const FILE_DRAFT_ID = 'draft';
 
 // Projects
 export const PROJECT_STATUSES: string[] = [
@@ -73,15 +73,15 @@ export const CARDISTRY_MOVE_TYPES: string[] = [
 export const ROUTINE_TYPE: string = 'Routine';
 
 // Routes
-export const AUTH_ROUTES = ['/logs'];
-export const ADMIN_ROUTES = ['/register', '/logs/new'];
-export const ADMIN_ROUTE_PATTERNS = [/^\/logs\/[^/]+\/edit$/];
+export const AUTH_ROUTES = ['/files'];
+export const ADMIN_ROUTES = ['/register', '/files/new'];
+export const ADMIN_ROUTE_PATTERNS = [/^\/files\/[^/]+\/edit$/];
 export const NAV_ITEMS: NavItem[] = [
     { href: '/status/archives', label: 'Archives' },
     { href: '/status/carding', label: 'Carding' },
     { href: '/status/games', label: 'Games' },
     { href: '/status/library', label: 'Library' },
-    { href: '/logs', label: 'Logs' },
+    { href: '/files', label: 'Files' },
     { href: '/projects', label: 'Projects' },
 ];
 export const LOGGED_OUT_NAV_ITEMS: NavItem[] = [

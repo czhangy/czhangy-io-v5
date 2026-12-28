@@ -8,7 +8,7 @@
     gap: 0.5rem;
     justify-content: space-between;
 
-    // Groups back-link + left + add into one non-splitting unit so
+    // Groups back-link + add into one non-splitting unit so
     // justify-content: space-between only ever separates this group from
     // .trailing as a whole — never individual atoms within it when the
     // row wraps onto two lines.
@@ -25,19 +25,6 @@
         cursor: pointer;
         letter-spacing: 0.05em;
         padding: 0.5rem 0.75rem;
-    }
-
-    .left {
-        align-items: center;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-
-        // Overrides child components (e.g. Dropdown) that default to
-        // width: 100% for form contexts — here they should size to content.
-        > * {
-            width: auto;
-        }
     }
 
     .add-button {
@@ -86,14 +73,12 @@
     }
 
     @media (width <= 768px) {
-        .leading,
-        .left {
+        .leading {
             display: contents;
         }
 
         .back-link,
-        .add-button,
-        .left > * {
+        .add-button {
             flex: 1 1 auto;
         }
 

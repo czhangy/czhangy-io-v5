@@ -35,7 +35,7 @@ export type Content = {
     addedAt: string;
 };
 
-export type Log = {
+export type FileEntry = {
     id: number;
     slug: string;
     title: string;
@@ -112,7 +112,7 @@ export type CreateGameParams = Omit<Game, 'id'>;
 
 export type CreateProjectParams = Omit<Project, 'id'>;
 
-export type CreateLogParams = {
+export type CreateFileParams = {
     title: string;
     tags: string[];
     body: string;

@@ -9,19 +9,9 @@ type DropdownProps = {
     value: string;
     onChange: (value: string) => void;
     options: string[];
-    icon?: React.ReactNode;
-    maxLabel?: string;
-    variant?: 'control';
 };
 
-const Dropdown: React.FC<DropdownProps> = ({
-    value,
-    onChange,
-    options,
-    icon,
-    maxLabel,
-    variant,
-}) => {
+const Dropdown: React.FC<DropdownProps> = ({ value, onChange, options }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -65,12 +55,6 @@ const Dropdown: React.FC<DropdownProps> = ({
             setIsOpen(false);
         }
     };
-
-    // -------------------------------------------------------------------------
-    // RENDERING
-    // -------------------------------------------------------------------------
-
-    const displayLabel = value;
 
     // -------------------------------------------------------------------------
     // EFFECTS
@@ -119,30 +103,22 @@ const Dropdown: React.FC<DropdownProps> = ({
     return (
         <div
             ref={wrapperRef}
-            className={`${styles.dropdown}${maxLabel !== undefined ? ` ${styles['dropdown--fixed']}` : ''}${variant === 'control' ? ` ${styles['dropdown--control']}` : ''}`}
+            className={styles.dropdown}
             onKeyDown={handleKeyDown}
         >
-            {maxLabel !== undefined ? (
-                <div className={styles.sizer} aria-hidden="true">
-                    {icon}
-                    <span>{maxLabel}</span>
-                    <ChevronIcon />
-                </div>
-            ) : null}
             <button
                 type="button"
                 className={styles.trigger}
                 onClick={handleTriggerClick}
             >
-                {icon}
-                <span className={styles['trigger-label']}>{displayLabel}</span>
+                <span className={styles['trigger-label']}>{value}</span>
                 <ChevronIcon />
             </button>
             {isOpen && optionsRect
                 ? createPortal(
                       <ul
                           ref={optionsRef}
-                          className={`${styles.options}${variant === 'control' ? ` ${styles['options--control']}` : ''}`}
+                          className={styles.options}
                           style={
                               {
                                   '--options-top': `${optionsRect.top}px`,

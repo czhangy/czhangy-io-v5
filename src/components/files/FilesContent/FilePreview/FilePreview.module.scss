@@ -1,0 +1,78 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.file-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+    min-width: 0;
+    padding: 1rem 1.25rem;
+
+    .header {
+        align-items: flex-start;
+        border-bottom: 1px dashed rgba($accent, 0.4);
+        display: flex;
+        gap: 1rem;
+        justify-content: space-between;
+        padding-bottom: 0.75rem;
+
+        .meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+            min-width: 0;
+
+            .title {
+                @include mono-label;
+
+                font-size: 1.25rem;
+            }
+
+            .details {
+                @include mono-label;
+
+                color: $text-mid;
+                font-size: 0.75rem;
+            }
+        }
+    }
+
+    .body {
+        color: $foreground;
+        flex: 1;
+        font-family: $font-mono;
+        font-size: 0.85rem;
+        line-height: 1.7;
+        min-height: 0;
+        overflow: hidden auto;
+
+        h1,
+        h2,
+        h3 {
+            @include mono-label;
+
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        p {
+            margin: 0 0 1rem;
+        }
+
+        ul {
+            margin: 0 0 1rem;
+            padding-left: 1.5rem;
+        }
+
+        blockquote {
+            border-left: 2px solid $accent;
+            color: $text-mid;
+            margin: 0 0 1rem;
+            padding-left: 1rem;
+        }
+
+        a {
+            color: $accent;
+        }
+    }
+}
