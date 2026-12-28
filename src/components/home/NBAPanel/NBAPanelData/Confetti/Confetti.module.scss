@@ -1,0 +1,76 @@
+@use 'sass:list';
+@use 'sass:math';
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// Must match PIECE_COUNT in the component
+$piece-count: 24;
+$piece-height: 0.5rem;
+$colors: $warriors-gold, $warriors-blue, $foreground;
+
+// Only transforms are animated, so the loop stays off the main thread
+.confetti {
+    @include fill-parent;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    // A full-height lane, so that translating by 100% crosses the whole box
+    .piece {
+        animation: fall linear infinite;
+        height: 100%;
+        position: absolute;
+        top: 0;
+
+        &::before {
+            animation: flutter linear infinite;
+            content: '';
+            height: $piece-height;
+            opacity: 0.8;
+            position: absolute;
+            top: -$piece-height;
+            width: 0.3rem;
+        }
+
+        // Co-prime multipliers scatter the pieces without looking patterned
+        @for $i from 1 through $piece-count {
+            $duration: 3s + math.div(($i * 7) % 11, 4) * 1s;
+            $offset: math.div(($i * 13) % $piece-count, $piece-count);
+
+            &:nth-child(#{$i}) {
+                // A negative delay starts the piece partway down
+                animation-delay: $offset * -$duration;
+                animation-duration: $duration;
+                left: math.percentage(
+                    math.div((($i * 17) % $piece-count) + 0.5, $piece-count)
+                );
+
+                &::before {
+                    animation-duration: 0.9s + math.div(($i * 5) % 7, 10) * 1s;
+                    background: list.nth(
+                        $colors,
+                        ($i % list.length($colors)) + 1
+                    );
+                }
+            }
+        }
+    }
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(calc(100% + #{$piece-height}));
+    }
+}
+
+@keyframes flutter {
+    to {
+        transform: rotate3d(1, 0.5, 1, 360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confetti {
+        display: none;
+    }
+}

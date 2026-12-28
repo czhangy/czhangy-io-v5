@@ -17,6 +17,9 @@
         flex-direction: column;
         gap: 0.25rem;
 
+        // Paints over the confetti, which comes earlier in the DOM
+        position: relative;
+
         .logo {
             flex-shrink: 0;
         }
@@ -43,6 +46,9 @@
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
+
+        // Paints over the confetti, which comes earlier in the DOM
+        position: relative;
 
         .matchup {
             @include mono-label;
