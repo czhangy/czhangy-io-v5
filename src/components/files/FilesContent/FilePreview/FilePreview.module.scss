@@ -26,14 +26,14 @@
             .title {
                 @include mono-label;
 
-                font-size: 1.25rem;
+                font-size: 1.05rem;
             }
 
             .details {
                 @include mono-label;
 
                 color: $text-mid;
-                font-size: 0.75rem;
+                font-size: 0.65rem;
             }
         }
     }
@@ -42,7 +42,7 @@
         color: $foreground;
         flex: 1;
         font-family: $font-mono;
-        font-size: 0.85rem;
+        font-size: 0.75rem;
         line-height: 1.7;
         min-height: 0;
         overflow: hidden auto;

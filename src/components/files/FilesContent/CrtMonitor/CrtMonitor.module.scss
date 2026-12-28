@@ -1,0 +1,299 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$case: color-mix(in srgb, $accent 18%, $surface);
+$case-dark: color-mix(in srgb, black 35%, $case);
+$case-line: color-mix(in srgb, $accent 45%, $background);
+$depth: 11rem;
+$tube-depth: 8rem;
+$neck-height: 1.25rem;
+$neck-depth: 5rem;
+$base-depth: 9rem;
+
+// Slots cut into the plastic
+$vents: repeating-linear-gradient(
+    90deg,
+    transparent 0 0.5rem,
+    rgb(black, 0.6) 0.5rem 0.75rem
+);
+
+.monitor {
+    background: $case;
+    border: 2px solid $case-line;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+
+    .chin {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0.5rem 0.25rem;
+
+        .speaker {
+            background: $vents;
+            height: 1.25rem;
+            width: 6rem;
+        }
+
+        .brand {
+            @include mono-label;
+
+            color: $text-mid;
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+        }
+
+        .controls {
+            align-items: center;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            width: 6rem;
+
+            .light {
+                background: $success;
+                border-radius: 50%;
+                box-shadow: 0 0 8px $success;
+                height: 0.5rem;
+                width: 0.5rem;
+
+                &--off {
+                    background: $error;
+                    box-shadow: 0 0 8px $error;
+                }
+            }
+
+            .power {
+                align-items: center;
+                background: $case-dark;
+                border: 2px solid $case-line;
+                border-radius: 50%;
+                color: $text-mid;
+                cursor: pointer;
+                display: flex;
+                height: 1.75rem;
+                justify-content: center;
+                pointer-events: auto;
+                transition:
+                    border-color 0.15s ease,
+                    color 0.15s ease;
+                width: 1.75rem;
+
+                svg {
+                    height: 1rem;
+                    width: 1rem;
+                }
+
+                &:focus-visible {
+                    border-color: $accent;
+                    outline: none;
+                }
+
+                @media (hover: hover) {
+                    &:hover {
+                        border-color: $accent;
+                        color: $foreground;
+                    }
+                }
+            }
+        }
+    }
+
+    // Keeps its size while showing only the dark glass
+    .screen {
+        background: black;
+
+        .off {
+            visibility: hidden;
+        }
+    }
+
+    // Parts that only exist once the monitor is three-dimensional
+    .side,
+    .back,
+    .tube,
+    .block {
+        display: none;
+        position: absolute;
+    }
+
+    .side {
+        background: $case-dark;
+        border: 2px solid $case-line;
+
+        @include box-faces($depth, 2px);
+
+        &--top {
+            background:
+                $vents center / 60% 50% no-repeat,
+                $case;
+        }
+
+        &--bottom {
+            // The face is seen from behind, so it is flipped to read correctly,
+            // and its bottom edge is the one at the top once tipped into view
+            .serial {
+                @include mono-label;
+
+                background: black;
+                bottom: 0.75rem;
+                color: $accent;
+                font-size: 0.7rem;
+                left: 0.75rem;
+                padding: 0.35rem 0.6rem;
+                position: absolute;
+                transform: scaleY(-1);
+            }
+        }
+    }
+
+    .back {
+        backface-visibility: hidden;
+        background: $case-dark;
+        border: 2px solid $case-line;
+        inset: -2px;
+        transform: translateZ(-$depth) rotateY(180deg);
+    }
+
+    // The narrower box behind the cabinet that houses the picture tube
+    .tube {
+        border: 2px solid transparent;
+        inset: 12% 14%;
+        transform: translateZ(-$depth);
+        transform-style: preserve-3d;
+
+        .wall {
+            background: $case-dark;
+            border: 2px solid $case-line;
+            position: absolute;
+
+            @include box-faces($tube-depth, 2px);
+        }
+
+        .rear {
+            backface-visibility: hidden;
+            background: $case-dark;
+            border: 2px solid $case-line;
+            inset: -2px;
+            position: absolute;
+            transform: translateZ(-$tube-depth) rotateY(180deg);
+
+            .vents {
+                background: $vents;
+                height: 30%;
+                left: 15%;
+                position: absolute;
+                right: 15%;
+                top: 10%;
+            }
+
+            .photo {
+                right: 3rem;
+                top: 45%;
+                transform: rotate(35deg);
+            }
+
+            // Power lead hanging from the middle
+            .cable {
+                background: black;
+                bottom: 0;
+                height: 25%;
+                left: 50%;
+                position: absolute;
+                width: 0.6rem;
+            }
+        }
+    }
+
+    // Swivel stand. Each block is its front face, with the rest folded back
+    .block {
+        background: $case;
+        border: 2px solid $case-line;
+        transform-style: preserve-3d;
+
+        .face {
+            background: $case-dark;
+            border: 2px solid $case-line;
+            position: absolute;
+
+            &--back {
+                inset: -2px;
+            }
+        }
+    }
+
+    .neck {
+        height: $neck-height;
+        left: 36%;
+        right: 36%;
+        top: 100%;
+        transform: translateZ(-3rem);
+
+        .face {
+            @include box-faces($neck-depth, 2px);
+
+            &--back {
+                transform: translateZ(-$neck-depth);
+            }
+        }
+    }
+
+    .base {
+        height: 1.25rem;
+        left: 26%;
+        right: 26%;
+        top: calc(100% + #{$neck-height});
+        transform: translateZ(-1rem);
+
+        .face {
+            @include box-faces($base-depth, 2px);
+
+            &--top {
+                background: $case;
+            }
+
+            &--back {
+                transform: translateZ(-$base-depth);
+            }
+        }
+    }
+
+    @media (width > 768px) {
+        margin: 0 auto;
+        max-width: 54rem;
+        padding: 2.25rem 2.25rem 0.75rem;
+
+        // Only the screen is hit tested, so no 3D face can swallow its scrolling.
+        // Dragging still reaches the stage behind
+        pointer-events: none;
+        transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
+
+        // Recessed, rounded glass
+        .screen {
+            border-radius: 1.75rem;
+            box-shadow:
+                0 0 0 0.5rem $case-dark,
+                0 0 0 calc(0.5rem + 2px) $case-line;
+            padding: 0.5rem;
+            pointer-events: auto;
+
+            // Lifted clear of the casing, which otherwise takes the scroll
+            // wheel's hit test in a 3D scene
+            transform: translateZ(1px);
+        }
+
+        .side,
+        .back,
+        .tube,
+        .block {
+            display: block;
+        }
+    }
+}
+
+// Outweighs the stage's own, closer perspective
+@media (width > 768px) {
+    div.viewpoint {
+        perspective: 3200px;
+    }
+}

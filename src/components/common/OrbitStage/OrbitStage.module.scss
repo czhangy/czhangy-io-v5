@@ -1,0 +1,52 @@
+@use '@/styles/mixins' as *;
+
+.stage {
+    position: relative;
+
+    .reset {
+        @include game-button;
+
+        cursor: pointer;
+        display: none;
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 1;
+    }
+
+    .object {
+        position: relative;
+    }
+
+    @media (width > 768px) {
+        cursor: grab;
+        padding: 2rem 0 3rem;
+        perspective: 1600px;
+        user-select: none;
+
+        .reset {
+            display: block;
+        }
+
+        .object {
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+        }
+
+        &--dragging {
+            cursor: grabbing;
+
+            .object {
+                transition: none;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .object {
+        transition: none;
+    }
+}

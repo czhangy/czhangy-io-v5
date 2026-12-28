@@ -64,143 +64,68 @@ $end-seams: '';
     $end-seams: $end-seams + seam(0, $depth, 100, $depth);
 }
 
-.stage {
+.table {
+    // The tabletop itself, which the cards are laid out on
+    background:
+        drawing($seams) center / 100% 100% no-repeat,
+        linear-gradient($table-base, $table-fill);
+    border: 2px solid $table-line;
     position: relative;
+}
 
-    .reset {
-        @include game-button;
+// Faces that only exist once the table is three-dimensional
+.side,
+.underside {
+    display: none;
+    position: absolute;
+}
 
-        cursor: pointer;
-        display: none;
-        font-size: 0.75rem;
-        padding: 0.35rem 0.75rem;
-        position: absolute;
-        right: 0;
-        top: 0;
-        z-index: 1;
+.side {
+    background: $table-fill;
+    border: 2px solid $table-line;
+
+    @include box-faces($thickness, 2px);
+
+    &--top {
+        background: drawing($back-seams) $table-fill;
     }
 
-    .table {
-        // The tabletop itself, which the cards are laid out on
-        background:
-            drawing($seams) center / 100% 100% no-repeat,
-            linear-gradient($table-base, $table-fill);
-        border: 2px solid $table-line;
-        position: relative;
+    &--right,
+    &--left {
+        background: drawing($end-seams) $table-fill;
     }
 
-    // Faces that only exist once the table is three-dimensional
-    .side,
-    .underside {
-        display: none;
-        position: absolute;
-    }
-
-    .side {
-        background: $table-fill;
-        border: 2px solid $table-line;
-
-        @include box-faces($thickness, 2px);
-
-        &--top {
-            background: drawing($back-seams) $table-fill;
-        }
-
-        &--right,
-        &--left {
-            background: drawing($end-seams) $table-fill;
-        }
-
-        &--bottom {
-            background: drawing($front-seams) $table-fill;
-        }
-    }
-
-    // Planked like the top
-    .underside {
-        background:
-            drawing($seams) center / 100% 100% no-repeat,
-            $table-fill;
-        border: 2px solid $table-line;
-        box-shadow: 0 0 12px rgb($accent, 0.3);
-        inset: -2px;
-        transform: translateZ(-$thickness);
-
-        // Taped up underneath. The flip makes it read the right way round, at
-        // the top right, once the table has been tipped over
-        .polaroid {
-            background: $foreground;
-            bottom: 2.5rem;
-            box-shadow: 0 4px 10px rgb(black, 0.5);
-            padding: 0.35rem 0.35rem 0.15rem;
-            position: absolute;
-            right: 3rem;
-            transform: scaleY(-1) rotate(35deg);
-            width: 6.5rem;
-
-            .photo {
-                aspect-ratio: 3 / 4;
-                display: block;
-                object-fit: cover;
-                width: 100%;
-            }
-
-            .caption {
-                color: $background;
-                display: block;
-                font-family: $font-script;
-                font-size: 1.15rem;
-                line-height: 1.5;
-                text-align: center;
-            }
-
-            // Strip of tape across the top edge
-            &::before {
-                background: rgb($accent, 0.45);
-                content: '';
-                height: 1rem;
-                left: 50%;
-                position: absolute;
-                top: -0.6rem;
-                transform: translateX(-50%) rotate(-3deg);
-                width: 3rem;
-            }
-        }
-    }
-
-    @media (width > 768px) {
-        cursor: grab;
-        padding: 2rem 0 3rem;
-        perspective: 1600px;
-        user-select: none;
-
-        .reset {
-            display: block;
-        }
-
-        .table {
-            transform: rotateX(var(--pitch)) rotateZ(var(--yaw));
-            transform-style: preserve-3d;
-            transition: transform 0.4s ease;
-        }
-
-        .side,
-        .underside {
-            display: block;
-        }
-
-        &--dragging {
-            cursor: grabbing;
-
-            .table {
-                transition: none;
-            }
-        }
+    &--bottom {
+        background: drawing($front-seams) $table-fill;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .stage .table {
-        transition: none;
+// Planked like the top
+.underside {
+    background:
+        drawing($seams) center / 100% 100% no-repeat,
+        $table-fill;
+    border: 2px solid $table-line;
+    box-shadow: 0 0 12px rgb($accent, 0.3);
+    inset: -2px;
+    transform: translateZ(-$thickness);
+
+    // Taped up underneath. The flip makes it read the right way round, at
+    // the top right, once the table has been tipped over
+    .photo {
+        bottom: 2.5rem;
+        right: 3rem;
+        transform: scaleY(-1) rotate(35deg);
+    }
+}
+
+@media (width > 768px) {
+    .table {
+        transform: rotateX(var(--pitch)) rotateZ(var(--yaw));
+    }
+
+    .side,
+    .underside {
+        display: block;
     }
 }
