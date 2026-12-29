@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import DvdCover from '@/components/archives/ArchivesContent/DvdCover/DvdCover';
 import AdminActions from '@/components/common/AdminActions/AdminActions';
+import OrbitStage from '@/components/common/OrbitStage/OrbitStage';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
@@ -30,6 +31,13 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     onClose,
 }) => {
     // -------------------------------------------------------------------------
+    // CONSTANTS
+    // -------------------------------------------------------------------------
+
+    // The edges of the case, with the title down its hinge
+    const SIDES: string[] = ['top', 'right', 'bottom', 'left'];
+
+    // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
@@ -48,15 +56,6 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     const handleFlip = (): void => {
         setIsFlipped((prev) => !prev);
-    };
-
-    const handleCaseClick = (e: React.MouseEvent): void => {
-        const target = e.target as Element;
-        // Admin buttons and their modals do their own thing
-        if (!e.currentTarget.contains(target) || target.closest('button')) {
-            return;
-        }
-        handleFlip();
     };
 
     const handleOverlayClick = (e: React.MouseEvent): void => {
@@ -101,14 +100,15 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
             onClick={handleOverlayClick}
         >
             <div ref={heldRef} className={styles.held}>
-                <div
+                <OrbitStage
+                    defaultPitch={0}
                     className={`${styles.box}${isFlipped ? ` ${styles['box--flipped']}` : ''}`}
-                    onClick={handleCaseClick}
+                    stageClassName={styles.stage}
                 >
-                    <div className={styles.front} inert={isFlipped}>
+                    <div className={styles.front} onClick={handleFlip}>
                         <DvdCover entry={entry} isNewRelease={isNewRelease} />
                     </div>
-                    <div className={styles.back} inert={!isFlipped}>
+                    <div className={styles.back} onClick={handleFlip}>
                         <span className={styles.name}>{entry.name}</span>
                         <div className={styles.genres}>
                             {entry.genres.map((genre) => (
@@ -118,28 +118,17 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                             ))}
                         </div>
                         <span className={styles.slogan}>DVD VIDEO</span>
-                        {isAdmin ? (
-                            <AdminActions
-                                className={styles.actions}
-                                entryName={entry.name}
-                                onHighlight={onFeature}
-                                onDelete={onDelete}
-                            />
-                        ) : null}
                     </div>
-                    <span
-                        className={`${styles.spine} ${styles['spine--left']}`}
-                        aria-hidden
-                    >
-                        {entry.name}
-                    </span>
-                    <span
-                        className={`${styles.spine} ${styles['spine--right']}`}
-                        aria-hidden
-                    >
-                        {entry.name}
-                    </span>
-                </div>
+                    {SIDES.map((side) => (
+                        <span
+                            key={side}
+                            className={`${styles.side} ${styles[`side--${side}`]}`}
+                            aria-hidden
+                        >
+                            {side === 'left' ? entry.name : null}
+                        </span>
+                    ))}
+                </OrbitStage>
             </div>
             <div className={styles.buttons}>
                 <button
@@ -157,6 +146,13 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                 >
                     PUT BACK
                 </button>
+                {isAdmin ? (
+                    <AdminActions
+                        entryName={entry.name}
+                        onHighlight={onFeature}
+                        onDelete={onDelete}
+                    />
+                ) : null}
             </div>
         </div>,
         document.body

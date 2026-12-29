@@ -34,102 +34,140 @@
         --depth: 1.5rem;
 
         animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        perspective: 1200px;
         width: var(--width);
 
-        .box {
-            cursor: pointer;
-            position: relative;
-            transform: rotateY(18deg);
-            transform-style: preserve-3d;
-            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        .stage {
+            padding: 2rem 0;
 
-            .front {
-                backface-visibility: hidden;
-                transform: translateZ(calc(var(--depth) / 2));
-            }
+            .box {
+                // Rests a little turned, to show its hinge
+                --turn: 18deg;
 
-            .back {
-                align-items: center;
-                backface-visibility: hidden;
-                background: $surface;
-                border: 1px solid rgb(white, 0.2);
-                display: flex;
-                flex-direction: column;
-                gap: 0.75rem;
-                overflow-y: auto;
-                padding: 1.5rem 1rem;
-                text-align: center;
-                transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+                transform: rotateX(var(--pitch))
+                    rotateY(calc(var(--turn) - var(--yaw)));
+                transform-style: preserve-3d;
 
-                @include fill-parent;
-
-                .name {
-                    @include mono-label;
-
-                    font-size: 1.25rem;
+                > * {
+                    backface-visibility: hidden;
                 }
 
-                .genres {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 0.25rem;
-                    justify-content: center;
+                .front {
+                    transform: translateZ(calc(var(--depth) / 2));
+                }
 
-                    .genre {
-                        @include tag-pill;
+                .back {
+                    align-items: center;
+                    background: $surface;
+                    border: 1px solid rgb(white, 0.2);
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.75rem;
+                    overflow-y: auto;
+                    padding: 1.5rem 1rem;
+                    text-align: center;
+                    transform: rotateY(180deg)
+                        translateZ(calc(var(--depth) / 2));
+
+                    @include fill-parent;
+
+                    .name {
+                        @include mono-label;
+
+                        font-size: 1.25rem;
+                    }
+
+                    .genres {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 0.25rem;
+                        justify-content: center;
+
+                        .genre {
+                            @include tag-pill;
+                        }
+                    }
+
+                    .slogan {
+                        @include mono-label;
+
+                        color: $text-dim;
+                        font-size: 0.7rem;
+                        margin-top: auto;
                     }
                 }
 
-                .slogan {
-                    @include mono-label;
+                .side {
+                    position: absolute;
 
-                    color: $text-dim;
-                    font-size: 0.7rem;
-                    margin-top: auto;
+                    &--top,
+                    &--bottom {
+                        background: #3d3d3d;
+                        height: var(--depth);
+                        left: 0;
+                        top: calc(50% - var(--depth) / 2);
+                        width: 100%;
+                    }
+
+                    &--left,
+                    &--right {
+                        background: #2e2e2e;
+                        height: 100%;
+                        left: calc(50% - var(--depth) / 2);
+                        top: 0;
+                        width: var(--depth);
+                    }
+
+                    // The cover is half as tall again as it is wide
+                    &--top {
+                        transform: rotateX(90deg)
+                            translateZ(calc(var(--width) * 0.75));
+                    }
+
+                    &--right {
+                        transform: rotateY(90deg)
+                            translateZ(calc(var(--width) / 2));
+                    }
+
+                    &--bottom {
+                        transform: rotateX(-90deg)
+                            translateZ(calc(var(--width) * 0.75));
+                    }
+
+                    &--left {
+                        @include mono-label;
+
+                        font-size: 0.8rem;
+                        line-height: var(--depth);
+                        overflow: hidden;
+                        text-align: center;
+                        text-overflow: ellipsis;
+                        transform: rotateY(-90deg)
+                            translateZ(calc(var(--width) / 2));
+                        white-space: nowrap;
+                        writing-mode: vertical-rl;
+                    }
                 }
 
-                .actions {
-                    justify-content: center;
-                }
-            }
-
-            .spine {
-                @include mono-label;
-
-                background: #141414;
-                bottom: 0;
-                font-size: 0.8rem;
-                left: calc(50% - var(--depth) / 2);
-                line-height: var(--depth);
-                overflow: hidden;
-                position: absolute;
-                text-align: center;
-                text-overflow: ellipsis;
-                top: 0;
-                white-space: nowrap;
-                width: var(--depth);
-                writing-mode: vertical-rl;
-
-                &--left {
-                    transform: rotateY(-90deg)
-                        translateZ(calc(var(--width) / 2));
+                &--flipped {
+                    --turn: 198deg;
                 }
 
-                &--right {
-                    transform: rotateY(90deg) translateZ(calc(var(--width) / 2));
+                // Desktop turns are eased by the orbit stage
+                @media (width <= 768px) {
+                    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
                 }
-            }
-
-            &--flipped {
-                transform: rotateY(198deg);
             }
         }
     }
 
     .buttons {
+        align-items: center;
         display: flex;
         gap: 0.5rem;
+
+        // Stays clickable when the case is turned across it
+        position: relative;
+        z-index: 1;
 
         .button {
             @include game-button;
@@ -148,7 +186,7 @@
         .held {
             animation: none;
 
-            .box {
+            .stage .box {
                 transition: none;
             }
         }
