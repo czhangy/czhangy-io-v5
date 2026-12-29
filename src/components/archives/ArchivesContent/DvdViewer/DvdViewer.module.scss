@@ -82,27 +82,13 @@
                         .cover {
                             transform: rotateY(180deg);
 
-                            .booklet {
-                                align-items: flex-end;
-                                background: $surface;
-                                display: flex;
-                                inset: 6%;
-                                justify-content: center;
-                                padding: 1rem 0.5rem;
-                                position: absolute;
-                                text-align: center;
-                                transform: translateZ(0.2rem);
-                                transform-style: preserve-3d;
-
-                                .booklet-walls {
-                                    color: $foreground;
-                                }
-
-                                .name {
-                                    @include mono-label;
-
-                                    font-size: 0.8rem;
-                                }
+                            // Taped to the floor of the lid
+                            .photo {
+                                left: 50%;
+                                top: 50%;
+                                transform: translate(-50%, -50%) translateZ(1px)
+                                    rotate(-6deg);
+                                width: 60%;
                             }
                         }
                     }
@@ -116,14 +102,26 @@
                             flex-direction: column;
                             gap: 0.75rem;
                             height: 100%;
+                            justify-content: safe center;
                             overflow-y: auto;
                             padding: 1.5rem 1rem;
+                            scrollbar-color: $border-subtle transparent;
+                            scrollbar-width: thin;
                             text-align: center;
 
-                            .name {
-                                @include mono-label;
+                            // Swipes up and down scroll a long summary, while
+                            // sideways ones still turn the case
+                            touch-action: pan-y;
 
-                                font-size: 1.25rem;
+                            .tagline,
+                            .summary {
+                                font-family: $font-mono;
+                                font-size: 0.75rem;
+                                line-height: 1.5;
+                            }
+
+                            .tagline {
+                                color: $accent;
                             }
 
                             .genres {
@@ -137,12 +135,9 @@
                                 }
                             }
 
-                            .slogan {
-                                @include mono-label;
-
-                                color: $text-dim;
-                                font-size: 0.7rem;
-                                margin-top: auto;
+                            .summary {
+                                color: $text-mid;
+                                flex-shrink: 0;
                             }
 
                             .actions {
@@ -162,10 +157,11 @@
                                 aspect-ratio: 1;
                                 background: linear-gradient(
                                     135deg,
-                                    color-mix(in srgb, $accent 45%, white),
-                                    $accent 35%,
-                                    color-mix(in srgb, $accent 45%, black) 65%,
-                                    $accent
+                                    color-mix(in srgb, $accent 55%, $surface),
+                                    color-mix(in srgb, $accent 35%, $surface)
+                                        35%,
+                                    color-mix(in srgb, $accent 20%, black) 65%,
+                                    color-mix(in srgb, $accent 40%, $surface)
                                 );
                                 border-radius: 50%;
                                 position: relative;
@@ -174,21 +170,44 @@
                                 width: 88%;
 
                                 .disc-walls {
-                                    color: $accent;
+                                    color: color-mix(
+                                        in srgb,
+                                        $accent 45%,
+                                        $surface
+                                    );
+                                }
+
+                                // Printed across the top, clear of the hub
+                                .title {
+                                    @include mono-label;
+
+                                    filter: drop-shadow(
+                                        0 0 2px rgb(black, 0.8)
+                                    );
+                                    font-size: 0.8rem;
+                                    height: 16%;
+                                    left: 28%;
+                                    object-fit: contain;
+                                    overflow: hidden;
+                                    position: absolute;
+                                    text-align: center;
+                                    top: 18%;
+                                    transform: translateZ(1px);
+                                    width: 44%;
                                 }
 
                                 // The hub the disc clips onto
                                 .hub {
                                     background: radial-gradient(
-                                        circle,
-                                        #111 30%,
-                                        #777 32%,
-                                        #444
+                                        circle closest-side,
+                                        #111 68%,
+                                        #777 70%,
+                                        #555
                                     );
                                     border-radius: 50%;
-                                    inset: 40%;
+                                    inset: 43%;
                                     position: absolute;
-                                    transform: translateZ(0.3rem);
+                                    transform: translateZ(0.15rem);
                                     transform-style: preserve-3d;
 
                                     .hub-walls {
@@ -212,12 +231,6 @@
                             transform: rotateY(0deg) translateX(32%) scale(0.65);
                         }
                     }
-                }
-
-                // The orbit stage only adds perspective on desktop
-                @media (width <= 768px) {
-                    transform: perspective(1600px) rotateX(var(--pitch))
-                        rotateY(calc(var(--yaw) * -1));
                 }
             }
         }

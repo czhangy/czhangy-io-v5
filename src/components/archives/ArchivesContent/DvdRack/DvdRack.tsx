@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
 import DvdCase from './DvdCase/DvdCase';
 import styles from './DvdRack.module.scss';
@@ -48,7 +47,6 @@ const DvdRack: React.FC<DvdRackProps> = ({
     // HOOKS
     // -------------------------------------------------------------------------
 
-    const stageRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ x: number } | null>(null);
 
     // -------------------------------------------------------------------------
@@ -61,14 +59,6 @@ const DvdRack: React.FC<DvdRackProps> = ({
     // -------------------------------------------------------------------------
     // HANDLERS
     // -------------------------------------------------------------------------
-
-    const handleKeyDown = (e: React.KeyboardEvent): void => {
-        if (e.key !== Key.ArrowLeft && e.key !== Key.ArrowRight) return;
-        e.preventDefault();
-        // The focused case may be about to turn out of reach
-        stageRef.current?.focus({ preventScroll: true });
-        onStep(e.key === Key.ArrowRight ? 1 : -1);
-    };
 
     const handlePointerDown = (e: React.PointerEvent): void => {
         if (e.button !== 0) return;
@@ -121,12 +111,9 @@ const DvdRack: React.FC<DvdRackProps> = ({
     return (
         <div className={styles['dvd-rack']}>
             <div
-                ref={stageRef}
                 className={`${styles.stage}${dragDegrees === null ? '' : ` ${styles['stage--dragging']}`}`}
-                tabIndex={0}
                 role="group"
                 aria-label="DVD rack"
-                onKeyDown={handleKeyDown}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
@@ -154,7 +141,7 @@ const DvdRack: React.FC<DvdRackProps> = ({
                         return (
                             <div
                                 key={side}
-                                className={`${styles.face}${isFront ? ` ${styles['face--front']}` : ''}`}
+                                className={styles.face}
                                 style={
                                     { '--side': side } as React.CSSProperties
                                 }

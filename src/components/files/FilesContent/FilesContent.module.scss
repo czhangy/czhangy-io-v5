@@ -220,15 +220,21 @@
         margin-top: 1.5rem;
 
         .terminal {
+            border-radius: 0;
+
             .screen {
                 display: flex;
                 flex-direction: column;
                 height: auto;
 
+                // A long file scrolls inside the monitor instead of stretching it
+                max-height: 50dvh;
+
                 .files {
                     border-bottom: 1px solid rgba($accent, 0.4);
                     border-right: 0;
-                    max-height: 14rem;
+                    flex-shrink: 0;
+                    max-height: 9rem;
                 }
             }
 

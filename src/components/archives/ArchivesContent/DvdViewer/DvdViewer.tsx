@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { createPortal } from 'react-dom';
 import DvdCover from '@/components/archives/ArchivesContent/DvdCover/DvdCover';
 import AdminActions from '@/components/common/AdminActions/AdminActions';
 import OrbitStage from '@/components/common/OrbitStage/OrbitStage';
+import Polaroid from '@/components/common/Polaroid/Polaroid';
 import Walls from '@/components/common/Walls/Walls';
 import { CIRCLE_OUTLINE } from '@/lib/static/constants';
 import { Key } from '@/lib/static/enums';
@@ -37,7 +39,6 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const BOOKLET_OUTLINE: string = 'M0 0H100V140H0Z';
     // A press that travels further than this is a drag, not a click
     const CLICK_SLOP_PX: number = 6;
 
@@ -48,6 +49,8 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     const heldRef = useRef<HTMLDivElement>(null);
     // Where a press that could close the view began
     const pressRef = useRef<{ x: number; y: number } | null>(null);
+    // Deletes once the case is back, so that it has somewhere to return to
+    const isDeletingRef = useRef<boolean>(false);
 
     // -------------------------------------------------------------------------
     // STATE
@@ -62,6 +65,11 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     const handleToggleOpen = (): void => {
         setIsOpen((prev) => !prev);
+    };
+
+    const handleDelete = (): void => {
+        isDeletingRef.current = true;
+        startClose();
     };
 
     const handlePointerDown = (e: React.PointerEvent): void => {
@@ -86,18 +94,23 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     };
 
     const handleAnimationEnd = (e: React.AnimationEvent): void => {
-        if (isClosing && e.target === e.currentTarget) onClose();
+        if (isClosing && e.target === e.currentTarget) finishClose();
     };
 
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
+    const finishClose = (): void => {
+        if (isDeletingRef.current) onDelete();
+        onClose();
+    };
+
     // Sends the case back to its pocket before closing
     const startClose = (): void => {
         setIsOpen(false);
         if (MediaHelpers.prefersReducedMotion()) {
-            onClose();
+            finishClose();
         } else {
             setIsClosing(true);
         }
@@ -152,18 +165,22 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                     defaultPitch={0}
                     className={styles.box}
                     stageClassName={styles.stage}
-                    turnsOnTouch
+                    tipsOnTouch
                 >
                     <div
                         className={`${styles.case}${isOpen ? ` ${styles['case--open']}` : ''}`}
                     >
                         <CaseHalf
                             className={styles.base}
+                            title={entry.name}
+                            hingeSide="left"
                             outer={
                                 <div className={styles.back}>
-                                    <span className={styles.name}>
-                                        {entry.name}
-                                    </span>
+                                    {entry.tagline ? (
+                                        <span className={styles.tagline}>
+                                            {entry.tagline}
+                                        </span>
+                                    ) : null}
                                     <div className={styles.genres}>
                                         {entry.genres.map((genre) => (
                                             <span
@@ -174,15 +191,17 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                                             </span>
                                         ))}
                                     </div>
-                                    <span className={styles.slogan}>
-                                        DVD VIDEO
-                                    </span>
+                                    {entry.summary ? (
+                                        <p className={styles.summary}>
+                                            {entry.summary}
+                                        </p>
+                                    ) : null}
                                     {isAdmin ? (
                                         <AdminActions
                                             className={styles.actions}
                                             entryName={entry.name}
                                             onHighlight={onFeature}
-                                            onDelete={onDelete}
+                                            onDelete={handleDelete}
                                         />
                                     ) : null}
                                 </div>
@@ -201,12 +220,26 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                                         maxTurn={12}
                                         className={styles['disc-walls']}
                                     />
+                                    {entry.logo ? (
+                                        <Image
+                                            className={styles.title}
+                                            src={entry.logo}
+                                            alt={entry.name}
+                                            width={500}
+                                            height={200}
+                                            draggable={false}
+                                        />
+                                    ) : (
+                                        <span className={styles.title}>
+                                            {entry.name}
+                                        </span>
+                                    )}
                                     <span className={styles.hub}>
                                         <Walls
                                             outline={CIRCLE_OUTLINE}
                                             width={100}
                                             height={100}
-                                            depth="0.3rem"
+                                            depth="0.15rem"
                                             maxTurn={24}
                                             className={styles['hub-walls']}
                                         />
@@ -217,6 +250,8 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                         <div className={styles.lid} onClick={handleToggleOpen}>
                             <CaseHalf
                                 className={styles.cover}
+                                title={entry.name}
+                                hingeSide="right"
                                 outer={
                                     <DvdCover
                                         entry={entry}
@@ -224,18 +259,10 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                                     />
                                 }
                             >
-                                <div className={styles.booklet}>
-                                    <Walls
-                                        outline={BOOKLET_OUTLINE}
-                                        width={100}
-                                        height={140}
-                                        depth="0.2rem"
-                                        className={styles['booklet-walls']}
-                                    />
-                                    <span className={styles.name}>
-                                        {entry.name}
-                                    </span>
-                                </div>
+                                <Polaroid
+                                    src="/img/red-sweater.jpg"
+                                    className={styles.photo}
+                                />
                             </CaseHalf>
                         </div>
                     </div>

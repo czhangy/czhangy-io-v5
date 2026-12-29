@@ -74,6 +74,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
             mediaType: entry.mediaType,
             poster: entry.poster,
             genres: entry.genres,
+            tmdbId: entry.tmdbId,
         });
         if (!updated) return;
         setEntries((prev) =>
@@ -84,7 +85,6 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     const handleDelete = async (id: number): Promise<void> => {
         const success = await ContentHelpers.delete(id);
         if (!success) return;
-        setPicked(null);
         setEntries((prev) => prev.filter((e) => e.id !== id));
     };
 
@@ -174,19 +174,21 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
                 onPick={handlePick}
                 onAdd={isAdmin ? () => setIsAddOpen(true) : undefined}
             />
-            <Controls
-                search={{
-                    value: searchQuery,
-                    placeholder: 'Search content...',
-                    onChange: handleSearchChange,
-                }}
-                pagination={{
-                    page: currentFace + 1,
-                    totalPages: faceCount,
-                    onPrev: () => handleStep(-1),
-                    onNext: () => handleStep(1),
-                }}
-            />
+            <div className={styles.toolbar}>
+                <Controls
+                    search={{
+                        value: searchQuery,
+                        placeholder: 'Search content...',
+                        onChange: handleSearchChange,
+                    }}
+                    pagination={{
+                        page: currentFace + 1,
+                        totalPages: faceCount,
+                        onPrev: () => handleStep(-1),
+                        onNext: () => handleStep(1),
+                    }}
+                />
+            </div>
             {picked && pickedEntry ? (
                 <DvdViewer
                     entry={pickedEntry}

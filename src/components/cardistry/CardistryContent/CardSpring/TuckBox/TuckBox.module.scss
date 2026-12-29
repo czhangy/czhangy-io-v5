@@ -1,20 +1,24 @@
 @use '@/styles/constants' as *;
 @use '@/styles/mixins' as *;
 
+.holder {
+    position: relative;
+
+    .reset {
+        bottom: calc(100% + 1.5rem);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+}
+
 // Fills a card's place in the spring, with everything sized from its width
 .tuck-box {
     aspect-ratio: 5 / 7;
     container-type: inline-size;
     cursor: grab;
-    perspective: 900px;
-
-    // Dragging turns the box, so a swipe over it can't also scroll the page
-    touch-action: none;
-
-    &:focus-visible {
-        outline: 1px solid $accent;
-        outline-offset: 10cqw;
-    }
+    perspective: 1600px;
+    touch-action: pan-y pinch-zoom;
 
     .box {
         --width: 100cqw;

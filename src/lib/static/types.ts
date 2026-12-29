@@ -32,6 +32,11 @@ export type Content = {
     mediaType: 'movie' | 'tv';
     poster: string;
     genres: string[];
+    // Zero, with the details below empty, until looked up on TMDB
+    tmdbId: number;
+    summary: string;
+    tagline: string;
+    logo: string;
     addedAt: string;
 };
 

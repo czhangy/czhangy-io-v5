@@ -10,6 +10,7 @@ export default class ContentHelpers {
         mediaType: 'movie' | 'tv';
         poster: string | null;
         genres: string[];
+        tmdbId: number;
     }): Promise<Content | null> => {
         const res = await fetch('/api/content', {
             method: 'POST',
@@ -30,6 +31,7 @@ export default class ContentHelpers {
                 mediaType: result.mediaType,
                 poster: result.poster,
                 genres: result.genres,
+                tmdbId: result.tmdbId,
                 isOldEntry: true,
                 preventDuplicate: true,
             }),

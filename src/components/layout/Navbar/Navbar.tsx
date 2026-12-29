@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
-import PanelGlow from '@/components/common/PanelGlow/PanelGlow';
 import { useSession } from '@/lib/context/SessionContext';
 import HomeIcon from '@/lib/icons/HomeIcon';
 import { Key } from '@/lib/static/enums';
@@ -109,7 +108,6 @@ const Navbar: React.FC = () => {
                 <Link href="/" className={styles.face} aria-label="Home">
                     <HomeIcon />
                 </Link>
-                <PanelGlow />
             </div>
             {badge ? (
                 <div className={styles['session-tile']}>
@@ -126,7 +124,6 @@ const Navbar: React.FC = () => {
                     ) : (
                         badge
                     )}
-                    <PanelGlow />
                 </div>
             ) : null}
             <div ref={containerRef} className={styles['global-nav']}>
@@ -143,7 +140,6 @@ const Navbar: React.FC = () => {
                             <span className={styles.bar} />
                             <span className={styles.bar} />
                         </button>
-                        <PanelGlow />
                     </div>
                     <nav
                         className={`${styles.menu} ${isOpen ? styles['menu--open'] : ''}`}

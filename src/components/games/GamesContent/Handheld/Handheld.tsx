@@ -56,6 +56,17 @@ const Handheld: React.FC<HandheldProps> = ({
         'M10 0H42C47.5 0 52 4.5 52 10C52 15.5 47.5 20 42 20H10C4.5 20 0 15.5 0 10C0 4.5 4.5 0 10 0Z';
     // How far the controls stand off the face
     const LIFT: string = '0.6rem';
+    // How far back the case reaches
+    const DEPTH: string = '2rem';
+    // The case is a plain rounded box on phones, where the outline above would
+    // be stretched out of shape
+    const EDGES: string[] = ['top', 'right', 'bottom', 'left'];
+    const CORNERS: { name: string; outline: string }[] = [
+        { name: 'top-left', outline: 'M0 100C0 45 45 0 100 0' },
+        { name: 'top-right', outline: 'M0 0C55 0 100 45 100 100' },
+        { name: 'bottom-right', outline: 'M100 0C100 55 55 100 0 100' },
+        { name: 'bottom-left', outline: 'M100 100C45 100 0 55 0 0' },
+    ];
     // Only there to look and press like the real thing
     const FACE_BUTTONS: string[] = ['b', 'a'];
 
@@ -104,10 +115,31 @@ const Handheld: React.FC<HandheldProps> = ({
                     outline={OUTLINE}
                     width={1000}
                     height={560}
-                    depth="2rem"
+                    depth={DEPTH}
                     maxTurn={12}
                     className={styles['case-walls']}
                 />
+                {EDGES.map((edge) => (
+                    <span
+                        key={edge}
+                        className={`${styles.edge} ${styles[`edge--${edge}`]}`}
+                    />
+                ))}
+                {CORNERS.map(({ name, outline }) => (
+                    <span
+                        key={name}
+                        className={`${styles.corner} ${styles[`corner--${name}`]}`}
+                    >
+                        <Walls
+                            outline={outline}
+                            width={100}
+                            height={100}
+                            depth={DEPTH}
+                            maxTurn={24}
+                            className={styles['case-walls']}
+                        />
+                    </span>
+                ))}
             </span>
             <span
                 className={`${styles.light}${isOn ? ` ${styles['light--on']}` : ''}`}
@@ -195,7 +227,6 @@ const Handheld: React.FC<HandheldProps> = ({
                         />
                         {icon}
                     </span>
-                    {label.toUpperCase()}
                 </button>
             ))}
             <span className={styles.speaker} aria-hidden />

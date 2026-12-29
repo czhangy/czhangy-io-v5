@@ -26,6 +26,17 @@ export default class MediaHelpers {
         );
     };
 
+    // Calls back whenever the query starts or stops matching, until the returned
+    // function is called
+    static subscribeToQuery = (
+        query: string,
+        onChange: () => void
+    ): (() => void) => {
+        const list = window.matchMedia(query);
+        list.addEventListener('change', onChange);
+        return () => list.removeEventListener('change', onChange);
+    };
+
     static prefersReducedMotion = (): boolean => {
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     };

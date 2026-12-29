@@ -115,9 +115,13 @@ $raise: 0.5rem;
     }
 }
 
-// There is no depth to see on a flat console
+// The grips' outlines don't fit a phone's proportions, so they lie flush there
 @media (width <= 768px) {
-    .walls {
-        display: none;
+    .back .grip {
+        transform: translateZ(2px);
+
+        .walls {
+            display: none;
+        }
     }
 }

@@ -39,7 +39,26 @@ $wall: 0.25rem;
 
         &--left,
         &--right {
+            overflow: hidden;
             width: $depth;
+        }
+
+        // Twice the width of the wall, which shows only one half of it
+        .spine {
+            @include mono-label;
+
+            bottom: 0;
+            font-size: 0.8rem;
+            line-height: calc(2 * #{$depth});
+            overflow: hidden;
+            padding: 0.5rem 0;
+            position: absolute;
+            text-align: center;
+            text-overflow: ellipsis;
+            top: 0;
+            white-space: nowrap;
+            width: 200%;
+            writing-mode: vertical-rl;
         }
 
         &--top {
@@ -52,6 +71,11 @@ $wall: 0.25rem;
         &--right {
             background: #2e2e2e;
             inset: 0 auto 0 100%;
+
+            .spine {
+                right: 0;
+            }
+
             transform: rotateY(90deg);
             transform-origin: left;
         }
@@ -66,6 +90,11 @@ $wall: 0.25rem;
         &--left {
             background: #2e2e2e;
             inset: 0 100% 0 auto;
+
+            .spine {
+                left: 0;
+            }
+
             transform: rotateY(-90deg);
             transform-origin: right;
         }

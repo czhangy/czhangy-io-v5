@@ -73,10 +73,8 @@ $end-seams: '';
     position: relative;
 }
 
-// Faces that only exist once the table is three-dimensional
 .side,
 .underside {
-    display: none;
     position: absolute;
 }
 
@@ -123,9 +121,16 @@ $end-seams: '';
     .table {
         transform: rotateX(var(--pitch)) rotateZ(var(--yaw));
     }
+}
 
-    .side,
-    .underside {
-        display: block;
+// Too tall on phones to lie tipped back or spin on its top, so it stands upright
+// and turns about its middle
+@media (width <= 768px) {
+    .table {
+        transform: rotateY(calc(var(--yaw) * -1));
+    }
+
+    .underside .photo {
+        transform: scaleX(-1) rotate(35deg);
     }
 }

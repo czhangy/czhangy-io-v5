@@ -1,9 +1,6 @@
 @use '@/styles/constants' as *;
 @use '@/styles/mixins' as *;
 
-$face-width: 28rem;
-$face-height: 30rem;
-
 .dvd-rack {
     align-items: center;
     display: flex;
@@ -20,39 +17,39 @@ $face-height: 30rem;
         user-select: none;
         width: 100%;
 
-        &:focus-visible {
-            outline: 1px solid $accent;
-        }
+        // The size of one side of the rack
+        --face-width: 28rem;
+        --face-height: 30rem;
 
         .rack {
-            height: $face-height;
+            height: var(--face-height);
 
             // Its own plane would otherwise swallow clicks on the faces
             pointer-events: none;
             position: relative;
 
             // Leans a little, so the next face along peeks into view
-            transform: translateZ(calc(#{$face-width} / -2)) rotateX(-5deg)
+            transform: translateZ(calc(var(--face-width) / -2)) rotateX(-5deg)
                 rotateY(calc(var(--spin) - 14deg));
             transform-style: preserve-3d;
             transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-            width: $face-width;
+            width: var(--face-width);
 
             .cap {
                 background: color-mix(in srgb, $accent 25%, $surface);
                 border: 2px solid $border-accent;
-                height: $face-width;
+                height: var(--face-width);
                 left: 0;
                 position: absolute;
-                width: $face-width;
+                width: var(--face-width);
 
                 &--top {
-                    top: calc(#{$face-width} / -2);
+                    top: calc(var(--face-width) / -2);
                     transform: rotateX(90deg);
                 }
 
                 &--bottom {
-                    bottom: calc(#{$face-width} / -2);
+                    bottom: calc(var(--face-width) / -2);
                     transform: rotateX(90deg);
                 }
             }
@@ -63,7 +60,7 @@ $face-height: 30rem;
                 border: 2px solid $border-accent;
                 pointer-events: auto;
                 transform: rotateY(calc(var(--side) * 90deg))
-                    translateZ(calc(#{$face-width} / 2));
+                    translateZ(calc(var(--face-width) / 2));
                 transform-style: preserve-3d;
 
                 @include fill-parent;
@@ -131,34 +128,19 @@ $face-height: 30rem;
         }
     }
 
-    // Flat on phones, showing only the face in front
+    // Narrower and taller on phones, to keep the covers a usable size
     @media (width <= 768px) {
         .stage {
-            cursor: auto;
-            padding: 1.5rem 0 0;
-            perspective: none;
+            --face-width: min(15rem, 72vw);
+            --face-height: min(30rem, 144vw);
+
+            padding: 2rem 0 1.5rem;
 
             .rack {
-                height: auto;
-                transform: none;
-                width: 100%;
-
-                .cap {
-                    display: none;
-                }
-
                 .face {
-                    display: none;
-
-                    &--front {
-                        display: block;
-                        position: static;
-                        transform: none;
-
-                        .pockets {
-                            height: auto;
-                            padding: 0.5rem;
-                        }
+                    .pockets {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        grid-template-rows: repeat(3, minmax(0, 1fr));
                     }
                 }
             }
