@@ -15,13 +15,12 @@ const CardistryPage = async ({ opensOnHighlight }: CardistryPageProps) => {
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    const fetchHighlightedMove = async (list: Move[]): Promise<Move | null> => {
+    const fetchHighlightedId = async (): Promise<number | null> => {
         try {
             const item = await prisma.highlights.findUnique({
                 where: { key: 'move' },
             });
-            if (!item) return null;
-            return list.find((m) => m.id === Number(item.value)) ?? null;
+            return item ? Number(item.value) : null;
         } catch {
             return null;
         }
@@ -31,9 +30,10 @@ const CardistryPage = async ({ opensOnHighlight }: CardistryPageProps) => {
     // RENDERING
     // -------------------------------------------------------------------------
 
-    const records = await prisma.moves.findMany({
-        orderBy: { createdAt: 'asc' },
-    });
+    const [records, highlightedId] = await Promise.all([
+        prisma.moves.findMany({ orderBy: { createdAt: 'asc' } }),
+        fetchHighlightedId(),
+    ]);
 
     const moves: Move[] = records.map((r) => ({
         id: r.id,
@@ -44,7 +44,8 @@ const CardistryPage = async ({ opensOnHighlight }: CardistryPageProps) => {
         count: r.count,
         createdAt: r.createdAt.toISOString(),
     }));
-    const highlightedMove: Move | null = await fetchHighlightedMove(moves);
+    const highlightedMove: Move | null =
+        moves.find((m) => m.id === highlightedId) ?? null;
 
     // -------------------------------------------------------------------------
     // MARKUP
