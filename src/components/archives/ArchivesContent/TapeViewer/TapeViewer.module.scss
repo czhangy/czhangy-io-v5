@@ -1,0 +1,169 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+@keyframes overlay-in {
+    from {
+        background: transparent;
+    }
+}
+
+@keyframes pull-out {
+    from {
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+}
+
+.overlay {
+    align-items: center;
+    animation: overlay-in 0.3s ease;
+    background: rgb(black, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    inset: 0;
+    justify-content: center;
+    padding: 1.5rem;
+    position: fixed;
+
+    // Above the navbar, but beneath the confirmation modals
+    z-index: 900;
+
+    .held {
+        --width: min(18rem, 70vw, 40vh);
+        --depth: 2rem;
+
+        animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        perspective: 1200px;
+        width: var(--width);
+
+        .box {
+            cursor: pointer;
+            position: relative;
+            transform: rotateY(18deg);
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+            .front {
+                backface-visibility: hidden;
+                transform: translateZ(calc(var(--depth) / 2));
+            }
+
+            .back {
+                align-items: center;
+                backface-visibility: hidden;
+                background: $surface;
+                border: 1px solid rgb(white, 0.2);
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                overflow-y: auto;
+                padding: 1.5rem 1rem;
+                text-align: center;
+                transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+
+                @include fill-parent;
+
+                .name {
+                    @include mono-label;
+
+                    font-size: 1.25rem;
+                }
+
+                .format {
+                    @include mono-label;
+
+                    color: $accent;
+                    font-size: 0.75rem;
+                    letter-spacing: 0.2em;
+                }
+
+                .genres {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 0.25rem;
+                    justify-content: center;
+
+                    .genre {
+                        @include tag-pill;
+                    }
+                }
+
+                .slogan {
+                    @include mono-label;
+
+                    color: $text-dim;
+                    font-size: 0.7rem;
+                    margin-top: auto;
+                }
+
+                .actions {
+                    justify-content: center;
+                }
+            }
+
+            .spine {
+                @include mono-label;
+
+                background: color-mix(in srgb, $accent 30%, black);
+                bottom: 0;
+                font-size: 0.8rem;
+                left: calc(50% - var(--depth) / 2);
+                line-height: var(--depth);
+                overflow: hidden;
+                position: absolute;
+                text-align: center;
+                text-overflow: ellipsis;
+                top: 0;
+                white-space: nowrap;
+                width: var(--depth);
+                writing-mode: vertical-rl;
+
+                &--left {
+                    transform: rotateY(-90deg)
+                        translateZ(calc(var(--width) / 2));
+                }
+
+                &--right {
+                    transform: rotateY(90deg) translateZ(calc(var(--width) / 2));
+                }
+            }
+
+            &--flipped {
+                transform: rotateY(198deg);
+            }
+        }
+
+        // A box set is a chunkier thing to hold
+        &--box-set {
+            --depth: 4rem;
+        }
+    }
+
+    .buttons {
+        display: flex;
+        gap: 0.5rem;
+
+        .button {
+            @include game-button;
+
+            background: $background;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overlay {
+        animation: none;
+
+        .held {
+            animation: none;
+
+            .box {
+                transition: none;
+            }
+        }
+    }
+}

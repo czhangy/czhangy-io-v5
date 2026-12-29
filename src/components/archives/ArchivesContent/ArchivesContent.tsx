@@ -1,17 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
-import AdminActions from '@/components/common/AdminActions/AdminActions';
 import AlertModal from '@/components/common/AlertModal/AlertModal';
 import Controls from '@/components/common/Controls/Controls';
-import HighlightMatch from '@/components/common/HighlightMatch/HighlightMatch';
-import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
 import { Content } from '@/lib/static/types';
 import ContentHelpers from '@/lib/utils/ContentHelpers';
+import StringHelpers from '@/lib/utils/StringHelpers';
 import AddContentModal from './AddContentModal/AddContentModal';
 import styles from './ArchivesContent.module.scss';
+import TapeRack from './TapeRack/TapeRack';
+import TapeViewer from './TapeViewer/TapeViewer';
 
 type ArchivesContentProps = {
     initialEntries: Content[];
@@ -24,7 +23,11 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const ITEMS_PER_PAGE: number = 10;
+    // Four faces of the rack, with six pockets each
+    const SLOTS_PER_PAGE: number = 24;
+    const SLOTS_PER_FACE: number = 6;
+    // As many as the home panel shows
+    const NEW_RELEASE_COUNT: number = 5;
 
     // -------------------------------------------------------------------------
     // HOOKS
@@ -38,6 +41,11 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     const [entries, setEntries] = useState<Content[]>(initialEntries);
     const [page, setPage] = useState<number>(1);
+    const [turn, setTurn] = useState<number>(0);
+    const [picked, setPicked] = useState<{
+        id: number;
+        origin: DOMRect;
+    } | null>(null);
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -53,7 +61,9 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
         );
         const index = nextEntries.findIndex((e) => e.id === entry.id);
         setEntries(nextEntries);
-        setPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+        setSearchQuery('');
+        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
+        turnToFace(Math.floor((index % SLOTS_PER_PAGE) / SLOTS_PER_FACE));
     };
 
     const handleFeature = async (entry: Content): Promise<void> => {
@@ -64,27 +74,30 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
             genres: entry.genres,
         });
         if (!updated) return;
-        const nextEntries = entries.map((e) =>
-            e.id === updated.id ? updated : e
+        setEntries((prev) =>
+            prev.map((e) => (e.id === updated.id ? updated : e))
         );
-        setEntries(nextEntries);
     };
 
     const handleDelete = async (id: number): Promise<void> => {
         const success = await ContentHelpers.delete(id);
         if (!success) return;
-        const nextEntries = entries.filter((e) => e.id !== id);
-        const newTotalPages = Math.max(
-            1,
-            Math.ceil(filterEntries(nextEntries).length / ITEMS_PER_PAGE)
-        );
-        setEntries(nextEntries);
-        setPage((p) => Math.min(p, newTotalPages));
+        setPicked(null);
+        setEntries((prev) => prev.filter((e) => e.id !== id));
     };
 
     const handleSearchChange = (value: string): void => {
         setSearchQuery(value);
         setPage(1);
+        turnToFace(0);
+    };
+
+    const handlePick = (entry: Content, origin: DOMRect): void => {
+        setPicked({ id: entry.id, origin });
+    };
+
+    const handlePutBack = (): void => {
+        setPicked(null);
     };
 
     const handleAddError = (message: string): void => {
@@ -97,20 +110,27 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     };
 
     const handlePrevPage = (): void => {
-        setPage((p) => p - 1);
+        setPage(currentPage - 1);
+        turnToFace(0);
     };
 
     const handleNextPage = (): void => {
-        setPage((p) => p + 1);
+        setPage(currentPage + 1);
+        turnToFace(0);
     };
 
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    const filterEntries = (list: Content[]): Content[] =>
-        list.filter((e) =>
-            e.name.toLowerCase().includes(searchQuery.toLowerCase())
+    // Spins the shortest way round to one of the four faces
+    const turnToFace = (face: number): void => {
+        setTurn((prev) => prev + ((((face - prev + 2) % 4) + 4) % 4) - 2);
+    };
+
+    const isMatch = (entry: Content): boolean =>
+        StringHelpers.foldForSearch(entry.name).includes(
+            StringHelpers.foldForSearch(searchQuery.trim())
         );
 
     // -------------------------------------------------------------------------
@@ -119,16 +139,34 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     const isAdmin: boolean = role === 'ADMIN';
 
-    const filteredEntries: Content[] = filterEntries(entries);
+    // Search matches come to the front of the rack, ahead of the rest
+    const orderedEntries: Content[] = [
+        ...entries.filter(isMatch),
+        ...entries.filter((e) => !isMatch(e)),
+    ];
 
+    // Old entries are dated to the epoch, so they are never new
+    const newReleaseIds: number[] = entries
+        .filter((e) => Date.parse(e.addedAt) > 0)
+        .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt))
+        .slice(0, NEW_RELEASE_COUNT)
+        .map((e) => e.id);
+
+    // Admins have the blank tape taking up a pocket at the end
     const totalPages: number = Math.max(
         1,
-        Math.ceil(filteredEntries.length / ITEMS_PER_PAGE)
+        Math.ceil((entries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_PAGE)
+    );
+    // Deleting can leave the last page with nothing on it
+    const currentPage: number = Math.min(page, totalPages);
+
+    const pageEntries: Content[] = orderedEntries.slice(
+        (currentPage - 1) * SLOTS_PER_PAGE,
+        currentPage * SLOTS_PER_PAGE
     );
 
-    const paginatedEntries: Content[] = filteredEntries.slice(
-        (page - 1) * ITEMS_PER_PAGE,
-        page * ITEMS_PER_PAGE
+    const pickedEntry: Content | undefined = entries.find(
+        (e) => e.id === picked?.id
     );
 
     // -------------------------------------------------------------------------
@@ -137,33 +175,52 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     return (
         <div className={styles['archives-content']}>
+            <TapeRack
+                entries={pageEntries}
+                turn={turn}
+                onTurn={setTurn}
+                searchQuery={searchQuery}
+                isMatch={isMatch}
+                newReleaseIds={newReleaseIds}
+                pickedId={picked?.id ?? null}
+                onPick={handlePick}
+                onAdd={
+                    isAdmin && currentPage === totalPages
+                        ? () => setIsAddOpen(true)
+                        : undefined
+                }
+            />
             <Controls
-                backLink={{ href: '/', label: '← Back to Home' }}
                 search={{
                     value: searchQuery,
                     placeholder: 'Search content...',
                     onChange: handleSearchChange,
                 }}
-                add={{
-                    label: 'Add Content',
-                    isAdmin,
-                    onClick: () => setIsAddOpen(true),
-                }}
                 pagination={{
-                    page,
+                    page: currentPage,
                     totalPages,
                     onPrev: handlePrevPage,
                     onNext: handleNextPage,
                 }}
-            >
-                {isAddOpen ? (
-                    <AddContentModal
-                        onClose={() => setIsAddOpen(false)}
-                        onAdd={handleAdd}
-                        onError={handleAddError}
-                    />
-                ) : null}
-            </Controls>
+            />
+            {picked && pickedEntry ? (
+                <TapeViewer
+                    entry={pickedEntry}
+                    isNewRelease={newReleaseIds.includes(pickedEntry.id)}
+                    isAdmin={isAdmin}
+                    originRect={picked.origin}
+                    onFeature={() => handleFeature(pickedEntry)}
+                    onDelete={() => handleDelete(pickedEntry.id)}
+                    onClose={handlePutBack}
+                />
+            ) : null}
+            {isAddOpen ? (
+                <AddContentModal
+                    onClose={() => setIsAddOpen(false)}
+                    onAdd={handleAdd}
+                    onError={handleAddError}
+                />
+            ) : null}
             {errorMessage ? (
                 <AlertModal
                     title="ERROR"
@@ -171,54 +228,6 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
                     onClose={handleErrorClose}
                 />
             ) : null}
-            <ul className={styles.list}>
-                {paginatedEntries.map((entry) => (
-                    <li key={entry.id} className={styles.item}>
-                        <Image
-                            className={styles.poster}
-                            src={entry.poster}
-                            alt={`${entry.name} poster`}
-                            width={43}
-                            height={60}
-                        />
-                        <div className={styles.info}>
-                            <span className={styles.name}>
-                                <HighlightMatch
-                                    text={entry.name}
-                                    query={searchQuery}
-                                />
-                            </span>
-                            {entry.genres.length > 0 ? (
-                                <div className={styles.genres}>
-                                    {entry.genres.slice(0, 2).map((g) => (
-                                        <span
-                                            key={g}
-                                            className={styles['genre-tag']}
-                                        >
-                                            {g}
-                                        </span>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </div>
-                        {isAdmin ? (
-                            <AdminActions
-                                entryName={entry.name}
-                                onHighlight={() => handleFeature(entry)}
-                                onDelete={() => handleDelete(entry.id)}
-                            />
-                        ) : null}
-                    </li>
-                ))}
-            </ul>
-            <div className={styles.pagination}>
-                <Pagination
-                    page={page}
-                    totalPages={totalPages}
-                    onPrev={handlePrevPage}
-                    onNext={handleNextPage}
-                />
-            </div>
         </div>
     );
 };

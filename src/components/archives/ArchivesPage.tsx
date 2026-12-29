@@ -1,4 +1,3 @@
-import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Content } from '@/lib/static/types';
 import ArchivesContent from './ArchivesContent/ArchivesContent';
@@ -30,7 +29,6 @@ const ArchivesPage = async () => {
     return (
         <div className={styles['archives-page']}>
             <div className={styles.content}>
-                <GlitchText text="ARCHIVES" className={styles.title} />
                 <ArchivesContent initialEntries={entries} />
             </div>
         </div>
