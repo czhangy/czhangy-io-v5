@@ -1,0 +1,63 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.game {
+    align-content: center;
+    align-items: center;
+    display: grid;
+    flex: 1;
+    gap: 0.5rem 1rem;
+    grid-template-columns: 40% minmax(0, 1fr);
+
+    .art {
+        max-height: 8rem;
+        object-fit: contain;
+        width: 100%;
+    }
+
+    .details {
+        align-items: flex-start;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        .name {
+            @include mono-label;
+
+            color: $foreground;
+            font-size: 1.1rem;
+        }
+
+        .genre {
+            @include tag-pill;
+        }
+
+        .rating {
+            display: flex;
+            gap: 0.15rem;
+
+            .star {
+                color: $border-subtle;
+                font-size: 1.1rem;
+
+                &--full {
+                    color: $accent;
+                }
+
+                &--half {
+                    background: linear-gradient(
+                        90deg,
+                        $accent 50%,
+                        $border-subtle 50%
+                    );
+                    background-clip: text;
+                    color: transparent;
+                }
+            }
+        }
+
+        .admin {
+            margin-top: 0.25rem;
+        }
+    }
+}

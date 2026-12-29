@@ -14,10 +14,12 @@ import ViewProjectModal from './ViewProjectModal/ViewProjectModal';
 
 type ProjectsContentProps = {
     projects: Project[];
+    openId: number | null;
 };
 
 const ProjectsContent: React.FC<ProjectsContentProps> = ({
     projects: initialProjects,
+    openId,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -111,6 +113,7 @@ const ProjectsContent: React.FC<ProjectsContentProps> = ({
                             key={project.id}
                             project={project}
                             tilt={getTilt(index)}
+                            opensOnArrival={project.id === openId}
                             isOpen={
                                 viewing?.id === project.id && !viewing.isClosing
                             }

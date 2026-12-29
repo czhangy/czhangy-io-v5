@@ -10,6 +10,7 @@ type ProjectCardProps = {
     project: Project;
     tilt: number;
     isOpen: boolean;
+    opensOnArrival: boolean;
     onSelect: (originRect: DOMRect) => void;
 };
 
@@ -17,6 +18,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     project,
     tilt,
     isOpen,
+    opensOnArrival,
     onSelect,
 }) => {
     // -------------------------------------------------------------------------
@@ -33,6 +35,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     // -------------------------------------------------------------------------
 
     const cardRef = useRef<HTMLDivElement>(null);
+    const nameRef = useRef<HTMLButtonElement>(null);
     const holdTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pressRef = useRef<{ x: number; y: number } | null>(null);
     const wasHeldRef = useRef<boolean>(false);
@@ -100,6 +103,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         };
     }, []);
 
+    // Clicked rather than opened directly, so that the summary grows out of
+    // the card as usual
+    useEffect(() => {
+        if (opensOnArrival) nameRef.current?.click();
+    }, [opensOnArrival]);
+
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
@@ -159,7 +168,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 </div>
                 <ProjectStamp status={project.status} />
             </div>
-            <button type="button" className={styles.name} onClick={handleClick}>
+            <button
+                ref={nameRef}
+                type="button"
+                className={styles.name}
+                onClick={handleClick}
+            >
                 {project.name}
             </button>
         </div>

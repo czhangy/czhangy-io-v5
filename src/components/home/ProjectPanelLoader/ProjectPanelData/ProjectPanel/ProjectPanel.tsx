@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
@@ -89,10 +90,9 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
                     />
                 </div>
             ) : project ? (
-                <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                // The projects page arrives with this project's summary open
+                <Link
+                    href={`/projects?project=${project.id}`}
                     className={styles.content}
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,7 +107,7 @@ const ProjectPanel: React.FC<ProjectPanelProps> = ({
                         <span className={styles.name}>{project.name}</span>
                         <ProjectStatus status={project.status} />
                     </span>
-                </a>
+                </Link>
             ) : (
                 <span className={styles.empty}>—</span>
             )}

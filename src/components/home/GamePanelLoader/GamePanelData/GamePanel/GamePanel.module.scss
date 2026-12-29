@@ -1,9 +1,13 @@
 @use '@/styles/mixins' as *;
 
 .content {
+    @include stretched-link;
+
     align-items: center;
+    color: inherit;
     display: flex;
     gap: 0.75rem;
+    text-decoration: none;
 
     .icon {
         border-radius: 2px;

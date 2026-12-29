@@ -9,9 +9,16 @@ type DropdownProps = {
     value: string;
     onChange: (value: string) => void;
     options: string[];
+    // Sits in a row of page controls, rather than among form fields
+    variant?: 'control';
 };
 
-const Dropdown: React.FC<DropdownProps> = ({ value, onChange, options }) => {
+const Dropdown: React.FC<DropdownProps> = ({
+    value,
+    onChange,
+    options,
+    variant,
+}) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -103,7 +110,7 @@ const Dropdown: React.FC<DropdownProps> = ({ value, onChange, options }) => {
     return (
         <div
             ref={wrapperRef}
-            className={styles.dropdown}
+            className={`${styles.dropdown}${variant ? ` ${styles[`dropdown--${variant}`]}` : ''}`}
             onKeyDown={handleKeyDown}
         >
             <button
