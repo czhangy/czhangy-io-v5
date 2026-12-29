@@ -16,5 +16,9 @@
     .content {
         max-width: 72rem;
         width: 100%;
+
+        .title {
+            @include page-title;
+        }
     }
 }

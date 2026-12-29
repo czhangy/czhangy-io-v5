@@ -1,19 +1,20 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState } from 'react';
 import Tape from '@/components/archives/ArchivesContent/Tape/Tape';
-import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
-import MediaHelpers from '@/lib/utils/MediaHelpers';
 import styles from './TapeRack.module.scss';
 
 type TapeRackProps = {
-    // Fills the pockets face by face, starting from the first
+    // Every title, in the order they fill the faces
     entries: Content[];
-    // Quarter turns from the first face, unbounded so that spins carry on
+    slotsPerFace: number;
+    // Which face's worth of titles is in front
+    face: number;
+    // Quarter turns the rack has spun, unbounded so that spins carry on
     turn: number;
-    onTurn: (turn: number) => void;
+    onStep: (step: number) => void;
     searchQuery: string;
     isMatch: (entry: Content) => boolean;
     newReleaseIds: number[];
@@ -25,8 +26,10 @@ type TapeRackProps = {
 
 const TapeRack: React.FC<TapeRackProps> = ({
     entries,
+    slotsPerFace,
+    face,
     turn,
-    onTurn,
+    onStep,
     searchQuery,
     isMatch,
     newReleaseIds,
@@ -38,14 +41,12 @@ const TapeRack: React.FC<TapeRackProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const FACES: number[] = [0, 1, 2, 3];
-    const POCKETS_PER_FACE: number = 6;
+    const SIDES: number[] = [0, 1, 2, 3];
     const DEGREES_PER_PX: number = 0.35;
     // Movement below this is still a click
     const DRAG_THRESHOLD_PX: number = 6;
-    // A drag turning less than this is not taken as a flick
-    const FLICK_DEGREES: number = 10;
-    const FLAT_QUERY: string = '(width <= 768px)';
+    // A drag turning less than this springs back
+    const SPIN_DEGREES: number = 10;
 
     // -------------------------------------------------------------------------
     // HOOKS
@@ -53,13 +54,6 @@ const TapeRack: React.FC<TapeRackProps> = ({
 
     const stageRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ x: number } | null>(null);
-    // Phones lay every face out flat, so all of them can be used at once
-    const isFlat: boolean = useSyncExternalStore(
-        (onChange: () => void) =>
-            MediaHelpers.subscribeToQuery(FLAT_QUERY, onChange),
-        () => window.matchMedia(FLAT_QUERY).matches,
-        () => false
-    );
 
     // -------------------------------------------------------------------------
     // STATE
@@ -77,11 +71,11 @@ const TapeRack: React.FC<TapeRackProps> = ({
         e.preventDefault();
         // The focused tape may be about to turn out of reach
         stageRef.current?.focus({ preventScroll: true });
-        onTurn(turn + (e.key === Key.ArrowRight ? 1 : -1));
+        onStep(e.key === Key.ArrowRight ? 1 : -1);
     };
 
     const handlePointerDown = (e: React.PointerEvent): void => {
-        if (isFlat || e.button !== 0) return;
+        if (e.button !== 0) return;
         dragRef.current = { x: e.clientX };
     };
 
@@ -105,11 +99,10 @@ const TapeRack: React.FC<TapeRackProps> = ({
     const handlePointerUp = (): void => {
         dragRef.current = null;
         if (dragDegrees === null) return;
-        // Settles on the nearest face, though a short flick still moves one on
-        const flick: number =
-            Math.abs(dragDegrees) > FLICK_DEGREES ? -Math.sign(dragDegrees) : 0;
-        const steps: number = Math.round(-dragDegrees / 90) || flick;
-        onTurn(turn + steps);
+        // One face at a time, however far it was dragged
+        if (Math.abs(dragDegrees) > SPIN_DEGREES) {
+            onStep(-Math.sign(dragDegrees));
+        }
         setDragDegrees(null);
     };
 
@@ -122,8 +115,8 @@ const TapeRack: React.FC<TapeRackProps> = ({
     // RENDERING
     // -------------------------------------------------------------------------
 
-    const frontFace: number =
-        ((turn % FACES.length) + FACES.length) % FACES.length;
+    const frontSide: number =
+        ((turn % SIDES.length) + SIDES.length) % SIDES.length;
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -131,9 +124,6 @@ const TapeRack: React.FC<TapeRackProps> = ({
 
     return (
         <div className={styles['tape-rack']}>
-            <div className={styles.sign}>
-                <GlitchText text="ARCHIVES" className={styles.title} />
-            </div>
             <div
                 ref={stageRef}
                 className={`${styles.stage}${dragDegrees === null ? '' : ` ${styles['stage--dragging']}`}`}
@@ -158,38 +148,33 @@ const TapeRack: React.FC<TapeRackProps> = ({
                         className={`${styles.cap} ${styles['cap--top']}`}
                         aria-hidden
                     />
-                    {FACES.map((face) => {
-                        const start: number = face * POCKETS_PER_FACE;
-                        const isTurnedAway: boolean =
-                            !isFlat && face !== frontFace;
+                    {SIDES.map((side) => {
+                        // Counted on from the front: -1 is the previous face,
+                        // 1 the next, and 2 is round the back
+                        const offset: number = ((side - frontSide + 5) % 4) - 1;
+                        const start: number = (face + offset) * slotsPerFace;
+                        const isFront: boolean = offset === 0;
 
                         return (
                             <div
-                                key={face}
-                                className={styles.face}
+                                key={side}
+                                className={`${styles.face}${isFront ? ` ${styles['face--front']}` : ''}`}
                                 style={
-                                    { '--face': face } as React.CSSProperties
+                                    { '--side': side } as React.CSSProperties
                                 }
                                 // Only the next face along peeks into view
-                                onClick={
-                                    isTurnedAway
-                                        ? () => onTurn(turn + 1)
-                                        : undefined
-                                }
+                                onClick={isFront ? undefined : () => onStep(1)}
                             >
-                                <ul
-                                    className={styles.pockets}
-                                    inert={isTurnedAway}
-                                >
+                                <ul className={styles.pockets} inert={!isFront}>
                                     {Array.from(
-                                        { length: POCKETS_PER_FACE },
+                                        { length: slotsPerFace },
                                         (_, i) => {
-                                            const entry = entries[start + i];
+                                            // Nothing comes before the first face
+                                            const entry: Content | undefined =
+                                                entries[start + i];
                                             const isBlank: boolean =
                                                 start + i === entries.length &&
                                                 Boolean(onAdd);
-                                            const isEmpty: boolean =
-                                                !entry && !isBlank;
                                             const isDimmed: boolean =
                                                 Boolean(entry) &&
                                                 !isMatch(entry);
@@ -199,7 +184,7 @@ const TapeRack: React.FC<TapeRackProps> = ({
                                             return (
                                                 <li
                                                     key={entry?.id ?? `-${i}`}
-                                                    className={`${styles.pocket}${isEmpty ? ` ${styles['pocket--empty']}` : ''}${isDimmed ? ` ${styles['pocket--dimmed']}` : ''}${isPicked ? ` ${styles['pocket--picked']}` : ''}`}
+                                                    className={`${styles.pocket}${isDimmed ? ` ${styles['pocket--dimmed']}` : ''}${isPicked ? ` ${styles['pocket--picked']}` : ''}`}
                                                 >
                                                     {entry ? (
                                                         <button
@@ -254,22 +239,6 @@ const TapeRack: React.FC<TapeRackProps> = ({
                         aria-hidden
                     />
                 </div>
-            </div>
-            <div className={styles.turners}>
-                <button
-                    type="button"
-                    className={styles.turner}
-                    onClick={() => onTurn(turn - 1)}
-                >
-                    ← SPIN
-                </button>
-                <button
-                    type="button"
-                    className={styles.turner}
-                    onClick={() => onTurn(turn + 1)}
-                >
-                    SPIN →
-                </button>
             </div>
         </div>
     );

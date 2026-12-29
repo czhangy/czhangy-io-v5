@@ -23,8 +23,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    // Four faces of the rack, with six pockets each
-    const SLOTS_PER_PAGE: number = 24;
+    // A page is one face of the rack
     const SLOTS_PER_FACE: number = 6;
     // As many as the home panel shows
     const NEW_RELEASE_COUNT: number = 5;
@@ -40,8 +39,12 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // -------------------------------------------------------------------------
 
     const [entries, setEntries] = useState<Content[]>(initialEntries);
-    const [page, setPage] = useState<number>(1);
-    const [turn, setTurn] = useState<number>(0);
+    // The face in front, and the quarter turns spun to reach it. A jump across
+    // several faces still only spins once
+    const [rack, setRack] = useState<{ face: number; turn: number }>({
+        face: 0,
+        turn: 0,
+    });
     const [picked, setPicked] = useState<{
         id: number;
         origin: DOMRect;
@@ -62,8 +65,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
         const index = nextEntries.findIndex((e) => e.id === entry.id);
         setEntries(nextEntries);
         setSearchQuery('');
-        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
-        turnToFace(Math.floor((index % SLOTS_PER_PAGE) / SLOTS_PER_FACE));
+        showFace(Math.floor(index / SLOTS_PER_FACE));
     };
 
     const handleFeature = async (entry: Content): Promise<void> => {
@@ -88,8 +90,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     const handleSearchChange = (value: string): void => {
         setSearchQuery(value);
-        setPage(1);
-        turnToFace(0);
+        showFace(0);
     };
 
     const handlePick = (entry: Content, origin: DOMRect): void => {
@@ -109,23 +110,19 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
         setErrorMessage('');
     };
 
-    const handlePrevPage = (): void => {
-        setPage(currentPage - 1);
-        turnToFace(0);
-    };
-
-    const handleNextPage = (): void => {
-        setPage(currentPage + 1);
-        turnToFace(0);
+    const handleStep = (step: number): void => {
+        showFace(Math.max(0, Math.min(faceCount - 1, currentFace + step)));
     };
 
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    // Spins the shortest way round to one of the four faces
-    const turnToFace = (face: number): void => {
-        setTurn((prev) => prev + ((((face - prev + 2) % 4) + 4) % 4) - 2);
+    const showFace = (face: number): void => {
+        setRack((prev) => ({
+            face,
+            turn: prev.turn + Math.sign(face - prev.face),
+        }));
     };
 
     const isMatch = (entry: Content): boolean =>
@@ -153,17 +150,12 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
         .map((e) => e.id);
 
     // Admins have the blank tape taking up a pocket at the end
-    const totalPages: number = Math.max(
+    const faceCount: number = Math.max(
         1,
-        Math.ceil((entries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_PAGE)
+        Math.ceil((entries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_FACE)
     );
-    // Deleting can leave the last page with nothing on it
-    const currentPage: number = Math.min(page, totalPages);
-
-    const pageEntries: Content[] = orderedEntries.slice(
-        (currentPage - 1) * SLOTS_PER_PAGE,
-        currentPage * SLOTS_PER_PAGE
-    );
+    // Deleting can leave the last face with nothing on it
+    const currentFace: number = Math.min(rack.face, faceCount - 1);
 
     const pickedEntry: Content | undefined = entries.find(
         (e) => e.id === picked?.id
@@ -176,19 +168,17 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     return (
         <div className={styles['archives-content']}>
             <TapeRack
-                entries={pageEntries}
-                turn={turn}
-                onTurn={setTurn}
+                entries={orderedEntries}
+                slotsPerFace={SLOTS_PER_FACE}
+                face={currentFace}
+                turn={rack.turn}
+                onStep={handleStep}
                 searchQuery={searchQuery}
                 isMatch={isMatch}
                 newReleaseIds={newReleaseIds}
                 pickedId={picked?.id ?? null}
                 onPick={handlePick}
-                onAdd={
-                    isAdmin && currentPage === totalPages
-                        ? () => setIsAddOpen(true)
-                        : undefined
-                }
+                onAdd={isAdmin ? () => setIsAddOpen(true) : undefined}
             />
             <Controls
                 search={{
@@ -197,10 +187,10 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
                     onChange: handleSearchChange,
                 }}
                 pagination={{
-                    page: currentPage,
-                    totalPages,
-                    onPrev: handlePrevPage,
-                    onNext: handleNextPage,
+                    page: currentFace + 1,
+                    totalPages: faceCount,
+                    onPrev: () => handleStep(-1),
+                    onNext: () => handleStep(1),
                 }}
             />
             {picked && pickedEntry ? (

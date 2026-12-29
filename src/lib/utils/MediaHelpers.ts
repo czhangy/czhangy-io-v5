@@ -3,17 +3,6 @@ export default class MediaHelpers {
     // PUBLIC
     // -------------------------------------------------------------------------
 
-    // Calls back whenever the query starts or stops matching, until the returned
-    // function is called
-    static subscribeToQuery = (
-        query: string,
-        onChange: () => void
-    ): (() => void) => {
-        const list = window.matchMedia(query);
-        list.addEventListener('change', onChange);
-        return () => list.removeEventListener('change', onChange);
-    };
-
     // Sets --from-x, --from-y and --from-scale, so that an animation can grow the
     // element out of originRect
     static setGrowOrigin = (

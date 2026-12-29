@@ -9,20 +9,6 @@ $face-height: 30rem;
     display: flex;
     flex-direction: column;
 
-    .sign {
-        background: $surface;
-        border: 2px solid $accent;
-        border-radius: 0.5rem;
-        box-shadow:
-            0 0 1rem rgb($accent, 0.5),
-            inset 0 0 1rem rgb($accent, 0.25);
-        padding: 0.5rem 2rem;
-
-        .title {
-            @include page-title;
-        }
-    }
-
     .stage {
         cursor: grab;
         display: flex;
@@ -73,20 +59,10 @@ $face-height: 30rem;
 
             .face {
                 backface-visibility: hidden;
-
-                // Wire grid across a solid back
                 background-color: $background;
-                background-image:
-                    linear-gradient(
-                        90deg,
-                        rgb($foreground, 0.08) 1px,
-                        transparent 1px
-                    ),
-                    linear-gradient(rgb($foreground, 0.08) 1px, transparent 1px);
-                background-size: 1.5rem 1.5rem;
                 border: 2px solid $border-accent;
                 pointer-events: auto;
-                transform: rotateY(calc(var(--face) * 90deg))
+                transform: rotateY(calc(var(--side) * 90deg))
                     translateZ(calc(#{$face-width} / 2));
 
                 @include fill-parent;
@@ -162,19 +138,7 @@ $face-height: 30rem;
         }
     }
 
-    .turners {
-        display: flex;
-        gap: 0.5rem;
-
-        .turner {
-            @include game-button;
-
-            cursor: pointer;
-            font-size: 0.75rem;
-            padding: 0.4rem 0.75rem;
-        }
-    }
-
+    // Flat on phones, showing only the face in front
     @media (width <= 768px) {
         .stage {
             cursor: auto;
@@ -182,11 +146,7 @@ $face-height: 30rem;
             perspective: none;
 
             .rack {
-                display: flex;
-                flex-direction: column;
-                gap: 1.25rem;
                 height: auto;
-                pointer-events: auto;
                 transform: none;
                 width: 100%;
 
@@ -194,31 +154,21 @@ $face-height: 30rem;
                     display: none;
                 }
 
-                // Every face's pockets flow on as one grid
                 .face {
-                    display: contents;
+                    display: none;
 
-                    .pockets {
-                        grid-template-rows: none;
-                        height: auto;
-                        padding: 0;
+                    &--front {
+                        display: block;
+                        position: static;
+                        transform: none;
 
-                        .pocket {
-                            &--empty {
-                                display: none;
-                            }
-                        }
-
-                        &:not(:has(.pick, .blank)) {
-                            display: none;
+                        .pockets {
+                            height: auto;
+                            padding: 0.5rem;
                         }
                     }
                 }
             }
-        }
-
-        .turners {
-            display: none;
         }
     }
 }
