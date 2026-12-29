@@ -1,26 +1,35 @@
+@use '@/styles/constants' as *;
+
 .games-content {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    gap: 2rem;
+    margin-top: 1rem;
 
-    .spotlight {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+    .toolbar {
+        align-items: stretch;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+
+        .search {
+            flex: 1;
+        }
+
+        .sort {
+            display: flex;
+            width: 11rem;
+        }
     }
 
-    .list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+    // Too tight for one row on a phone, so the search takes its own
+    @media (width <= 768px) {
+        .toolbar {
+            justify-content: space-between;
 
-    .pagination {
-        display: flex;
-        justify-content: center;
+            .search {
+                flex-basis: 100%;
+            }
+        }
     }
 }

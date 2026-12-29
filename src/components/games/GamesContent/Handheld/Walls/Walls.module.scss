@@ -1,0 +1,21 @@
+@use '@/styles/mixins' as *;
+
+.walls {
+    @include fill-parent;
+
+    pointer-events: none;
+    transform-style: preserve-3d;
+
+    // Hung from its top edge, then folded back from the face
+    .wall {
+        background: color-mix(in srgb, currentcolor var(--light), black);
+        position: absolute;
+        transform: rotateZ(var(--angle)) rotateX(-90deg);
+        transform-origin: 0 0;
+    }
+
+    // There is no depth to see on a flat console
+    @media (width <= 768px) {
+        display: none;
+    }
+}

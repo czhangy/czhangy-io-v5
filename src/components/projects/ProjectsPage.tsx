@@ -4,7 +4,12 @@ import { Project } from '@/lib/static/types';
 import ProjectsContent from './ProjectsContent/ProjectsContent';
 import styles from './ProjectsPage.module.scss';
 
-const ProjectsPage = async () => {
+type ProjectsPageProps = {
+    // The project whose summary is open on arrival
+    openId: number | null;
+};
+
+const ProjectsPage = async ({ openId }: ProjectsPageProps) => {
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -28,7 +33,7 @@ const ProjectsPage = async () => {
         <div className={styles['projects-page']}>
             <div className={styles.content}>
                 <GlitchText text="PROJECTS" className={styles.title} />
-                <ProjectsContent projects={projects} />
+                <ProjectsContent projects={projects} openId={openId} />
             </div>
         </div>
     );

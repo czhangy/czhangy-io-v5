@@ -1,16 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Controls from '@/components/common/Controls/Controls';
+import Dropdown from '@/components/common/Dropdown/Dropdown';
 import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
+import { Key } from '@/lib/static/enums';
 import { Game } from '@/lib/static/types';
+import ChimeHelpers from '@/lib/utils/ChimeHelpers';
 import GameHelpers from '@/lib/utils/GameHelpers';
+import MediaHelpers from '@/lib/utils/MediaHelpers';
 import StringHelpers from '@/lib/utils/StringHelpers';
 import AddGameModal from './AddGameModal/AddGameModal';
+import CartridgeRack from './CartridgeRack/CartridgeRack';
 import EditGameModal from './EditGameModal/EditGameModal';
-import GameListItem from './GameListItem/GameListItem';
 import styles from './GamesContent.module.scss';
+import Handheld from './Handheld/Handheld';
 
 type GamesContentProps = {
     initialGames: Game[];
@@ -25,14 +30,17 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const ITEMS_PER_PAGE: number = 10;
-    const HIGHLIGHT_LABEL: string = 'CURRENTLY PLAYING';
+    // Fills two shelves on desktop and six on mobile
+    const SLOTS_PER_PAGE: number = 12;
+    const SORT_BY_RATING: string = 'Top rated';
+    const SORT_BY_NAME: string = 'A to Z';
 
     // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
     const { role } = useSession();
+    const consoleRef = useRef<HTMLDivElement>(null);
 
     // -------------------------------------------------------------------------
     // STATE
@@ -43,7 +51,11 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const [editingGame, setEditingGame] = useState<Game | null>(null);
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [highlightedId, setHighlightedId] = useState<number | null>(
+    const [isMuted, setIsMuted] = useState<boolean>(false);
+    const [isOn, setIsOn] = useState<boolean>(true);
+    const [sortBy, setSortBy] = useState<string>(SORT_BY_RATING);
+    // The current game starts out in the console
+    const [insertedId, setInsertedId] = useState<number | null>(
         highlightedGame?.id ?? null
     );
 
@@ -51,26 +63,70 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // HANDLERS
     // -------------------------------------------------------------------------
 
-    const handleAdd = (game: Game): void => {
-        const nextGames = [...games, game].sort((a, b) => {
-            const ratingDiff = b.rating - a.rating;
-            return ratingDiff !== 0 ? ratingDiff : a.name.localeCompare(b.name);
+    const handleInsert = (game: Game): void => {
+        // Picking the cartridge that is already in takes it back out
+        if (game.id === insertedId) {
+            handleEject();
+            return;
+        }
+        insert(game);
+        // The rack can be far enough down that the console is out of view
+        consoleRef.current?.scrollIntoView({
+            block: 'nearest',
+            behavior: MediaHelpers.prefersReducedMotion() ? 'auto' : 'smooth',
         });
-        const index = nextGames.findIndex((g) => g.id === game.id);
+    };
+
+    const handleStep = (step: number): void => {
+        if (orderedGames.length === 0) return;
+        const from: number =
+            insertedIndex === -1 && step < 0 ? 0 : insertedIndex;
+        const index: number =
+            (from + step + orderedGames.length) % orderedGames.length;
+        insert(orderedGames[index]);
+        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
+    };
+
+    const handleEject = (): void => {
+        setInsertedId(null);
+    };
+
+    const handleTogglePower = (): void => {
+        setIsOn((prev) => !prev);
+        // Booting back up with a game in sounds the same as putting it in
+        if (!isOn && insertedId !== null && !isMuted) ChimeHelpers.play();
+    };
+
+    const handleToggleMute = (): void => {
+        setIsMuted((prev) => !prev);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent): void => {
+        const target = e.target as HTMLElement;
+        // Modals bubble events here from outside, and text fields need arrows
+        if (!e.currentTarget.contains(target) || target.tagName === 'INPUT') {
+            return;
+        }
+        if (e.key === Key.ArrowLeft || e.key === Key.ArrowRight) {
+            e.preventDefault();
+            handleStep(e.key === Key.ArrowRight ? 1 : -1);
+        } else if (e.key === Key.Escape) {
+            handleEject();
+        }
+    };
+
+    const handleAdd = (game: Game): void => {
+        const nextGames = [...games, game];
+        const index = sortGames(nextGames).findIndex((g) => g.id === game.id);
         setGames(nextGames);
-        setPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+        setSearchQuery('');
+        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
+        insert(game);
     };
 
     const handleUpdate = (updated: Game): void => {
         setGames((prev) =>
-            prev
-                .map((g) => (g.id === updated.id ? updated : g))
-                .sort((a, b) => {
-                    const ratingDiff = b.rating - a.rating;
-                    return ratingDiff !== 0
-                        ? ratingDiff
-                        : a.name.localeCompare(b.name);
-                })
+            prev.map((g) => (g.id === updated.id ? updated : g))
         );
         setEditingGame(null);
     };
@@ -78,14 +134,8 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const handleDelete = async (id: number): Promise<void> => {
         const success = await GameHelpers.delete(id);
         if (!success) return;
-        const nextGames = games.filter((g) => g.id !== id);
-        const newTotalPages = Math.max(
-            1,
-            Math.ceil(filterGames(nextGames).length / ITEMS_PER_PAGE)
-        );
-        setGames(nextGames);
-        setPage((p) => Math.min(p, newTotalPages));
-        if (id === highlightedId) setHighlightedId(null);
+        setGames((prev) => prev.filter((g) => g.id !== id));
+        setInsertedId((prev) => (prev === id ? null : prev));
     };
 
     const handleSearchChange = (value: string): void => {
@@ -93,26 +143,31 @@ const GamesContent: React.FC<GamesContentProps> = ({
         setPage(1);
     };
 
-    const handlePrevPage = (): void => {
-        setPage((p) => p - 1);
-    };
-
-    const handleNextPage = (): void => {
-        setPage((p) => p + 1);
+    const handleSortChange = (value: string): void => {
+        setSortBy(value);
+        setPage(1);
     };
 
     // -------------------------------------------------------------------------
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    const filterGames = (list: Game[]): Game[] => {
-        const foldedQuery = StringHelpers.foldForSearch(searchQuery);
-        return list.filter(
-            (g) =>
-                g.id !== highlightedId &&
-                StringHelpers.foldForSearch(g.name).includes(foldedQuery)
-        );
+    const insert = (game: Game): void => {
+        setInsertedId(game.id);
+        if (isOn && !isMuted) ChimeHelpers.play();
     };
+
+    const sortGames = (list: Game[]): Game[] =>
+        [...list].sort(
+            (a, b) =>
+                (sortBy === SORT_BY_RATING ? b.rating - a.rating : 0) ||
+                a.name.localeCompare(b.name)
+        );
+
+    const isMatch = (game: Game): boolean =>
+        StringHelpers.foldForSearch(game.name).includes(
+            StringHelpers.foldForSearch(searchQuery.trim())
+        );
 
     // -------------------------------------------------------------------------
     // RENDERING
@@ -120,19 +175,29 @@ const GamesContent: React.FC<GamesContentProps> = ({
 
     const isAdmin: boolean = role === 'ADMIN';
 
-    const spotlightGame: Game | null =
-        games.find((g) => g.id === highlightedId) ?? null;
+    const sortedGames: Game[] = sortGames(games);
+    // Search matches come to the front of the rack, ahead of the rest
+    const orderedGames: Game[] = [
+        ...sortedGames.filter(isMatch),
+        ...sortedGames.filter((g) => !isMatch(g)),
+    ];
 
-    const filteredGames: Game[] = filterGames(games);
+    const insertedIndex: number = orderedGames.findIndex(
+        (g) => g.id === insertedId
+    );
+    const insertedGame: Game | null = orderedGames[insertedIndex] ?? null;
 
+    // Admins have the blank cartridge taking up a slot at the end
     const totalPages: number = Math.max(
         1,
-        Math.ceil(filteredGames.length / ITEMS_PER_PAGE)
+        Math.ceil((games.length + (isAdmin ? 1 : 0)) / SLOTS_PER_PAGE)
     );
+    // Deleting can leave the last page with nothing on it
+    const currentPage: number = Math.min(page, totalPages);
 
-    const paginatedGames: Game[] = filteredGames.slice(
-        (page - 1) * ITEMS_PER_PAGE,
-        page * ITEMS_PER_PAGE
+    const pageGames: Game[] = orderedGames.slice(
+        (currentPage - 1) * SLOTS_PER_PAGE,
+        currentPage * SLOTS_PER_PAGE
     );
 
     // -------------------------------------------------------------------------
@@ -140,65 +205,65 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['games-content']}>
-            <Controls
-                backLink={{ href: '/', label: '← Back to Home' }}
-                search={{
-                    value: searchQuery,
-                    placeholder: 'Search games...',
-                    onChange: handleSearchChange,
-                }}
-                add={{
-                    label: 'Add Game',
-                    isAdmin,
-                    onClick: () => setIsAddOpen(true),
-                }}
-                pagination={{
-                    page,
-                    totalPages,
-                    onPrev: handlePrevPage,
-                    onNext: handleNextPage,
-                }}
-            >
-                {isAddOpen ? (
-                    <AddGameModal
-                        onClose={() => setIsAddOpen(false)}
-                        onAdd={handleAdd}
-                    />
-                ) : null}
-            </Controls>
-            {spotlightGame ? (
-                <ul className={styles.spotlight}>
-                    <GameListItem
-                        game={spotlightGame}
-                        searchQuery={searchQuery}
-                        isAdmin={isAdmin}
-                        onEdit={() => setEditingGame(spotlightGame)}
-                        onDelete={() => handleDelete(spotlightGame.id)}
-                        highlightLabel={HIGHLIGHT_LABEL}
-                    />
-                </ul>
-            ) : null}
-            <ul className={styles.list}>
-                {paginatedGames.map((game) => (
-                    <GameListItem
-                        key={game.id}
-                        game={game}
-                        searchQuery={searchQuery}
-                        isAdmin={isAdmin}
-                        onEdit={() => setEditingGame(game)}
-                        onDelete={() => handleDelete(game.id)}
-                    />
-                ))}
-            </ul>
-            <div className={styles.pagination}>
-                <Pagination
-                    page={page}
-                    totalPages={totalPages}
-                    onPrev={handlePrevPage}
-                    onNext={handleNextPage}
+        <div className={styles['games-content']} onKeyDown={handleKeyDown}>
+            <div ref={consoleRef}>
+                <Handheld
+                    game={insertedGame}
+                    isAdmin={isAdmin}
+                    isMuted={isMuted}
+                    isOn={isOn}
+                    onTogglePower={handleTogglePower}
+                    onStep={handleStep}
+                    onToggleMute={handleToggleMute}
+                    onEdit={() => setEditingGame(insertedGame)}
+                    onDelete={() => {
+                        if (insertedGame) handleDelete(insertedGame.id);
+                    }}
                 />
             </div>
+            <div className={styles.toolbar}>
+                <div className={styles.search}>
+                    <Controls
+                        search={{
+                            value: searchQuery,
+                            placeholder: 'Search games...',
+                            onChange: handleSearchChange,
+                        }}
+                    />
+                </div>
+                <div className={styles.sort}>
+                    <Dropdown
+                        value={sortBy}
+                        onChange={handleSortChange}
+                        options={[SORT_BY_RATING, SORT_BY_NAME]}
+                        variant="control"
+                    />
+                </div>
+                <Pagination
+                    page={currentPage}
+                    totalPages={totalPages}
+                    onPrev={() => setPage(currentPage - 1)}
+                    onNext={() => setPage(currentPage + 1)}
+                />
+            </div>
+            <CartridgeRack
+                games={pageGames}
+                insertedId={insertedId}
+                searchQuery={searchQuery}
+                isMatch={isMatch}
+                onInsert={handleInsert}
+                onAdd={
+                    isAdmin && currentPage === totalPages
+                        ? () => setIsAddOpen(true)
+                        : undefined
+                }
+            />
+            {isAddOpen ? (
+                <AddGameModal
+                    onClose={() => setIsAddOpen(false)}
+                    onAdd={handleAdd}
+                />
+            ) : null}
             {editingGame ? (
                 <EditGameModal
                     game={editingGame}

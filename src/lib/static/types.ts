@@ -125,3 +125,11 @@ export type Track = {
     source: string;
     file: string;
 };
+
+export type WallSegment = {
+    x: number;
+    y: number;
+    length: number;
+    angle: number;
+    facing: number;
+};

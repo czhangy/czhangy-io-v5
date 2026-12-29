@@ -1,0 +1,499 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$case: color-mix(in srgb, $accent 55%, $surface);
+$case-dark: color-mix(in srgb, black 35%, $case);
+$case-line: color-mix(in srgb, $accent 75%, $foreground);
+$depth: 2rem;
+
+// Sides of the controls where the console lies flat
+$edge: color-mix(in srgb, black 70%, $case-dark);
+$lift: 0.6rem;
+
+// Stands a control off the face. Its walls are drawn separately, leaving only
+// the shadow it casts on the case
+@mixin raised {
+    position: relative;
+    transform: translateZ($lift);
+    transform-style: preserve-3d;
+
+    // Makes the control read as raised even when seen head-on
+    &::after {
+        border-radius: inherit;
+        box-shadow: 0 0.35rem 0.5rem rgb(black, 0.7);
+        content: '';
+        inset: 0;
+        pointer-events: none;
+        position: absolute;
+        transform: translateZ(calc(1px - $lift));
+    }
+}
+
+.handheld {
+    margin: 0 auto;
+    max-width: 52rem;
+    position: relative;
+    width: 100%;
+
+    // The front and back of the case, behind the controls
+    .shell {
+        @include fill-parent;
+
+        transform-style: preserve-3d;
+
+        .layer {
+            @include fill-parent;
+
+            svg {
+                height: 100%;
+                overflow: visible;
+                width: 100%;
+
+                path {
+                    vector-effect: non-scaling-stroke;
+                }
+
+                .outline {
+                    fill: $case;
+                    stroke: $case-line;
+                    stroke-width: 2px;
+                }
+
+                .lens {
+                    fill: $background;
+                    stroke: $case-dark;
+                    stroke-width: 3px;
+                }
+            }
+
+            // Only there to be turned to, on desktop
+            &--rear {
+                display: none;
+            }
+        }
+    }
+
+    .case-walls {
+        color: $case;
+    }
+
+    .control-walls {
+        color: color-mix(in srgb, $foreground 20%, $background);
+    }
+
+    // Red while off, green while on
+    .light {
+        @include mono-label;
+
+        align-items: center;
+        color: $text-mid;
+        display: flex;
+        font-size: 0.6rem;
+        gap: 0.35rem;
+        letter-spacing: 0.15em;
+
+        &::before {
+            background: $error;
+            border-radius: 50%;
+            box-shadow: 0 0 6px $error;
+            content: '';
+            height: 0.5rem;
+            width: 0.5rem;
+        }
+
+        &--on::before {
+            background: $success;
+            box-shadow: 0 0 6px $success;
+        }
+    }
+
+    // The dark lens over the screen
+    .bezel {
+        background: $background;
+        border: 2px solid $case-dark;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+
+        // As deep above the screen as the brand's strip is below it
+        padding: 2.1rem 1.5rem 0.6rem;
+
+        .screen {
+            background: black;
+            border-radius: 0.25rem;
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+            padding: 0.75rem;
+            position: relative;
+
+            .empty {
+                @include mono-label;
+
+                color: $text-dim;
+                letter-spacing: 0.2em;
+                margin: auto;
+                text-align: center;
+            }
+        }
+    }
+
+    .brand {
+        @include mono-label;
+
+        color: $text-mid;
+        font-size: 0.9rem;
+        font-style: italic;
+        letter-spacing: 0.2em;
+        text-align: center;
+    }
+
+    .dpad {
+        display: grid;
+        grid-template:
+            '. up .' 2.25rem
+            'left . right' 2.25rem
+            '. down .' 2.25rem / 2.25rem 2.25rem 2.25rem;
+        position: relative;
+
+        // Fills in the middle of the cross
+        .hub {
+            background: $background;
+            grid-area: 2 / 2;
+        }
+
+        .arm {
+            background: $background;
+            border: none;
+            cursor: pointer;
+            pointer-events: auto;
+
+            &--up {
+                grid-area: up;
+            }
+
+            &--left {
+                grid-area: left;
+            }
+
+            &--right {
+                grid-area: right;
+            }
+
+            &--down {
+                grid-area: down;
+            }
+
+            &:active,
+            &:focus-visible {
+                background: $accent;
+                outline: none;
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    background: color-mix(in srgb, $accent 40%, $background);
+                }
+            }
+        }
+    }
+
+    .buttons {
+        align-items: center;
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+
+        .round {
+            @include mono-label;
+
+            background: $background;
+            border: none;
+            border-radius: 50%;
+            color: $foreground;
+            font-size: 1rem;
+            height: 3rem;
+            pointer-events: auto;
+            width: 3rem;
+
+            // Sits below A, on the diagonal
+            &--b {
+                translate: 0 1.25rem;
+            }
+        }
+    }
+
+    // The small pill buttons under the d-pad
+    .option {
+        @include mono-label;
+
+        align-items: center;
+        background: transparent;
+        border: none;
+        color: $text-mid;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        font-size: 0.65rem;
+        gap: 0.6rem;
+        letter-spacing: 0.1em;
+        padding: 0;
+        pointer-events: auto;
+        position: relative;
+
+        // Slanted rubber pill, with the state shown on it
+        .pill {
+            align-items: center;
+            background: $background;
+            border-radius: 1rem;
+            display: flex;
+            height: 1.25rem;
+            justify-content: center;
+            rotate: -25deg;
+            width: 3.25rem;
+
+            svg {
+                height: 0.8rem;
+                width: 0.8rem;
+            }
+        }
+
+        &:focus-visible {
+            color: $accent;
+            outline: none;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: $accent;
+            }
+        }
+    }
+
+    // Rows of holes punched in the case
+    .speaker {
+        background: radial-gradient(
+                circle,
+                rgb(black, 0.65) 0.17rem,
+                transparent 0.2rem
+            )
+            0 0 / 0.65rem 0.65rem;
+        height: 3.25rem;
+        rotate: -25deg;
+        width: 4.55rem;
+    }
+
+    // Holds the back face, turned to look rearward. Only seen in three dimensions
+    .rear {
+        @include fill-parent;
+
+        display: none;
+        transform: translateZ(-$depth) rotateY(180deg);
+        transform-style: preserve-3d;
+    }
+
+    // Controls are placed by their centers, to sit within the curves
+    @media (width > 768px) {
+        aspect-ratio: 1000 / 560;
+
+        // Only the controls are hit tested, so no 3D face can swallow their
+        // clicks. Dragging still reaches the stage behind
+        pointer-events: none;
+        transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
+
+        .bezel,
+        .light,
+        .dpad,
+        .buttons,
+        .option,
+        .speaker {
+            position: absolute;
+            transform: translateZ(1px);
+        }
+
+        .dpad,
+        .buttons,
+        .option {
+            transform-style: preserve-3d;
+        }
+
+        // The cross's walls stand with their tops level with its faces
+        .dpad .control-walls {
+            transform: translateZ($lift);
+        }
+
+        .dpad {
+            .hub {
+                @include raised;
+            }
+
+            .arm {
+                @include raised;
+
+                &:active {
+                    transform: translateZ(0.2rem);
+                }
+            }
+        }
+
+        .buttons .round {
+            @include raised;
+
+            &:active {
+                transform: translateZ(0.2rem);
+            }
+        }
+
+        .option {
+            .pill {
+                @include raised;
+            }
+
+            &:active .pill {
+                transform: translateZ(0.2rem);
+            }
+        }
+
+        // Sits on the lens drawn into the case
+        .bezel {
+            background: transparent;
+            border: none;
+            height: 80%;
+            left: 24%;
+            top: 9%;
+            width: 52%;
+
+            .screen {
+                pointer-events: auto;
+            }
+        }
+
+        .light,
+        .dpad,
+        .buttons,
+        .option,
+        .speaker {
+            translate: -50% -50%;
+        }
+
+        .light {
+            left: 88%;
+            top: 17%;
+        }
+
+        .dpad {
+            left: 12.5%;
+            top: 39%;
+        }
+
+        .buttons {
+            left: 88%;
+            top: 37%;
+        }
+
+        .sound {
+            left: 14%;
+            top: 65%;
+        }
+
+        .power {
+            left: 14%;
+            top: 76%;
+        }
+
+        .speaker {
+            left: 87%;
+            top: 70%;
+        }
+
+        .rear {
+            display: block;
+        }
+
+        .shell .layer--rear {
+            display: block;
+            transform: translateZ(-$depth);
+        }
+    }
+
+    // Narrow screens stack the controls under the glass
+    @media (width <= 768px) {
+        display: grid;
+        gap: 1.25rem 0.75rem;
+        grid-template-areas:
+            'bezel bezel'
+            '. light'
+            'dpad buttons'
+            'sound speaker'
+            'power speaker';
+        grid-template-columns: 1fr 1fr;
+        padding: 2.5rem 1.25rem 3rem;
+
+        // The wide outline would pinch the screen when stretched this tall
+        .shell .layer--front {
+            background: $case;
+            border: 2px solid $case-line;
+            border-radius: 1.25rem 1.25rem 2.5rem 2.5rem;
+
+            svg {
+                display: none;
+            }
+        }
+
+        .light {
+            grid-area: light;
+            justify-self: center;
+            position: relative;
+        }
+
+        .bezel,
+        .dpad,
+        .buttons,
+        .option,
+        .speaker {
+            position: relative;
+        }
+
+        .bezel {
+            border-radius: 0.75rem 0.75rem 1.25rem 1.25rem;
+            grid-area: bezel;
+            height: 21rem;
+            padding: 2.25rem 0.75rem 0.75rem;
+        }
+
+        .dpad {
+            grid-area: dpad;
+            place-self: center;
+        }
+
+        .buttons {
+            grid-area: buttons;
+            place-self: center;
+        }
+
+        .sound {
+            grid-area: sound;
+            place-self: center;
+        }
+
+        // Closes most of the row gap, keeping the two pills together
+        .power {
+            grid-area: power;
+            margin-top: -0.75rem;
+            place-self: center;
+        }
+
+        .dpad .arm,
+        .buttons .round,
+        .option .pill {
+            box-shadow: 0 0.25rem 0 $edge;
+        }
+
+        .speaker {
+            grid-area: speaker;
+            place-self: center;
+        }
+    }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import EditButton from '@/components/home/EditButton/EditButton';
 import PanelDropdown from '@/components/home/PanelDropdown/PanelDropdown';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
@@ -101,7 +102,8 @@ const GamePanel: React.FC<GamePanelProps> = ({
                     />
                 </div>
             ) : (
-                <div className={styles.content}>
+                // The games page arrives with this game in the console
+                <Link href="/status/games" className={styles.content}>
                     {game ? (
                         <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,7 +124,7 @@ const GamePanel: React.FC<GamePanelProps> = ({
                     ) : (
                         <span className={styles.empty}>—</span>
                     )}
-                </div>
+                </Link>
             )}
         </StatusPanel>
     );

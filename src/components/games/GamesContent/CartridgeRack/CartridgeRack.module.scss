@@ -1,0 +1,87 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.rack {
+    display: grid;
+    gap: 1.25rem 1rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    .slot {
+        display: flex;
+        padding: 0 0.25rem;
+        transition: opacity 0.2s ease;
+
+        &--dimmed {
+            opacity: 0.25;
+        }
+
+        .pick {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            padding: 0;
+            transition: transform 0.2s ease;
+            width: 100%;
+
+            &:focus-visible {
+                outline: 2px solid $accent;
+                transform: translateY(-0.5rem);
+            }
+
+            @media (hover: hover) {
+                &:hover {
+                    transform: translateY(-0.5rem);
+                }
+            }
+        }
+
+        .blank {
+            @include mono-label;
+
+            align-items: center;
+            aspect-ratio: 100 / 62;
+            background: transparent;
+            border: 2px dashed $border-subtle;
+            border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
+            color: $text-dim;
+            cursor: pointer;
+            display: flex;
+            font-size: 0.7rem;
+            justify-content: center;
+            text-align: center;
+            transition:
+                border-color 0.15s ease,
+                color 0.15s ease;
+            width: 100%;
+
+            @media (hover: hover) {
+                &:hover {
+                    border-color: $accent;
+                    color: $accent;
+                }
+            }
+        }
+
+        // The one in the console stays lifted and lit
+        &--inserted {
+            .pick {
+                filter: drop-shadow(0 0 0.6rem $accent);
+                transform: translateY(-0.5rem);
+            }
+        }
+    }
+
+    @media (width <= 768px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rack .slot .pick {
+        transition: none;
+    }
+}

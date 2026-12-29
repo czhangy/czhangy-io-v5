@@ -92,3 +92,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
     ...NAV_ITEMS,
     { href: '/register', label: 'Register' },
 ];
+
+// Silhouette for the walls of round 3D parts, in a 100 by 100 box
+export const CIRCLE_OUTLINE: string =
+    'M50 0C77.6 0 100 22.4 100 50C100 77.6 77.6 100 50 100C22.4 100 0 77.6 0 50C0 22.4 22.4 0 50 0Z';
