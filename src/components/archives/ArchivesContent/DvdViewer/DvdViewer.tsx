@@ -5,9 +5,12 @@ import { createPortal } from 'react-dom';
 import DvdCover from '@/components/archives/ArchivesContent/DvdCover/DvdCover';
 import AdminActions from '@/components/common/AdminActions/AdminActions';
 import OrbitStage from '@/components/common/OrbitStage/OrbitStage';
+import Walls from '@/components/common/Walls/Walls';
+import { CIRCLE_OUTLINE } from '@/lib/static/constants';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
+import CaseHalf from './CaseHalf/CaseHalf';
 import styles from './DvdViewer.module.scss';
 
 type DvdViewerProps = {
@@ -34,8 +37,7 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    // The edges of the case, with the title down its hinge
-    const SIDES: string[] = ['top', 'right', 'bottom', 'left'];
+    const BOOKLET_OUTLINE: string = 'M0 0H100V140H0Z';
     // A press that travels further than this is a drag, not a click
     const CLICK_SLOP_PX: number = 6;
 
@@ -51,23 +53,15 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
     // STATE
     // -------------------------------------------------------------------------
 
-    const [isFlipped, setIsFlipped] = useState<boolean>(false);
+    const [isOpen, setIsOpen] = useState<boolean>(false);
     const [isClosing, setIsClosing] = useState<boolean>(false);
 
     // -------------------------------------------------------------------------
     // HANDLERS
     // -------------------------------------------------------------------------
 
-    const handleFlip = (): void => {
-        setIsFlipped((prev) => !prev);
-    };
-
-    const handleBackClick = (e: React.MouseEvent): void => {
-        const target = e.target as Element;
-        // Admin buttons and their modals do their own thing
-        if (e.currentTarget.contains(target) && !target.closest('button')) {
-            handleFlip();
-        }
+    const handleToggleOpen = (): void => {
+        setIsOpen((prev) => !prev);
     };
 
     const handlePointerDown = (e: React.PointerEvent): void => {
@@ -101,6 +95,7 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     // Sends the case back to its pocket before closing
     const startClose = (): void => {
+        setIsOpen(false);
         if (MediaHelpers.prefersReducedMotion()) {
             onClose();
         } else {
@@ -155,40 +150,95 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
             >
                 <OrbitStage
                     defaultPitch={0}
-                    className={`${styles.box}${isFlipped ? ` ${styles['box--flipped']}` : ''}`}
+                    className={styles.box}
                     stageClassName={styles.stage}
+                    turnsOnTouch
                 >
-                    <div className={styles.front} onClick={handleFlip}>
-                        <DvdCover entry={entry} isNewRelease={isNewRelease} />
-                    </div>
-                    <div className={styles.back} onClick={handleBackClick}>
-                        <span className={styles.name}>{entry.name}</span>
-                        <div className={styles.genres}>
-                            {entry.genres.map((genre) => (
-                                <span key={genre} className={styles.genre}>
-                                    {genre}
-                                </span>
-                            ))}
-                        </div>
-                        <span className={styles.slogan}>DVD VIDEO</span>
-                        {isAdmin ? (
-                            <AdminActions
-                                className={styles.actions}
-                                entryName={entry.name}
-                                onHighlight={onFeature}
-                                onDelete={onDelete}
-                            />
-                        ) : null}
-                    </div>
-                    {SIDES.map((side) => (
-                        <span
-                            key={side}
-                            className={`${styles.side} ${styles[`side--${side}`]}`}
-                            aria-hidden
+                    <div
+                        className={`${styles.case}${isOpen ? ` ${styles['case--open']}` : ''}`}
+                    >
+                        <CaseHalf
+                            className={styles.base}
+                            outer={
+                                <div className={styles.back}>
+                                    <span className={styles.name}>
+                                        {entry.name}
+                                    </span>
+                                    <div className={styles.genres}>
+                                        {entry.genres.map((genre) => (
+                                            <span
+                                                key={genre}
+                                                className={styles.genre}
+                                            >
+                                                {genre}
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <span className={styles.slogan}>
+                                        DVD VIDEO
+                                    </span>
+                                    {isAdmin ? (
+                                        <AdminActions
+                                            className={styles.actions}
+                                            entryName={entry.name}
+                                            onHighlight={onFeature}
+                                            onDelete={onDelete}
+                                        />
+                                    ) : null}
+                                </div>
+                            }
                         >
-                            {side === 'left' ? entry.name : null}
-                        </span>
-                    ))}
+                            <div
+                                className={styles.tray}
+                                onClick={handleToggleOpen}
+                            >
+                                <div className={styles.disc}>
+                                    <Walls
+                                        outline={CIRCLE_OUTLINE}
+                                        width={100}
+                                        height={100}
+                                        depth="0.2rem"
+                                        maxTurn={12}
+                                        className={styles['disc-walls']}
+                                    />
+                                    <span className={styles.hub}>
+                                        <Walls
+                                            outline={CIRCLE_OUTLINE}
+                                            width={100}
+                                            height={100}
+                                            depth="0.3rem"
+                                            maxTurn={24}
+                                            className={styles['hub-walls']}
+                                        />
+                                    </span>
+                                </div>
+                            </div>
+                        </CaseHalf>
+                        <div className={styles.lid} onClick={handleToggleOpen}>
+                            <CaseHalf
+                                className={styles.cover}
+                                outer={
+                                    <DvdCover
+                                        entry={entry}
+                                        isNewRelease={isNewRelease}
+                                    />
+                                }
+                            >
+                                <div className={styles.booklet}>
+                                    <Walls
+                                        outline={BOOKLET_OUTLINE}
+                                        width={100}
+                                        height={140}
+                                        depth="0.2rem"
+                                        className={styles['booklet-walls']}
+                                    />
+                                    <span className={styles.name}>
+                                        {entry.name}
+                                    </span>
+                                </div>
+                            </CaseHalf>
+                        </div>
+                    </div>
                 </OrbitStage>
             </div>
         </div>,

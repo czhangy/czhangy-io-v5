@@ -1,4 +1,5 @@
 import OrbitStage from '@/components/common/OrbitStage/OrbitStage';
+import Walls from '@/components/common/Walls/Walls';
 import MuteIcon from '@/lib/icons/MuteIcon';
 import PowerIcon from '@/lib/icons/PowerIcon';
 import SoundIcon from '@/lib/icons/SoundIcon';
@@ -7,7 +8,6 @@ import { Game } from '@/lib/static/types';
 import ConsoleBack from './ConsoleBack/ConsoleBack';
 import GameScreen from './GameScreen/GameScreen';
 import styles from './Handheld.module.scss';
-import Walls from './Walls/Walls';
 
 type HandheldProps = {
     game: Game | null;

@@ -43,7 +43,6 @@
 
     .held {
         --width: min(18rem, 70vw, 40vh);
-        --depth: 1.5rem;
 
         animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         width: var(--width);
@@ -54,127 +53,171 @@
 
         .stage {
             padding: 2rem 0;
+            touch-action: none;
 
             .box {
-                // Rests a little turned, to show its hinge
-                --turn: 18deg;
-
-                transform: rotateX(var(--pitch))
-                    rotateY(calc(var(--turn) - var(--yaw)));
+                transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
                 transform-style: preserve-3d;
 
-                > * {
-                    backface-visibility: hidden;
-                }
+                .case {
+                    aspect-ratio: 2 / 3;
+                    position: relative;
 
-                .front {
-                    transform: translateZ(calc(var(--depth) / 2));
-                }
+                    // Rests a little turned, to show its hinge
+                    transform: rotateY(18deg) translateX(0) scale(1);
+                    transform-style: preserve-3d;
+                    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-                .back {
-                    align-items: center;
-                    background: $surface;
-                    border: 1px solid rgb(white, 0.2);
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.75rem;
-                    overflow-y: auto;
-                    padding: 1.5rem 1rem;
-                    text-align: center;
-                    transform: rotateY(180deg)
-                        translateZ(calc(var(--depth) / 2));
+                    // Swings on the seam down the spine
+                    .lid {
+                        transform: rotateY(0deg);
+                        transform-origin: left;
+                        transform-style: preserve-3d;
+                        transition: transform 0.6s
+                            cubic-bezier(0.2, 0.8, 0.2, 1);
 
-                    @include fill-parent;
+                        @include fill-parent;
 
-                    .name {
-                        @include mono-label;
+                        // Turned to face the other half
+                        .cover {
+                            transform: rotateY(180deg);
 
-                        font-size: 1.25rem;
-                    }
+                            .booklet {
+                                align-items: flex-end;
+                                background: $surface;
+                                display: flex;
+                                inset: 6%;
+                                justify-content: center;
+                                padding: 1rem 0.5rem;
+                                position: absolute;
+                                text-align: center;
+                                transform: translateZ(0.2rem);
+                                transform-style: preserve-3d;
 
-                    .genres {
-                        display: flex;
-                        flex-wrap: wrap;
-                        gap: 0.25rem;
-                        justify-content: center;
+                                .booklet-walls {
+                                    color: $foreground;
+                                }
 
-                        .genre {
-                            @include tag-pill;
+                                .name {
+                                    @include mono-label;
+
+                                    font-size: 0.8rem;
+                                }
+                            }
                         }
                     }
 
-                    .slogan {
-                        @include mono-label;
+                    .base {
+                        .back {
+                            align-items: center;
+                            background: $surface;
+                            border: 1px solid rgb(white, 0.2);
+                            display: flex;
+                            flex-direction: column;
+                            gap: 0.75rem;
+                            height: 100%;
+                            overflow-y: auto;
+                            padding: 1.5rem 1rem;
+                            text-align: center;
 
-                        color: $text-dim;
-                        font-size: 0.7rem;
-                        margin-top: auto;
+                            .name {
+                                @include mono-label;
+
+                                font-size: 1.25rem;
+                            }
+
+                            .genres {
+                                display: flex;
+                                flex-wrap: wrap;
+                                gap: 0.25rem;
+                                justify-content: center;
+
+                                .genre {
+                                    @include tag-pill;
+                                }
+                            }
+
+                            .slogan {
+                                @include mono-label;
+
+                                color: $text-dim;
+                                font-size: 0.7rem;
+                                margin-top: auto;
+                            }
+
+                            .actions {
+                                justify-content: center;
+                            }
+                        }
+
+                        .tray {
+                            align-items: center;
+                            display: flex;
+                            justify-content: center;
+                            transform-style: preserve-3d;
+
+                            @include fill-parent;
+
+                            .disc {
+                                aspect-ratio: 1;
+                                background: linear-gradient(
+                                    135deg,
+                                    color-mix(in srgb, $accent 45%, white),
+                                    $accent 35%,
+                                    color-mix(in srgb, $accent 45%, black) 65%,
+                                    $accent
+                                );
+                                border-radius: 50%;
+                                position: relative;
+                                transform: translateZ(0.2rem);
+                                transform-style: preserve-3d;
+                                width: 88%;
+
+                                .disc-walls {
+                                    color: $accent;
+                                }
+
+                                // The hub the disc clips onto
+                                .hub {
+                                    background: radial-gradient(
+                                        circle,
+                                        #111 30%,
+                                        #777 32%,
+                                        #444
+                                    );
+                                    border-radius: 50%;
+                                    inset: 40%;
+                                    position: absolute;
+                                    transform: translateZ(0.3rem);
+                                    transform-style: preserve-3d;
+
+                                    .hub-walls {
+                                        color: #777;
+                                    }
+                                }
+                            }
+                        }
                     }
 
-                    .actions {
-                        justify-content: center;
+                    // Lies open, shifted over so that both halves are in view
+                    &--open {
+                        transform: rotateY(0deg) translateX(50%) scale(1);
+
+                        .lid {
+                            transform: rotateY(-165deg);
+                        }
+
+                        // Two halves side by side are too wide for a phone
+                        @media (width <= 768px) {
+                            transform: rotateY(0deg) translateX(32%) scale(0.65);
+                        }
                     }
                 }
 
-                .side {
-                    position: absolute;
-
-                    &--top,
-                    &--bottom {
-                        background: #3d3d3d;
-                        height: var(--depth);
-                        left: 0;
-                        top: calc(50% - var(--depth) / 2);
-                        width: 100%;
-                    }
-
-                    &--left,
-                    &--right {
-                        background: #2e2e2e;
-                        height: 100%;
-                        left: calc(50% - var(--depth) / 2);
-                        top: 0;
-                        width: var(--depth);
-                    }
-
-                    // The cover is half as tall again as it is wide
-                    &--top {
-                        transform: rotateX(90deg)
-                            translateZ(calc(var(--width) * 0.75));
-                    }
-
-                    &--right {
-                        transform: rotateY(90deg)
-                            translateZ(calc(var(--width) / 2));
-                    }
-
-                    &--bottom {
-                        transform: rotateX(-90deg)
-                            translateZ(calc(var(--width) * 0.75));
-                    }
-
-                    &--left {
-                        @include mono-label;
-
-                        font-size: 0.8rem;
-                        line-height: var(--depth);
-                        overflow: hidden;
-                        text-align: center;
-                        text-overflow: ellipsis;
-                        transform: rotateY(-90deg)
-                            translateZ(calc(var(--width) / 2));
-                        white-space: nowrap;
-                        writing-mode: vertical-rl;
-                    }
-                }
-
-                &--flipped {
-                    --turn: 198deg;
-                }
-
-                // Desktop turns are eased by the orbit stage
+                // The orbit stage only adds perspective on desktop
                 @media (width <= 768px) {
-                    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+                    transform: perspective(1600px) rotateX(var(--pitch))
+                        rotateY(calc(var(--yaw) * -1));
                 }
             }
         }
@@ -191,6 +234,16 @@
             .stage .box {
                 transform: rotateX(0deg) rotateY(0deg);
                 transition: transform 0.35s ease;
+
+                // Lands face on, shutting as it goes
+                .case {
+                    transform: rotateY(0deg) translateX(0) scale(1);
+                    transition-duration: 0.35s;
+
+                    .lid {
+                        transition-duration: 0.35s;
+                    }
+                }
             }
         }
     }
@@ -203,7 +256,9 @@
         .held {
             animation: none;
 
-            .stage .box {
+            .stage .box,
+            .stage .box .case,
+            .stage .box .case .lid {
                 transition: none;
             }
         }

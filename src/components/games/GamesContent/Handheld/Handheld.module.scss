@@ -497,3 +497,11 @@ $lift: 0.6rem;
         }
     }
 }
+
+// There is no depth to see on a flat console
+@media (width <= 768px) {
+    .case-walls,
+    .control-walls {
+        display: none;
+    }
+}

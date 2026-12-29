@@ -114,3 +114,10 @@ $raise: 0.5rem;
         top: 84%;
     }
 }
+
+// There is no depth to see on a flat console
+@media (width <= 768px) {
+    .walls {
+        display: none;
+    }
+}

@@ -1,0 +1,128 @@
+@use '@/styles/mixins' as *;
+
+$depth: 0.75rem;
+$wall: 0.25rem;
+
+// A shallow tray, open towards the viewer at its own plane and closed at the
+// back. Every face points away from the plastic it belongs to
+.case-half {
+    transform-style: preserve-3d;
+
+    @include fill-parent;
+
+    > * {
+        backface-visibility: hidden;
+    }
+
+    .outer {
+        transform: rotateY(180deg) translateZ($depth);
+
+        @include fill-parent;
+    }
+
+    .floor {
+        background: #1c1c1c;
+        inset: $wall;
+        position: absolute;
+        transform: translateZ(calc(#{$wall} - #{$depth}));
+        transform-style: preserve-3d;
+    }
+
+    // The outsides of the four walls, folded back from the opening
+    .wall {
+        position: absolute;
+
+        &--top,
+        &--bottom {
+            height: $depth;
+        }
+
+        &--left,
+        &--right {
+            width: $depth;
+        }
+
+        &--top {
+            background: #3d3d3d;
+            inset: auto 0 100%;
+            transform: rotateX(90deg);
+            transform-origin: bottom;
+        }
+
+        &--right {
+            background: #2e2e2e;
+            inset: 0 auto 0 100%;
+            transform: rotateY(90deg);
+            transform-origin: left;
+        }
+
+        &--bottom {
+            background: #262626;
+            inset: 100% 0 auto;
+            transform: rotateX(-90deg);
+            transform-origin: top;
+        }
+
+        &--left {
+            background: #2e2e2e;
+            inset: 0 100% 0 auto;
+            transform: rotateY(-90deg);
+            transform-origin: right;
+        }
+    }
+
+    // Their insides, reaching down to the floor
+    .liner {
+        position: absolute;
+
+        &--top,
+        &--bottom {
+            height: calc(#{$depth} - #{$wall});
+            left: $wall;
+            right: $wall;
+        }
+
+        &--left,
+        &--right {
+            bottom: $wall;
+            top: $wall;
+            width: calc(#{$depth} - #{$wall});
+        }
+
+        &--top {
+            background: #101010;
+            top: $wall;
+            transform: rotateX(-90deg);
+            transform-origin: top;
+        }
+
+        &--right {
+            background: #262626;
+            right: $wall;
+            transform: rotateY(-90deg);
+            transform-origin: right;
+        }
+
+        &--bottom {
+            background: #333;
+            bottom: $wall;
+            transform: rotateX(90deg);
+            transform-origin: bottom;
+        }
+
+        &--left {
+            background: #262626;
+            left: $wall;
+            transform: rotateY(90deg);
+            transform-origin: left;
+        }
+    }
+
+    // The lip around the opening
+    .rim {
+        border: $wall solid #3a3a3a;
+        pointer-events: none;
+
+        @include fill-parent;
+    }
+}

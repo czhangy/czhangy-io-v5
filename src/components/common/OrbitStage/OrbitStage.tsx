@@ -10,6 +10,9 @@ type OrbitStageProps = {
     className: string;
     // Adjusts the viewpoint and spacing around the object
     stageClassName?: string;
+    // Also turns by touch and on narrow screens, where objects otherwise stay
+    // flat. The caller has to set touch-action and any perspective there
+    turnsOnTouch?: boolean;
     children: React.ReactNode;
 };
 
@@ -17,6 +20,7 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
     defaultPitch,
     className,
     stageClassName = '',
+    turnsOnTouch = false,
     children,
 }) => {
     // -------------------------------------------------------------------------
@@ -52,13 +56,16 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
     // -------------------------------------------------------------------------
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
-        // Some content handles its own pointer, and mobile stays flat. Portals
-        // such as modals bubble events here without being inside the stage
+        const isFlat: boolean =
+            !turnsOnTouch &&
+            (e.pointerType !== 'mouse' ||
+                window.innerWidth <= MOBILE_MAX_WIDTH_PX);
+        // Some content handles its own pointer. Portals such as modals bubble
+        // events here without being inside the stage
         if (
+            isFlat ||
             !e.currentTarget.contains(e.target as Node) ||
-            e.pointerType !== 'mouse' ||
             e.button !== 0 ||
-            window.innerWidth <= MOBILE_MAX_WIDTH_PX ||
             (e.target as Element).closest('[data-no-orbit]') ||
             isOnScrollbar(e)
         ) {

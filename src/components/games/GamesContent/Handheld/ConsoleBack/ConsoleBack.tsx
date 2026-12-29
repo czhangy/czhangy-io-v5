@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import Polaroid from '@/components/common/Polaroid/Polaroid';
-import Walls from '@/components/games/GamesContent/Handheld/Walls/Walls';
+import Walls from '@/components/common/Walls/Walls';
 import { CIRCLE_OUTLINE } from '@/lib/static/constants';
 import styles from './ConsoleBack.module.scss';
 
