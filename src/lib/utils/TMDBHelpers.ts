@@ -1,7 +1,7 @@
 import { Content, TMDBResponse } from '@/lib/static/types';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
-const IMAGE_BASE = 'https://image.tmdb.org/t/p/w185';
+const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
 const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
 
 type TMDBMultiResult = {

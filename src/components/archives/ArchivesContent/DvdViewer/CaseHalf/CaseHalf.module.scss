@@ -6,12 +6,16 @@ $wall: 0.25rem;
 // A shallow tray, open towards the viewer at its own plane and closed at the
 // back. Every face points away from the plastic it belongs to
 .case-half {
+    // Its own plane lies across the opening, and would swallow clicks meant for
+    // what is inside
+    pointer-events: none;
     transform-style: preserve-3d;
 
     @include fill-parent;
 
     > * {
         backface-visibility: hidden;
+        pointer-events: auto;
     }
 
     .outer {

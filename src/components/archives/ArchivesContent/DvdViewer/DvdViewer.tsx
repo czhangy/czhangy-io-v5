@@ -58,6 +58,7 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [isClosing, setIsClosing] = useState<boolean>(false);
+    const [isSpinning, setIsSpinning] = useState<boolean>(false);
 
     // -------------------------------------------------------------------------
     // HANDLERS
@@ -65,6 +66,16 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     const handleToggleOpen = (): void => {
         setIsOpen((prev) => !prev);
+    };
+
+    // The tray around the disc is what shuts the case
+    const handleDiscClick = (e: React.MouseEvent): void => {
+        e.stopPropagation();
+        setIsSpinning(true);
+    };
+
+    const handleSpinEnd = (): void => {
+        setIsSpinning(false);
     };
 
     const handleDelete = (): void => {
@@ -211,7 +222,11 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                                 className={styles.tray}
                                 onClick={handleToggleOpen}
                             >
-                                <div className={styles.disc}>
+                                <div
+                                    className={`${styles.disc}${isSpinning ? ` ${styles['disc--spinning']}` : ''}`}
+                                    onClick={handleDiscClick}
+                                    onAnimationEnd={handleSpinEnd}
+                                >
                                     <Walls
                                         outline={CIRCLE_OUTLINE}
                                         width={100}

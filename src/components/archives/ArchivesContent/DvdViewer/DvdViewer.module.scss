@@ -1,6 +1,9 @@
 @use '@/styles/constants' as *;
 @use '@/styles/mixins' as *;
 
+// How far the disc sits above the floor of its tray
+$disc-lift: 0.2rem;
+
 @keyframes overlay-in {
     from {
         background: transparent;
@@ -56,6 +59,9 @@
             touch-action: none;
 
             .box {
+                // Only the case's own surfaces take clicks, as the flat planes
+                // holding them would swallow those meant for the disc
+                pointer-events: none;
                 transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
                 transform-style: preserve-3d;
 
@@ -165,7 +171,7 @@
                                 );
                                 border-radius: 50%;
                                 position: relative;
-                                transform: translateZ(0.2rem);
+                                transform: translateZ($disc-lift);
                                 transform-style: preserve-3d;
                                 width: 88%;
 
@@ -214,6 +220,15 @@
                                         color: #777;
                                     }
                                 }
+
+                                &--spinning {
+                                    animation: spin-disc 1.6s
+                                        cubic-bezier(0.3, 0, 0.2, 1);
+
+                                    @media (prefers-reduced-motion: reduce) {
+                                        animation: none;
+                                    }
+                                }
                             }
                         }
                     }
@@ -259,6 +274,16 @@
                 }
             }
         }
+    }
+}
+
+@keyframes spin-disc {
+    from {
+        transform: translateZ($disc-lift) rotate(0);
+    }
+
+    to {
+        transform: translateZ($disc-lift) rotate(3turn);
     }
 }
 
