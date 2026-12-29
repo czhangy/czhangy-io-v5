@@ -65,6 +65,7 @@ const NewFileForm: React.FC<NewFileFormProps> = ({ initialValues }) => {
     return (
         <FileForm
             submitLabel="Publish"
+            backHref="/files"
             initialValues={initialValues}
             onSubmit={handleSubmit}
             onChange={handleChange}

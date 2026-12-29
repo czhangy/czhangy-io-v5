@@ -5,6 +5,7 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import AddButton from '@/components/common/AddButton/AddButton';
 import FormField from '@/components/common/FormField/FormField';
+import Terminal from '@/components/files/Terminal/Terminal';
 import LinkIcon from '@/lib/icons/LinkIcon';
 import ListIcon from '@/lib/icons/ListIcon';
 import QuoteIcon from '@/lib/icons/QuoteIcon';
@@ -15,6 +16,8 @@ import TagsField from './TagsField/TagsField';
 
 type FileFormProps = {
     submitLabel: string;
+    // Where the status bar link leads back to
+    backHref: string;
     initialValues?: Partial<CreateFileParams>;
     onSubmit: (values: CreateFileParams) => Promise<void>;
     onChange?: (values: CreateFileParams) => void;
@@ -22,6 +25,7 @@ type FileFormProps = {
 
 const FileForm: React.FC<FileFormProps> = ({
     submitLabel,
+    backHref,
     initialValues,
     onSubmit,
     onChange,
@@ -164,131 +168,166 @@ const FileForm: React.FC<FileFormProps> = ({
 
     return (
         <div className={styles['file-form']}>
-            <FormField
-                label="Title"
-                value={title}
-                onChange={setTitle}
-                autoFocus
-            />
-            <TagsField label="Tags" tags={tags} onChange={setTags} />
-            <div className={styles['body-field']}>
-                <span className={styles.label}>Body</span>
-                <div className={styles.toolbar}>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.bold)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor?.chain().focus().toggleBold().run()
-                        }
-                    >
-                        <span className={styles.bold}>B</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.italic)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor?.chain().focus().toggleItalic().run()
-                        }
-                    >
-                        <span className={styles.italic}>I</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.underline)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor?.chain().focus().toggleUnderline().run()
-                        }
-                    >
-                        <span className={styles.underline}>U</span>
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.heading1)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor
-                                ?.chain()
-                                .focus()
-                                .toggleHeading({ level: 1 })
-                                .run()
-                        }
-                    >
-                        H1
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.heading2)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor
-                                ?.chain()
-                                .focus()
-                                .toggleHeading({ level: 2 })
-                                .run()
-                        }
-                    >
-                        H2
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.heading3)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor
-                                ?.chain()
-                                .focus()
-                                .toggleHeading({ level: 3 })
-                                .run()
-                        }
-                    >
-                        H3
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.bulletList)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor?.chain().focus().toggleBulletList().run()
-                        }
-                    >
-                        <ListIcon />
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.blockquote)}
-                        disabled={!editor}
-                        onClick={() =>
-                            editor?.chain().focus().toggleBlockquote().run()
-                        }
-                    >
-                        <QuoteIcon />
-                    </button>
-                    <button
-                        type="button"
-                        className={toolbarButtonClass(editorState.link)}
-                        disabled={!editor}
-                        onClick={handleToggleLink}
-                    >
-                        <LinkIcon />
-                    </button>
+            <Terminal
+                action={{ href: backHref, label: '← FILES', isBack: true }}
+                noOrbit
+            >
+                <div className={styles.fields}>
+                    <FormField
+                        label="Title"
+                        value={title}
+                        onChange={setTitle}
+                        autoFocus
+                    />
+                    <TagsField label="Tags" tags={tags} onChange={setTags} />
+                    <div className={styles['body-field']}>
+                        <span className={styles.label}>Body</span>
+                        <div className={styles.toolbar}>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(editorState.bold)}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor?.chain().focus().toggleBold().run()
+                                }
+                            >
+                                <span className={styles.bold}>B</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.italic
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor?.chain().focus().toggleItalic().run()
+                                }
+                            >
+                                <span className={styles.italic}>I</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.underline
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleUnderline()
+                                        .run()
+                                }
+                            >
+                                <span className={styles.underline}>U</span>
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.heading1
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleHeading({ level: 1 })
+                                        .run()
+                                }
+                            >
+                                H1
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.heading2
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleHeading({ level: 2 })
+                                        .run()
+                                }
+                            >
+                                H2
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.heading3
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleHeading({ level: 3 })
+                                        .run()
+                                }
+                            >
+                                H3
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.bulletList
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleBulletList()
+                                        .run()
+                                }
+                            >
+                                <ListIcon />
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(
+                                    editorState.blockquote
+                                )}
+                                disabled={!editor}
+                                onClick={() =>
+                                    editor
+                                        ?.chain()
+                                        .focus()
+                                        .toggleBlockquote()
+                                        .run()
+                                }
+                            >
+                                <QuoteIcon />
+                            </button>
+                            <button
+                                type="button"
+                                className={toolbarButtonClass(editorState.link)}
+                                disabled={!editor}
+                                onClick={handleToggleLink}
+                            >
+                                <LinkIcon />
+                            </button>
+                        </div>
+                        <EditorContent editor={editor} />
+                    </div>
+                    {error ? (
+                        <span className={styles.error}>{error}</span>
+                    ) : null}
+                    <AddButton
+                        label={isSubmitting ? 'Saving...' : submitLabel}
+                        disabled={!isValid}
+                        onSubmit={handleSubmit}
+                    />
+                    {isLinkModalOpen ? (
+                        <LinkModal
+                            onConfirm={handleConfirmLink}
+                            onCancel={handleCancelLink}
+                        />
+                    ) : null}
                 </div>
-                <EditorContent editor={editor} />
-            </div>
-            {error ? <span className={styles.error}>{error}</span> : null}
-            <AddButton
-                label={isSubmitting ? 'Saving...' : submitLabel}
-                disabled={!isValid}
-                onSubmit={handleSubmit}
-            />
-            {isLinkModalOpen ? (
-                <LinkModal
-                    onConfirm={handleConfirmLink}
-                    onCancel={handleCancelLink}
-                />
-            ) : null}
+            </Terminal>
         </div>
     );
 };

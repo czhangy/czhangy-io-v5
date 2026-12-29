@@ -1,9 +1,8 @@
-import GlitchText from '@/components/common/GlitchText/GlitchText';
+import FilesLayout from '@/components/files/FilesLayout/FilesLayout';
 import { FILE_DRAFT_ID } from '@/lib/static/constants';
 import { prisma } from '@/lib/static/prisma';
 import { CreateFileParams } from '@/lib/static/types';
 import NewFileForm from './NewFileForm/NewFileForm';
-import styles from './NewFilePage.module.scss';
 
 const NewFilePage = async () => {
     // -------------------------------------------------------------------------
@@ -23,12 +22,9 @@ const NewFilePage = async () => {
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['new-file-page']}>
-            <div className={styles.content}>
-                <GlitchText text="NEW FILE" className={styles.title} />
-                <NewFileForm initialValues={initialValues} />
-            </div>
-        </div>
+        <FilesLayout title="NEW FILE">
+            <NewFileForm initialValues={initialValues} />
+        </FilesLayout>
     );
 };
 

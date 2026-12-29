@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation';
-import GlitchText from '@/components/common/GlitchText/GlitchText';
+import FilesLayout from '@/components/files/FilesLayout/FilesLayout';
 import { prisma } from '@/lib/static/prisma';
 import { FileEntry } from '@/lib/static/types';
 import FileHelpers from '@/lib/utils/FileHelpers';
 import EditFileForm from './EditFileForm/EditFileForm';
-import styles from './EditFilePage.module.scss';
 
 type EditFilePageProps = {
     slug: string;
@@ -26,12 +25,9 @@ const EditFilePage = async ({ slug }: EditFilePageProps) => {
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['edit-file-page']}>
-            <div className={styles.content}>
-                <GlitchText text="EDIT FILE" className={styles.title} />
-                <EditFileForm entry={entry} />
-            </div>
-        </div>
+        <FilesLayout title="EDIT FILE">
+            <EditFileForm entry={entry} />
+        </FilesLayout>
     );
 };
 

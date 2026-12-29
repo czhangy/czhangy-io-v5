@@ -1,10 +1,8 @@
-import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
-import GlitchText from '@/components/common/GlitchText/GlitchText';
+import FilesLayout from '@/components/files/FilesLayout/FilesLayout';
 import { prisma } from '@/lib/static/prisma';
 import { FileEntry } from '@/lib/static/types';
 import FileHelpers from '@/lib/utils/FileHelpers';
 import FilesContent from './FilesContent/FilesContent';
-import styles from './FilesPage.module.scss';
 
 type FilesPageProps = {
     file?: string;
@@ -26,13 +24,9 @@ const FilesPage = async ({ file }: FilesPageProps) => {
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['files-page']}>
-            <DriftingBackground className={styles.documents} />
-            <div className={styles.content}>
-                <GlitchText text="FILES" className={styles.title} />
-                <FilesContent initialEntries={entries} initialSlug={file} />
-            </div>
-        </div>
+        <FilesLayout title="FILES">
+            <FilesContent initialEntries={entries} initialSlug={file} />
+        </FilesLayout>
     );
 };
 

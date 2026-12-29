@@ -32,6 +32,7 @@ const EditFileForm: React.FC<EditFileFormProps> = ({ entry }) => {
     return (
         <FileForm
             submitLabel="Save"
+            backHref={`/files?file=${entry.slug}`}
             initialValues={{
                 title: entry.title,
                 tags: entry.tags,
