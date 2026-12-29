@@ -103,7 +103,12 @@ const GamePanel: React.FC<GamePanelProps> = ({
                 </div>
             ) : (
                 // The games page arrives with this game in the console
-                <Link href="/status/games" className={styles.content}>
+                <Link
+                    href={
+                        game ? `/status/games?game=${game.id}` : '/status/games'
+                    }
+                    className={styles.content}
+                >
                     {game ? (
                         <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}

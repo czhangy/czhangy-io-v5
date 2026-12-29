@@ -309,17 +309,16 @@
     border: 1px solid $border-accent;
 }
 
-// A home panel row that opens what it lists, tinting its .title on hover
+// A home panel row that opens what it lists. Its parent must be positioned
 @mixin panel-row-link {
+    @include stretched-link;
+
     align-items: center;
     color: inherit;
     display: flex;
+    flex: 1;
     gap: 0.6rem;
+    min-width: 0;
+    padding: 0.35rem 0.75rem;
     text-decoration: none;
-
-    @media (hover: hover) {
-        &:hover .title {
-            color: $accent;
-        }
-    }
 }

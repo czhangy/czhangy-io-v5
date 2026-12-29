@@ -2,7 +2,12 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    margin-top: 2rem;
+    margin-top: 1rem;
+
+    // Tipping the table back already drops its far edge well below the title
+    @media (width > 768px) {
+        margin-top: -1.5rem;
+    }
 
     // Cards laid out across the tabletop
     .top {

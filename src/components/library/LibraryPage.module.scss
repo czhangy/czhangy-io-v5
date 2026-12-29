@@ -7,10 +7,16 @@
     align-items: center;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     padding: 1.5rem;
 
     @media (width <= 768px) {
         padding: 1rem;
+    }
+
+    // An open book, a closed one, reading glasses and a bookmark
+    .books {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg transform='translate(23 23) scale(1.4)'%3E%3Cpath fill-rule='evenodd' d='M1.5 5c4-1.7 7.2-1.2 9.8 1v14.5c-2.6-2.1-5.8-2.6-9.8-1zM22.5 5c-4-1.7-7.2-1.2-9.8 1v14.5c2.6-2.1 5.8-2.6 9.8-1z'/%3E%3C/g%3E%3Cg transform='translate(103 23) scale(1.4)'%3E%3Cpath fill-rule='evenodd' d='M4.5 4.5A2.5 2.5 0 0 1 7 2h12.5v16H7a1.25 1.25 0 0 0 0 2.5h12.5V22H7a2.5 2.5 0 0 1-2.5-2.5zM9 6h7v1.8H9z'/%3E%3C/g%3E%3Cg transform='translate(23 103) scale(1.4)'%3E%3Cpath fill-rule='evenodd' d='M1 14.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM2.7 14.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0zM13 14.5a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM14.7 14.5a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0z'/%3E%3Cpath fill-rule='evenodd' d='M10.5 12.6q1.5-1.6 3 0v2q-1.5-1.4-3 0z'/%3E%3Cpath fill-rule='evenodd' d='M1.2 13l2.3-8H7v1.7H4.8l-1.9 6.8zM22.8 13l-2.3-8H17v1.7h2.2l1.9 6.8z'/%3E%3C/g%3E%3Cg transform='translate(103 103) scale(1.4)'%3E%3Cpath fill-rule='evenodd' d='M6 2h12v20l-6-4.6L6 22z'/%3E%3C/g%3E%3C/svg%3E");
     }
 
     .content {

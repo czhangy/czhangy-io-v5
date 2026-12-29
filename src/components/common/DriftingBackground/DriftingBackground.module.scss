@@ -1,0 +1,35 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// A whole number of every page's tiles, which are 160px or 240px by 160px, so
+// that drifting by exactly this never jumps
+$period: 480px;
+
+// Behind the page's content, as .page-main is its own stacking context
+.drifting-background {
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: fixed;
+    z-index: -1;
+
+    // Overhangs the top and left, to cover what the drift leaves behind
+    .pattern {
+        animation: drift 36s linear infinite;
+        background: rgb($accent, 0.09);
+        inset: -$period 0 0 (-$period);
+        position: absolute;
+    }
+}
+
+@keyframes drift {
+    to {
+        transform: translate($period, $period);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drifting-background .pattern {
+        animation: none;
+    }
+}

@@ -1,3 +1,4 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Content } from '@/lib/static/types';
@@ -34,6 +35,7 @@ const ArchivesPage = async ({ linkedId }: ArchivesPageProps) => {
 
     return (
         <div className={styles['archives-page']}>
+            <DriftingBackground className={styles.film} />
             <div className={styles.content}>
                 <GlitchText text="ARCHIVES" className={styles.title} />
                 <ArchivesContent initialEntries={entries} linkedId={linkedId} />
