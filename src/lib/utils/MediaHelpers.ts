@@ -26,16 +26,16 @@ export default class MediaHelpers {
         );
     };
 
-    // Calls back whenever the query starts or stops matching, until the returned
-    // function is called
-    static subscribeToQuery = (
-        query: string,
-        onChange: () => void
-    ): (() => void) => {
-        const list = window.matchMedia(query);
-        list.addEventListener('change', onChange);
-        return () => list.removeEventListener('change', onChange);
-    };
+    // The latest few added. Old entries are dated to the epoch, so never count
+    static findNewReleaseIds = (
+        entries: { id: number; addedAt: string }[],
+        count: number
+    ): number[] =>
+        entries
+            .filter((e) => Date.parse(e.addedAt) > 0)
+            .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt))
+            .slice(0, count)
+            .map((e) => e.id);
 
     static prefersReducedMotion = (): boolean => {
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

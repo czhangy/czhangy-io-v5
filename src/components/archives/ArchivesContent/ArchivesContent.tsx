@@ -6,6 +6,7 @@ import Controls from '@/components/common/Controls/Controls';
 import { useSession } from '@/lib/context/SessionContext';
 import { Content } from '@/lib/static/types';
 import ContentHelpers from '@/lib/utils/ContentHelpers';
+import MediaHelpers from '@/lib/utils/MediaHelpers';
 import StringHelpers from '@/lib/utils/StringHelpers';
 import AddContentModal from './AddContentModal/AddContentModal';
 import styles from './ArchivesContent.module.scss';
@@ -138,12 +139,10 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     const matchingEntries: Content[] = entries.filter(isMatch);
 
-    // Old entries are dated to the epoch, so they are never new
-    const newReleaseIds: number[] = entries
-        .filter((e) => Date.parse(e.addedAt) > 0)
-        .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt))
-        .slice(0, NEW_RELEASE_COUNT)
-        .map((e) => e.id);
+    const newReleaseIds: number[] = MediaHelpers.findNewReleaseIds(
+        entries,
+        NEW_RELEASE_COUNT
+    );
 
     // Admins have the blank case taking up a pocket at the end
     const faceCount: number = Math.max(

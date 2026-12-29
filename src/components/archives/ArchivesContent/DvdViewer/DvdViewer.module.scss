@@ -4,275 +4,185 @@
 // How far the disc sits above the floor of its tray
 $disc-lift: 0.2rem;
 
-@keyframes overlay-in {
-    from {
-        background: transparent;
+.case {
+    aspect-ratio: 2 / 3;
+    position: relative;
+
+    // Rests a little turned, to show its hinge
+    transform: rotateY(18deg) translateX(0) scale(1);
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    // Swings on the seam down the spine
+    .lid {
+        transform: rotateY(0deg);
+        transform-origin: left;
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        @include fill-parent;
+
+        // Turned to face the other half
+        .cover {
+            transform: rotateY(180deg);
+
+            // Taped to the floor of the lid
+            .photo {
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%) translateZ(1px) rotate(-6deg);
+                width: 60%;
+            }
+        }
     }
-}
 
-@keyframes overlay-out {
-    to {
-        background: transparent;
-    }
-}
+    .base {
+        .back {
+            align-items: center;
+            background: $surface;
+            border: 1px solid rgb(white, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            height: 100%;
+            justify-content: safe center;
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+            scrollbar-color: $border-subtle transparent;
+            scrollbar-width: thin;
+            text-align: center;
 
-@keyframes pull-out {
-    from {
-        transform: translate(var(--from-x), var(--from-y))
-            scale(var(--from-scale));
-    }
-}
+            // Swipes up and down scroll a long summary, while
+            // sideways ones still turn the case
+            touch-action: pan-y;
 
-@keyframes put-back {
-    to {
-        transform: translate(var(--from-x), var(--from-y))
-            scale(var(--from-scale));
-    }
-}
+            .tagline,
+            .summary {
+                font-family: $font-mono;
+                font-size: 0.75rem;
+                line-height: 1.5;
+            }
 
-.overlay {
-    align-items: center;
-    animation: overlay-in 0.3s ease;
-    background: rgb(black, 0.75);
-    display: flex;
-    flex-direction: column;
-    inset: 0;
-    justify-content: center;
-    padding: 1.5rem;
-    position: fixed;
+            .tagline {
+                color: $accent;
+            }
 
-    // Above the navbar, but beneath the confirmation modals
-    z-index: 900;
+            .genres {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                justify-content: center;
 
-    .held {
-        --width: min(18rem, 70vw, 40vh);
+                .genre {
+                    @include tag-pill;
+                }
+            }
 
-        animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        width: var(--width);
+            .summary {
+                color: $text-mid;
+                flex-shrink: 0;
+            }
 
-        &:focus {
-            outline: none;
+            .actions {
+                justify-content: center;
+            }
         }
 
-        .stage {
-            padding: 2rem 0;
-            touch-action: none;
+        .tray {
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            transform-style: preserve-3d;
 
-            .box {
-                // Only the case's own surfaces take clicks, as the flat planes
-                // holding them would swallow those meant for the disc
-                pointer-events: none;
-                transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
+            @include fill-parent;
+
+            .disc {
+                aspect-ratio: 1;
+                background: linear-gradient(
+                    135deg,
+                    color-mix(in srgb, $accent 55%, $surface),
+                    color-mix(in srgb, $accent 35%, $surface) 35%,
+                    color-mix(in srgb, $accent 20%, black) 65%,
+                    color-mix(in srgb, $accent 40%, $surface)
+                );
+                border-radius: 50%;
+                position: relative;
+                transform: translateZ($disc-lift);
                 transform-style: preserve-3d;
+                width: 88%;
 
-                .case {
-                    aspect-ratio: 2 / 3;
-                    position: relative;
+                .disc-walls {
+                    color: color-mix(in srgb, $accent 45%, $surface);
+                }
 
-                    // Rests a little turned, to show its hinge
-                    transform: rotateY(18deg) translateX(0) scale(1);
+                // Printed across the top, clear of the hub
+                .title {
+                    @include mono-label;
+
+                    filter: drop-shadow(0 0 2px rgb(black, 0.8));
+                    font-size: 0.8rem;
+                    height: 16%;
+                    left: 28%;
+                    object-fit: contain;
+                    overflow: hidden;
+                    position: absolute;
+                    text-align: center;
+                    top: 18%;
+                    transform: translateZ(1px);
+                    width: 44%;
+                }
+
+                // The hub the disc clips onto
+                .hub {
+                    background: radial-gradient(
+                        circle closest-side,
+                        #111 68%,
+                        #777 70%,
+                        #555
+                    );
+                    border-radius: 50%;
+                    inset: 43%;
+                    position: absolute;
+                    transform: translateZ(0.15rem);
                     transform-style: preserve-3d;
-                    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-                    // Swings on the seam down the spine
-                    .lid {
-                        transform: rotateY(0deg);
-                        transform-origin: left;
-                        transform-style: preserve-3d;
-                        transition: transform 0.6s
-                            cubic-bezier(0.2, 0.8, 0.2, 1);
-
-                        @include fill-parent;
-
-                        // Turned to face the other half
-                        .cover {
-                            transform: rotateY(180deg);
-
-                            // Taped to the floor of the lid
-                            .photo {
-                                left: 50%;
-                                top: 50%;
-                                transform: translate(-50%, -50%) translateZ(1px)
-                                    rotate(-6deg);
-                                width: 60%;
-                            }
-                        }
+                    .hub-walls {
+                        color: #777;
                     }
+                }
 
-                    .base {
-                        .back {
-                            align-items: center;
-                            background: $surface;
-                            border: 1px solid rgb(white, 0.2);
-                            display: flex;
-                            flex-direction: column;
-                            gap: 0.75rem;
-                            height: 100%;
-                            justify-content: safe center;
-                            overflow-y: auto;
-                            padding: 1.5rem 1rem;
-                            scrollbar-color: $border-subtle transparent;
-                            scrollbar-width: thin;
-                            text-align: center;
+                &--spinning {
+                    animation: spin-disc 1.6s cubic-bezier(0.3, 0, 0.2, 1);
 
-                            // Swipes up and down scroll a long summary, while
-                            // sideways ones still turn the case
-                            touch-action: pan-y;
-
-                            .tagline,
-                            .summary {
-                                font-family: $font-mono;
-                                font-size: 0.75rem;
-                                line-height: 1.5;
-                            }
-
-                            .tagline {
-                                color: $accent;
-                            }
-
-                            .genres {
-                                display: flex;
-                                flex-wrap: wrap;
-                                gap: 0.25rem;
-                                justify-content: center;
-
-                                .genre {
-                                    @include tag-pill;
-                                }
-                            }
-
-                            .summary {
-                                color: $text-mid;
-                                flex-shrink: 0;
-                            }
-
-                            .actions {
-                                justify-content: center;
-                            }
-                        }
-
-                        .tray {
-                            align-items: center;
-                            display: flex;
-                            justify-content: center;
-                            transform-style: preserve-3d;
-
-                            @include fill-parent;
-
-                            .disc {
-                                aspect-ratio: 1;
-                                background: linear-gradient(
-                                    135deg,
-                                    color-mix(in srgb, $accent 55%, $surface),
-                                    color-mix(in srgb, $accent 35%, $surface)
-                                        35%,
-                                    color-mix(in srgb, $accent 20%, black) 65%,
-                                    color-mix(in srgb, $accent 40%, $surface)
-                                );
-                                border-radius: 50%;
-                                position: relative;
-                                transform: translateZ($disc-lift);
-                                transform-style: preserve-3d;
-                                width: 88%;
-
-                                .disc-walls {
-                                    color: color-mix(
-                                        in srgb,
-                                        $accent 45%,
-                                        $surface
-                                    );
-                                }
-
-                                // Printed across the top, clear of the hub
-                                .title {
-                                    @include mono-label;
-
-                                    filter: drop-shadow(
-                                        0 0 2px rgb(black, 0.8)
-                                    );
-                                    font-size: 0.8rem;
-                                    height: 16%;
-                                    left: 28%;
-                                    object-fit: contain;
-                                    overflow: hidden;
-                                    position: absolute;
-                                    text-align: center;
-                                    top: 18%;
-                                    transform: translateZ(1px);
-                                    width: 44%;
-                                }
-
-                                // The hub the disc clips onto
-                                .hub {
-                                    background: radial-gradient(
-                                        circle closest-side,
-                                        #111 68%,
-                                        #777 70%,
-                                        #555
-                                    );
-                                    border-radius: 50%;
-                                    inset: 43%;
-                                    position: absolute;
-                                    transform: translateZ(0.15rem);
-                                    transform-style: preserve-3d;
-
-                                    .hub-walls {
-                                        color: #777;
-                                    }
-                                }
-
-                                &--spinning {
-                                    animation: spin-disc 1.6s
-                                        cubic-bezier(0.3, 0, 0.2, 1);
-
-                                    @media (prefers-reduced-motion: reduce) {
-                                        animation: none;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Lies open, shifted over so that both halves are in view
-                    &--open {
-                        transform: rotateY(0deg) translateX(50%) scale(1);
-
-                        .lid {
-                            transform: rotateY(-165deg);
-                        }
-
-                        // Two halves side by side are too wide for a phone
-                        @media (width <= 768px) {
-                            transform: rotateY(0deg) translateX(32%) scale(0.65);
-                        }
+                    @media (prefers-reduced-motion: reduce) {
+                        animation: none;
                     }
                 }
             }
         }
     }
 
-    // Turns to face front on the way back to its pocket
+    // Lands face on, shutting on the way
     &--closing {
-        animation: overlay-out 0.35s ease forwards;
-        pointer-events: none;
+        transform: rotateY(0deg) translateX(0) scale(1);
+        transition-duration: 0.35s;
 
-        .held {
-            animation: put-back 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        .lid {
+            transition-duration: 0.35s;
+        }
+    }
 
-            .stage .box {
-                transform: rotateX(0deg) rotateY(0deg);
-                transition: transform 0.35s ease;
+    // Lies open, shifted over so that both halves are in view
+    &--open {
+        transform: rotateY(0deg) translateX(50%) scale(1);
 
-                // Lands face on, shutting as it goes
-                .case {
-                    transform: rotateY(0deg) translateX(0) scale(1);
-                    transition-duration: 0.35s;
+        .lid {
+            transform: rotateY(-165deg);
+        }
 
-                    .lid {
-                        transition-duration: 0.35s;
-                    }
-                }
-            }
+        // Two halves side by side are too wide for a phone
+        @media (width <= 768px) {
+            transform: rotateY(0deg) translateX(32%) scale(0.65);
         }
     }
 }
@@ -288,17 +198,8 @@ $disc-lift: 0.2rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .overlay {
-        animation: none;
-
-        .held {
-            animation: none;
-
-            .stage .box,
-            .stage .box .case,
-            .stage .box .case .lid {
-                transition: none;
-            }
-        }
+    .case,
+    .case .lid {
+        transition: none;
     }
 }

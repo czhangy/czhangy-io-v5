@@ -1,0 +1,93 @@
+@keyframes overlay-in {
+    from {
+        background: transparent;
+    }
+}
+
+@keyframes overlay-out {
+    to {
+        background: transparent;
+    }
+}
+
+@keyframes pull-out {
+    from {
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+}
+
+@keyframes put-back {
+    to {
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+}
+
+.overlay {
+    align-items: center;
+    animation: overlay-in 0.3s ease;
+    background: rgb(black, 0.75);
+    display: flex;
+    flex-direction: column;
+    inset: 0;
+    justify-content: center;
+    padding: 1.5rem;
+    position: fixed;
+
+    // Above the navbar, but beneath the confirmation modals
+    z-index: 900;
+
+    .held {
+        --width: min(18rem, 70vw, 40vh);
+
+        animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        width: var(--width);
+
+        &:focus {
+            outline: none;
+        }
+
+        .stage {
+            padding: 2rem 0;
+            touch-action: none;
+
+            .box {
+                // Only the item's own surfaces take clicks, as the flat planes
+                // holding them would swallow those meant for what is inside
+                pointer-events: none;
+                transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
+                transform-style: preserve-3d;
+            }
+        }
+    }
+
+    // Turns to face front on the way back
+    &--closing {
+        animation: overlay-out 0.35s ease forwards;
+        pointer-events: none;
+
+        .held {
+            animation: put-back 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+
+            .stage .box {
+                transform: rotateX(0deg) rotateY(0deg);
+                transition: transform 0.35s ease;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .overlay {
+        animation: none;
+
+        .held {
+            animation: none;
+
+            .stage .box {
+                transition: none;
+            }
+        }
+    }
+}

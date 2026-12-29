@@ -1,0 +1,151 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$wood: color-mix(in srgb, $accent 18%, $surface);
+$wood-dark: color-mix(in srgb, black 35%, $wood);
+$depth: 8rem;
+
+// How thick each shelf board is
+$board: 0.75rem;
+
+// An open-fronted case, its front edge at the object's own plane
+.bookshelf {
+    border: 0.5rem solid $wood;
+    margin: 0 auto;
+    max-width: 40rem;
+    outline: 2px solid $border-accent;
+
+    // Only the books are hit tested, so no 3D face can swallow their clicks.
+    // Dragging still reaches the stage behind
+    pointer-events: none;
+    transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
+
+    .shelf {
+        align-items: flex-end;
+        display: flex;
+        gap: 2px;
+        height: 11rem;
+        justify-content: center;
+        list-style: none;
+        margin: 0 0 $board;
+        padding: 0 0.5rem;
+        position: relative;
+        transform-style: preserve-3d;
+
+        li {
+            transform-style: preserve-3d;
+        }
+
+        .pick {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: block;
+            padding: 0;
+            pointer-events: auto;
+            transform-style: preserve-3d;
+
+            &:focus-visible {
+                outline: 2px solid $accent;
+            }
+
+            // Tips out of the row
+            @media (hover: hover) {
+                &:hover > span {
+                    filter: none;
+                    transform: translateZ(1.5rem) rotateX(-8deg);
+                }
+            }
+
+            // Off the shelf while it is being looked at
+            &--picked {
+                visibility: hidden;
+            }
+        }
+
+        .blank {
+            @include blank-slot;
+
+            height: 8.5rem;
+            pointer-events: auto;
+            width: 2rem;
+        }
+
+        // The board the books stand on: this is its front edge, with its top and
+        // underside reaching back from there
+        .plank {
+            background: color-mix(in srgb, white 8%, $wood);
+            border-bottom: 1px solid $border-accent;
+            border-top: 2px solid $border-accent;
+            height: $board;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            transform-style: preserve-3d;
+
+            &::before,
+            &::after {
+                content: '';
+
+                // Stops short of the back, which it would otherwise show through
+                height: calc(#{$depth} - 0.5rem);
+                left: 0;
+                position: absolute;
+                right: 0;
+            }
+
+            &::before {
+                background: $wood;
+                bottom: 100%;
+                transform: rotateX(90deg);
+                transform-origin: bottom;
+            }
+
+            &::after {
+                background: $wood-dark;
+                top: 100%;
+                transform: rotateX(-90deg);
+                transform-origin: top;
+            }
+        }
+    }
+
+    .side {
+        background: $wood-dark;
+        border: 2px solid $border-accent;
+        position: absolute;
+
+        @include box-faces($depth, 0.5rem);
+    }
+
+    .back {
+        background: $wood-dark;
+        border: 2px solid $border-accent;
+        inset: -0.5rem;
+        position: absolute;
+        transform: translateZ(-$depth);
+    }
+
+    // The outside of the back, seen once the case is turned round
+    .rear {
+        backface-visibility: hidden;
+        inset: -0.5rem;
+
+        // Stops clicks here reaching the books on the far side
+        pointer-events: auto;
+        position: absolute;
+        transform: translateZ(calc(-#{$depth} - 1px)) rotateY(180deg);
+
+        .photo {
+            bottom: 3rem;
+            left: 3rem;
+            transform: rotate(-10deg);
+            width: 6.5rem;
+        }
+    }
+
+    @media (width <= 768px) {
+        max-width: 20rem;
+    }
+}

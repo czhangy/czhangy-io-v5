@@ -1,16 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
-import AdminActions from '@/components/common/AdminActions/AdminActions';
 import AlertModal from '@/components/common/AlertModal/AlertModal';
 import Controls from '@/components/common/Controls/Controls';
-import HighlightMatch from '@/components/common/HighlightMatch/HighlightMatch';
-import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
+import useIsPhone from '@/lib/hooks/useIsPhone';
 import { Book } from '@/lib/static/types';
 import BookHelpers from '@/lib/utils/BookHelpers';
+import MediaHelpers from '@/lib/utils/MediaHelpers';
+import StringHelpers from '@/lib/utils/StringHelpers';
 import AddBookModal from './AddBookModal/AddBookModal';
+import Bookshelf from './Bookshelf/Bookshelf';
+import BookViewer from './BookViewer/BookViewer';
 import styles from './LibraryContent.module.scss';
 
 type LibraryContentProps = {
@@ -22,13 +23,16 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const ITEMS_PER_PAGE: number = 10;
+    const SHELF_COUNT: number = 3;
+    // As many as the home panel shows
+    const NEW_RELEASE_COUNT: number = 5;
 
     // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
     const { role } = useSession();
+    const isPhone: boolean = useIsPhone();
 
     // -------------------------------------------------------------------------
     // STATE
@@ -36,6 +40,10 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
 
     const [entries, setEntries] = useState<Book[]>(initialEntries);
     const [page, setPage] = useState<number>(1);
+    const [picked, setPicked] = useState<{
+        id: number;
+        origin: DOMRect;
+    } | null>(null);
     const [isAddOpen, setIsAddOpen] = useState<boolean>(false);
     const [errorMessage, setErrorMessage] = useState<string>('');
     const [searchQuery, setSearchQuery] = useState<string>('');
@@ -44,14 +52,15 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     // HANDLERS
     // -------------------------------------------------------------------------
 
-    const handleAdd = (entry: Book): void => {
+    const handleAdd = (entry: Book, pageSize: number): void => {
         const filtered = entries.filter((e) => e.id !== entry.id);
         const nextEntries = [...filtered, entry].sort((a, b) =>
             a.name.toLowerCase().localeCompare(b.name.toLowerCase())
         );
         const index = nextEntries.findIndex((e) => e.id === entry.id);
         setEntries(nextEntries);
-        setPage(Math.floor(index / ITEMS_PER_PAGE) + 1);
+        setSearchQuery('');
+        setPage(Math.floor(index / pageSize) + 1);
     };
 
     const handleFeature = async (entry: Book): Promise<void> => {
@@ -71,13 +80,7 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     const handleDelete = async (id: number): Promise<void> => {
         const success = await BookHelpers.delete(id);
         if (!success) return;
-        const nextEntries = entries.filter((e) => e.id !== id);
-        const newTotalPages = Math.max(
-            1,
-            Math.ceil(filterEntries(nextEntries).length / ITEMS_PER_PAGE)
-        );
-        setEntries(nextEntries);
-        setPage((p) => Math.min(p, newTotalPages));
+        setEntries((prev) => prev.filter((e) => e.id !== id));
     };
 
     const handleSearchChange = (value: string): void => {
@@ -94,39 +97,43 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
         setErrorMessage('');
     };
 
-    const handlePrevPage = (): void => {
-        setPage((p) => p - 1);
+    const handlePick = (book: Book, origin: DOMRect): void => {
+        setPicked({ id: book.id, origin });
     };
 
-    const handleNextPage = (): void => {
-        setPage((p) => p + 1);
+    const handlePutBack = (): void => {
+        setPicked(null);
     };
-
-    // -------------------------------------------------------------------------
-    // COMPUTATIONS
-    // -------------------------------------------------------------------------
-
-    const filterEntries = (list: Book[]): Book[] =>
-        list.filter((e) =>
-            e.name.toLowerCase().includes(searchQuery.toLowerCase())
-        );
 
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
 
     const isAdmin: boolean = role === 'ADMIN';
+    const booksPerShelf: number = isPhone ? 7 : 14;
+    const booksPerPage: number = SHELF_COUNT * booksPerShelf;
 
-    const filteredEntries: Book[] = filterEntries(entries);
-
-    const totalPages: number = Math.max(
-        1,
-        Math.ceil(filteredEntries.length / ITEMS_PER_PAGE)
+    const matchingEntries: Book[] = entries.filter((e) =>
+        StringHelpers.foldForSearch(e.name).includes(
+            StringHelpers.foldForSearch(searchQuery.trim())
+        )
     );
 
-    const paginatedEntries: Book[] = filteredEntries.slice(
-        (page - 1) * ITEMS_PER_PAGE,
-        page * ITEMS_PER_PAGE
+    const newReleaseIds: number[] = MediaHelpers.findNewReleaseIds(
+        entries,
+        NEW_RELEASE_COUNT
+    );
+
+    // Admins have the gap for a new book taking up a place at the end
+    const totalPages: number = Math.max(
+        1,
+        Math.ceil((matchingEntries.length + (isAdmin ? 1 : 0)) / booksPerPage)
+    );
+    // Deleting can leave the last page with nothing on it
+    const currentPage: number = Math.min(page, totalPages);
+
+    const pickedEntry: Book | undefined = entries.find(
+        (e) => e.id === picked?.id
     );
 
     // -------------------------------------------------------------------------
@@ -135,33 +142,50 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
 
     return (
         <div className={styles['library-content']}>
-            <Controls
-                backLink={{ href: '/', label: '← Back to Home' }}
-                search={{
-                    value: searchQuery,
-                    placeholder: 'Search books...',
-                    onChange: handleSearchChange,
-                }}
-                add={{
-                    label: 'Add Book',
-                    isAdmin,
-                    onClick: () => setIsAddOpen(true),
-                }}
-                pagination={{
-                    page,
-                    totalPages,
-                    onPrev: handlePrevPage,
-                    onNext: handleNextPage,
-                }}
-            >
-                {isAddOpen ? (
-                    <AddBookModal
-                        onClose={() => setIsAddOpen(false)}
-                        onAdd={handleAdd}
-                        onError={handleAddError}
-                    />
-                ) : null}
-            </Controls>
+            <Bookshelf
+                books={matchingEntries.slice(
+                    (currentPage - 1) * booksPerPage,
+                    currentPage * booksPerPage
+                )}
+                shelfCount={SHELF_COUNT}
+                booksPerShelf={booksPerShelf}
+                newReleaseIds={newReleaseIds}
+                pickedId={picked?.id ?? null}
+                onPick={handlePick}
+                onAdd={isAdmin ? () => setIsAddOpen(true) : undefined}
+            />
+            <div className={styles.toolbar}>
+                <Controls
+                    search={{
+                        value: searchQuery,
+                        placeholder: 'Search books...',
+                        onChange: handleSearchChange,
+                    }}
+                    pagination={{
+                        page: currentPage,
+                        totalPages,
+                        onPrev: () => setPage(currentPage - 1),
+                        onNext: () => setPage(currentPage + 1),
+                    }}
+                />
+            </div>
+            {picked && pickedEntry ? (
+                <BookViewer
+                    book={pickedEntry}
+                    isAdmin={isAdmin}
+                    originRect={picked.origin}
+                    onFeature={() => handleFeature(pickedEntry)}
+                    onDelete={() => handleDelete(pickedEntry.id)}
+                    onClose={handlePutBack}
+                />
+            ) : null}
+            {isAddOpen ? (
+                <AddBookModal
+                    onClose={() => setIsAddOpen(false)}
+                    onAdd={(entry: Book) => handleAdd(entry, booksPerPage)}
+                    onError={handleAddError}
+                />
+            ) : null}
             {errorMessage ? (
                 <AlertModal
                     title="ERROR"
@@ -169,57 +193,6 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
                     onClose={handleErrorClose}
                 />
             ) : null}
-            <ul className={styles.list}>
-                {paginatedEntries.map((entry) => (
-                    <li key={entry.id} className={styles.item}>
-                        <Image
-                            className={styles.cover}
-                            src={entry.cover}
-                            alt={`${entry.name} cover`}
-                            width={43}
-                            height={60}
-                        />
-                        <div className={styles.info}>
-                            <span className={styles.name}>
-                                <HighlightMatch
-                                    text={entry.name}
-                                    query={searchQuery}
-                                />
-                            </span>
-                            <span className={styles.author}>
-                                {entry.author}
-                            </span>
-                            {entry.genres.length > 0 ? (
-                                <div className={styles.genres}>
-                                    {entry.genres.slice(0, 2).map((g) => (
-                                        <span
-                                            key={g}
-                                            className={styles['genre-tag']}
-                                        >
-                                            {g}
-                                        </span>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </div>
-                        {isAdmin ? (
-                            <AdminActions
-                                entryName={entry.name}
-                                onHighlight={() => handleFeature(entry)}
-                                onDelete={() => handleDelete(entry.id)}
-                            />
-                        ) : null}
-                    </li>
-                ))}
-            </ul>
-            <div className={styles.pagination}>
-                <Pagination
-                    page={page}
-                    totalPages={totalPages}
-                    onPrev={handlePrevPage}
-                    onNext={handleNextPage}
-                />
-            </div>
         </div>
     );
 };
