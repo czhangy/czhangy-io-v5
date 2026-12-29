@@ -6,6 +6,7 @@ import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
 import { Game } from '@/lib/static/types';
 import GameHelpers from '@/lib/utils/GameHelpers';
+import StringHelpers from '@/lib/utils/StringHelpers';
 import AddGameModal from './AddGameModal/AddGameModal';
 import EditGameModal from './EditGameModal/EditGameModal';
 import GameListItem from './GameListItem/GameListItem';
@@ -104,12 +105,14 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // COMPUTATIONS
     // -------------------------------------------------------------------------
 
-    const filterGames = (list: Game[]): Game[] =>
-        list.filter(
+    const filterGames = (list: Game[]): Game[] => {
+        const foldedQuery = StringHelpers.foldForSearch(searchQuery);
+        return list.filter(
             (g) =>
                 g.id !== highlightedId &&
-                g.name.toLowerCase().includes(searchQuery.toLowerCase())
+                StringHelpers.foldForSearch(g.name).includes(foldedQuery)
         );
+    };
 
     // -------------------------------------------------------------------------
     // RENDERING
