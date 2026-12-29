@@ -36,19 +36,23 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     // The edges of the case, with the title down its hinge
     const SIDES: string[] = ['top', 'right', 'bottom', 'left'];
+    // A press that travels further than this is a drag, not a click
+    const CLICK_SLOP_PX: number = 6;
 
     // -------------------------------------------------------------------------
     // HOOKS
     // -------------------------------------------------------------------------
 
     const heldRef = useRef<HTMLDivElement>(null);
-    const flipRef = useRef<HTMLButtonElement>(null);
+    // Where a press that could close the view began
+    const pressRef = useRef<{ x: number; y: number } | null>(null);
 
     // -------------------------------------------------------------------------
     // STATE
     // -------------------------------------------------------------------------
 
     const [isFlipped, setIsFlipped] = useState<boolean>(false);
+    const [isClosing, setIsClosing] = useState<boolean>(false);
 
     // -------------------------------------------------------------------------
     // HANDLERS
@@ -58,8 +62,58 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
         setIsFlipped((prev) => !prev);
     };
 
-    const handleOverlayClick = (e: React.MouseEvent): void => {
-        if (e.target === e.currentTarget) onClose();
+    const handleBackClick = (e: React.MouseEvent): void => {
+        const target = e.target as Element;
+        // Admin buttons and their modals do their own thing
+        if (e.currentTarget.contains(target) && !target.closest('button')) {
+            handleFlip();
+        }
+    };
+
+    const handleCaseKeyDown = (e: React.KeyboardEvent): void => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === Key.Enter || e.key === Key.Space) {
+            e.preventDefault();
+            handleFlip();
+        }
+    };
+
+    const handlePointerDown = (e: React.PointerEvent): void => {
+        const target = e.target as Element;
+        // Confirmation modals bubble events here from outside the view
+        const isOutside: boolean =
+            e.currentTarget.contains(target) &&
+            !target.closest(`.${styles.box}, button`);
+        pressRef.current = isOutside ? { x: e.clientX, y: e.clientY } : null;
+    };
+
+    // Turning the case also ends in a click, which mustn't close the view
+    const handleClick = (e: React.MouseEvent): void => {
+        const press = pressRef.current;
+        pressRef.current = null;
+        if (!press) return;
+        const travelled: number = Math.hypot(
+            e.clientX - press.x,
+            e.clientY - press.y
+        );
+        if (travelled < CLICK_SLOP_PX) startClose();
+    };
+
+    const handleAnimationEnd = (e: React.AnimationEvent): void => {
+        if (isClosing && e.target === e.currentTarget) onClose();
+    };
+
+    // -------------------------------------------------------------------------
+    // COMPUTATIONS
+    // -------------------------------------------------------------------------
+
+    // Sends the case back to its pocket before closing
+    const startClose = (): void => {
+        if (MediaHelpers.prefersReducedMotion()) {
+            onClose();
+        } else {
+            setIsClosing(true);
+        }
     };
 
     // -------------------------------------------------------------------------
@@ -74,18 +128,18 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     useEffect(() => {
         const opener = document.activeElement as HTMLElement | null;
-        flipRef.current?.focus({ preventScroll: true });
+        heldRef.current?.focus({ preventScroll: true });
         return () => opener?.focus({ preventScroll: true });
     }, []);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent): void => {
-            if (e.key === Key.Escape) onClose();
+            if (e.key === Key.Escape) startClose();
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [onClose]);
+    });
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -93,13 +147,21 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
 
     return createPortal(
         <div
-            className={styles.overlay}
+            className={`${styles.overlay}${isClosing ? ` ${styles['overlay--closing']}` : ''}`}
             role="dialog"
             aria-modal="true"
             aria-label={entry.name}
-            onClick={handleOverlayClick}
+            onPointerDown={handlePointerDown}
+            onClick={handleClick}
+            onAnimationEnd={handleAnimationEnd}
         >
-            <div ref={heldRef} className={styles.held}>
+            <div
+                ref={heldRef}
+                className={styles.held}
+                tabIndex={0}
+                aria-label="Turn the case over"
+                onKeyDown={handleCaseKeyDown}
+            >
                 <OrbitStage
                     defaultPitch={0}
                     className={`${styles.box}${isFlipped ? ` ${styles['box--flipped']}` : ''}`}
@@ -108,7 +170,7 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                     <div className={styles.front} onClick={handleFlip}>
                         <DvdCover entry={entry} isNewRelease={isNewRelease} />
                     </div>
-                    <div className={styles.back} onClick={handleFlip}>
+                    <div className={styles.back} onClick={handleBackClick}>
                         <span className={styles.name}>{entry.name}</span>
                         <div className={styles.genres}>
                             {entry.genres.map((genre) => (
@@ -118,6 +180,14 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                             ))}
                         </div>
                         <span className={styles.slogan}>DVD VIDEO</span>
+                        {isAdmin ? (
+                            <AdminActions
+                                className={styles.actions}
+                                entryName={entry.name}
+                                onHighlight={onFeature}
+                                onDelete={onDelete}
+                            />
+                        ) : null}
                     </div>
                     {SIDES.map((side) => (
                         <span
@@ -129,30 +199,6 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
                         </span>
                     ))}
                 </OrbitStage>
-            </div>
-            <div className={styles.buttons}>
-                <button
-                    ref={flipRef}
-                    type="button"
-                    className={styles.button}
-                    onClick={handleFlip}
-                >
-                    FLIP
-                </button>
-                <button
-                    type="button"
-                    className={styles.button}
-                    onClick={onClose}
-                >
-                    PUT BACK
-                </button>
-                {isAdmin ? (
-                    <AdminActions
-                        entryName={entry.name}
-                        onHighlight={onFeature}
-                        onDelete={onDelete}
-                    />
-                ) : null}
             </div>
         </div>,
         document.body

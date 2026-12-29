@@ -7,8 +7,21 @@
     }
 }
 
+@keyframes overlay-out {
+    to {
+        background: transparent;
+    }
+}
+
 @keyframes pull-out {
     from {
+        transform: translate(var(--from-x), var(--from-y))
+            scale(var(--from-scale));
+    }
+}
+
+@keyframes put-back {
+    to {
         transform: translate(var(--from-x), var(--from-y))
             scale(var(--from-scale));
     }
@@ -20,7 +33,6 @@
     background: rgb(black, 0.75);
     display: flex;
     flex-direction: column;
-    gap: 2rem;
     inset: 0;
     justify-content: center;
     padding: 1.5rem;
@@ -35,6 +47,10 @@
 
         animation: pull-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         width: var(--width);
+
+        &:focus-visible {
+            outline: 1px solid $accent;
+        }
 
         .stage {
             padding: 2rem 0;
@@ -93,6 +109,10 @@
                         color: $text-dim;
                         font-size: 0.7rem;
                         margin-top: auto;
+                    }
+
+                    .actions {
+                        justify-content: center;
                     }
                 }
 
@@ -160,21 +180,18 @@
         }
     }
 
-    .buttons {
-        align-items: center;
-        display: flex;
-        gap: 0.5rem;
+    // Turns to face front on the way back to its pocket
+    &--closing {
+        animation: overlay-out 0.35s ease forwards;
+        pointer-events: none;
 
-        // Stays clickable when the case is turned across it
-        position: relative;
-        z-index: 1;
+        .held {
+            animation: put-back 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 
-        .button {
-            @include game-button;
-
-            background: $background;
-            cursor: pointer;
-            padding: 0.5rem 0.75rem;
+            .stage .box {
+                transform: rotateX(0deg) rotateY(0deg);
+                transition: transform 0.35s ease;
+            }
         }
     }
 }
