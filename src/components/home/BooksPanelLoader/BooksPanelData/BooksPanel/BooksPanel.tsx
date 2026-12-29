@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import SearchInput from '@/components/common/SearchInput/SearchInput';
 import EditButton from '@/components/home/EditButton/EditButton';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
@@ -164,33 +165,42 @@ const BooksPanel: React.FC<BooksPanelProps> = ({
                 >
                     {entries.map((entry) => (
                         <li key={entry.id} className={styles.item}>
-                            <Image
-                                className={styles.cover}
-                                src={entry.cover}
-                                alt={`${entry.name} cover`}
-                                width={43}
-                                height={60}
-                            />
-                            <div className={styles.info}>
-                                <span className={styles.title}>
-                                    {entry.name}
-                                </span>
-                                <span className={styles.author}>
-                                    {entry.author}
-                                </span>
-                                {entry.genres.length > 0 ? (
-                                    <div className={styles.metadata}>
-                                        {entry.genres.slice(0, 2).map((g) => (
-                                            <span
-                                                key={g}
-                                                className={styles['genre-tag']}
-                                            >
-                                                {g}
-                                            </span>
-                                        ))}
-                                    </div>
-                                ) : null}
-                            </div>
+                            <Link
+                                className={styles.link}
+                                href={`/status/library?book=${entry.id}`}
+                            >
+                                <Image
+                                    className={styles.cover}
+                                    src={entry.cover}
+                                    alt={`${entry.name} cover`}
+                                    width={43}
+                                    height={60}
+                                />
+                                <div className={styles.info}>
+                                    <span className={styles.title}>
+                                        {entry.name}
+                                    </span>
+                                    <span className={styles.author}>
+                                        {entry.author}
+                                    </span>
+                                    {entry.genres.length > 0 ? (
+                                        <div className={styles.metadata}>
+                                            {entry.genres
+                                                .slice(0, 2)
+                                                .map((g) => (
+                                                    <span
+                                                        key={g}
+                                                        className={
+                                                            styles['genre-tag']
+                                                        }
+                                                    >
+                                                        {g}
+                                                    </span>
+                                                ))}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </Link>
                         </li>
                     ))}
                 </ul>

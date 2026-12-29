@@ -30,40 +30,42 @@
         width: 100%;
 
         .item {
-            align-items: center;
-            display: flex;
-            gap: 0.6rem;
             padding-right: 0.35rem;
 
-            .poster {
-                border-radius: 2px;
-                flex-shrink: 0;
-                object-fit: cover;
-            }
+            .link {
+                @include panel-row-link;
 
-            .info {
-                display: flex;
-                flex: 1;
-                flex-direction: column;
-                gap: 0.25rem;
-                min-width: 0;
-
-                .title {
-                    @include mono-label;
-
-                    font-size: 0.85rem;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
+                .poster {
+                    border-radius: 2px;
+                    flex-shrink: 0;
+                    object-fit: cover;
                 }
 
-                .metadata {
+                .info {
                     display: flex;
-                    flex-wrap: wrap;
+                    flex: 1;
+                    flex-direction: column;
                     gap: 0.25rem;
+                    min-width: 0;
 
-                    .genre-tag {
-                        @include panel-tag;
+                    .title {
+                        @include mono-label;
+
+                        font-size: 0.85rem;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        transition: color 0.15s ease;
+                        white-space: nowrap;
+                    }
+
+                    .metadata {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 0.25rem;
+
+                        .genre-tag {
+                            @include panel-tag;
+                        }
                     }
                 }
             }

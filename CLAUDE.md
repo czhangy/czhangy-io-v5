@@ -134,6 +134,7 @@ Before writing a raw CSS value in a component SCSS file, check whether it belong
 - `panel-surface` — surface background, subtle square border and drop shadow — use for home panels and floating HUD controls; home panels also pair it with `PanelGlow` (in `components/common/`) and `position: relative`
 - `hud-control` — borderless button or link within a `panel-surface`, with accent hover tint and focus outline
 - `blank-slot` — dashed empty slot that adds to a collection; set its shape and size alongside
+- `panel-row-link` — a home panel row linking to what it lists, with accent hover on its `.title`
 - `focus-glow` — `border-color: $accent` + `box-shadow` accent glow — use in `:focus` blocks on interactive input elements
 
 ### SCSS nesting

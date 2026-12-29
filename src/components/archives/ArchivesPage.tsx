@@ -4,7 +4,12 @@ import { Content } from '@/lib/static/types';
 import ArchivesContent from './ArchivesContent/ArchivesContent';
 import styles from './ArchivesPage.module.scss';
 
-const ArchivesPage = async () => {
+type ArchivesPageProps = {
+    // The entry to open on arrival
+    linkedId: number | null;
+};
+
+const ArchivesPage = async ({ linkedId }: ArchivesPageProps) => {
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -31,7 +36,7 @@ const ArchivesPage = async () => {
         <div className={styles['archives-page']}>
             <div className={styles.content}>
                 <GlitchText text="ARCHIVES" className={styles.title} />
-                <ArchivesContent initialEntries={entries} />
+                <ArchivesContent initialEntries={entries} linkedId={linkedId} />
             </div>
         </div>
     );

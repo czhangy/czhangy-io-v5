@@ -169,6 +169,9 @@ const DvdRack: React.FC<DvdRackProps> = ({
                                                     {entry ? (
                                                         <button
                                                             type="button"
+                                                            data-entry-id={
+                                                                entry.id
+                                                            }
                                                             className={
                                                                 styles.pick
                                                             }

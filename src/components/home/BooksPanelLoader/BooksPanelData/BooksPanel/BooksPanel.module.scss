@@ -30,49 +30,51 @@
         width: 100%;
 
         .item {
-            align-items: center;
-            display: flex;
-            gap: 0.6rem;
             padding-right: 0.35rem;
 
-            .cover {
-                border-radius: 2px;
-                flex-shrink: 0;
-                object-fit: cover;
-            }
+            .link {
+                @include panel-row-link;
 
-            .info {
-                display: flex;
-                flex: 1;
-                flex-direction: column;
-                gap: 0.25rem;
-                min-width: 0;
-
-                .title {
-                    @include mono-label;
-
-                    font-size: 0.85rem;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
+                .cover {
+                    border-radius: 2px;
+                    flex-shrink: 0;
+                    object-fit: cover;
                 }
 
-                .author {
-                    @include panel-subtitle;
-
-                    color: $text-mid;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    white-space: nowrap;
-                }
-
-                .metadata {
+                .info {
                     display: flex;
-                    flex-wrap: wrap;
+                    flex: 1;
+                    flex-direction: column;
                     gap: 0.25rem;
+                    min-width: 0;
 
-                    .genre-tag {
-                        @include panel-tag;
+                    .title {
+                        @include mono-label;
+
+                        font-size: 0.85rem;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        transition: color 0.15s ease;
+                        white-space: nowrap;
+                    }
+
+                    .author {
+                        @include panel-subtitle;
+
+                        color: $text-mid;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+
+                    .metadata {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 0.25rem;
+
+                        .genre-tag {
+                            @include panel-tag;
+                        }
                     }
                 }
             }

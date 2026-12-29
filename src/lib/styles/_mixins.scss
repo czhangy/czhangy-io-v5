@@ -308,3 +308,18 @@
     );
     border: 1px solid $border-accent;
 }
+
+// A home panel row that opens what it lists, tinting its .title on hover
+@mixin panel-row-link {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    gap: 0.6rem;
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover .title {
+            color: $accent;
+        }
+    }
+}

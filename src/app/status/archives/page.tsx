@@ -3,6 +3,12 @@ import ArchivesPage from '@/components/archives/ArchivesPage';
 
 export const metadata: Metadata = { title: 'Archives' };
 
-export default function Archives() {
-    return <ArchivesPage />;
+type ArchivesProps = {
+    searchParams: Promise<{ title?: string }>;
+};
+
+export default async function Archives({ searchParams }: ArchivesProps) {
+    const { title } = await searchParams;
+
+    return <ArchivesPage linkedId={title ? Number(title) : null} />;
 }

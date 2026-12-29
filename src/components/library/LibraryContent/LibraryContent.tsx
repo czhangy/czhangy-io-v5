@@ -5,6 +5,7 @@ import AlertModal from '@/components/common/AlertModal/AlertModal';
 import Controls from '@/components/common/Controls/Controls';
 import { useSession } from '@/lib/context/SessionContext';
 import useIsPhone from '@/lib/hooks/useIsPhone';
+import useOpenLinked from '@/lib/hooks/useOpenLinked';
 import { Book } from '@/lib/static/types';
 import BookHelpers from '@/lib/utils/BookHelpers';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
@@ -16,9 +17,14 @@ import styles from './LibraryContent.module.scss';
 
 type LibraryContentProps = {
     initialEntries: Book[];
+    // The entry to open on arrival
+    linkedId: number | null;
 };
 
-const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
+const LibraryContent: React.FC<LibraryContentProps> = ({
+    initialEntries,
+    linkedId,
+}) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
     // -------------------------------------------------------------------------
@@ -32,6 +38,7 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     // -------------------------------------------------------------------------
 
     const { role } = useSession();
+    const contentRef = useOpenLinked(linkedId);
     const isPhone: boolean = useIsPhone();
 
     // -------------------------------------------------------------------------
@@ -39,7 +46,8 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     // -------------------------------------------------------------------------
 
     const [entries, setEntries] = useState<Book[]>(initialEntries);
-    const [page, setPage] = useState<number>(1);
+    // Null until turned by hand, showing the page with the linked book
+    const [page, setPage] = useState<number | null>(null);
     const [picked, setPicked] = useState<{
         id: number;
         origin: DOMRect;
@@ -129,8 +137,14 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
         1,
         Math.ceil((matchingEntries.length + (isAdmin ? 1 : 0)) / booksPerPage)
     );
+    const linkedPage: number = Math.max(
+        1,
+        Math.floor(
+            matchingEntries.findIndex((e) => e.id === linkedId) / booksPerPage
+        ) + 1
+    );
     // Deleting can leave the last page with nothing on it
-    const currentPage: number = Math.min(page, totalPages);
+    const currentPage: number = Math.min(page ?? linkedPage, totalPages);
 
     const pickedEntry: Book | undefined = entries.find(
         (e) => e.id === picked?.id
@@ -141,7 +155,7 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['library-content']}>
+        <div ref={contentRef} className={styles['library-content']}>
             <Bookshelf
                 books={matchingEntries.slice(
                     (currentPage - 1) * booksPerPage,
@@ -175,7 +189,11 @@ const LibraryContent: React.FC<LibraryContentProps> = ({ initialEntries }) => {
                     isAdmin={isAdmin}
                     originRect={picked.origin}
                     onFeature={() => handleFeature(pickedEntry)}
-                    onDelete={() => handleDelete(pickedEntry.id)}
+                    onDelete={() => {
+                        // Stays put if it was the linked book that set the page
+                        setPage(currentPage);
+                        handleDelete(pickedEntry.id);
+                    }}
                     onClose={handlePutBack}
                 />
             ) : null}

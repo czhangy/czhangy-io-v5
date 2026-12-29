@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import SearchInput from '@/components/common/SearchInput/SearchInput';
 import EditButton from '@/components/home/EditButton/EditButton';
 import StatusPanel from '@/components/home/StatusPanel/StatusPanel';
@@ -165,30 +166,39 @@ const ContentPanel: React.FC<ContentPanelProps> = ({
                 >
                     {entries.map((entry) => (
                         <li key={entry.id} className={styles.item}>
-                            <Image
-                                className={styles.poster}
-                                src={entry.poster}
-                                alt={`${entry.name} poster`}
-                                width={43}
-                                height={60}
-                            />
-                            <div className={styles.info}>
-                                <span className={styles.title}>
-                                    {entry.name}
-                                </span>
-                                {entry.genres.length > 0 ? (
-                                    <div className={styles.metadata}>
-                                        {entry.genres.slice(0, 2).map((g) => (
-                                            <span
-                                                key={g}
-                                                className={styles['genre-tag']}
-                                            >
-                                                {g}
-                                            </span>
-                                        ))}
-                                    </div>
-                                ) : null}
-                            </div>
+                            <Link
+                                className={styles.link}
+                                href={`/status/archives?title=${entry.id}`}
+                            >
+                                <Image
+                                    className={styles.poster}
+                                    src={entry.poster}
+                                    alt={`${entry.name} poster`}
+                                    width={43}
+                                    height={60}
+                                />
+                                <div className={styles.info}>
+                                    <span className={styles.title}>
+                                        {entry.name}
+                                    </span>
+                                    {entry.genres.length > 0 ? (
+                                        <div className={styles.metadata}>
+                                            {entry.genres
+                                                .slice(0, 2)
+                                                .map((g) => (
+                                                    <span
+                                                        key={g}
+                                                        className={
+                                                            styles['genre-tag']
+                                                        }
+                                                    >
+                                                        {g}
+                                                    </span>
+                                                ))}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </Link>
                         </li>
                     ))}
                 </ul>
