@@ -1,3 +1,4 @@
+import StringHelpers from '@/lib/utils/StringHelpers';
 import styles from './HighlightMatch.module.scss';
 
 type HighlightMatchProps = {
@@ -20,29 +21,36 @@ const HighlightMatch: React.FC<HighlightMatchProps> = ({ text, query }) => {
         const trimmedQuery = query.trim();
         if (!trimmedQuery) return [{ value: text, matched: false }];
 
-        const lowerText = text.toLowerCase();
-        const lowerQuery = trimmedQuery.toLowerCase();
+        const normalizedText = text.normalize('NFC');
+        const foldedText = StringHelpers.foldForSearch(normalizedText);
+        const foldedQuery = StringHelpers.foldForSearch(trimmedQuery);
         const segments: Segment[] = [];
         let cursor = 0;
-        let matchIndex = lowerText.indexOf(lowerQuery, cursor);
+        let matchIndex = foldedText.indexOf(foldedQuery, cursor);
 
         while (matchIndex !== -1) {
             if (matchIndex > cursor) {
                 segments.push({
-                    value: text.slice(cursor, matchIndex),
+                    value: normalizedText.slice(cursor, matchIndex),
                     matched: false,
                 });
             }
             segments.push({
-                value: text.slice(matchIndex, matchIndex + trimmedQuery.length),
+                value: normalizedText.slice(
+                    matchIndex,
+                    matchIndex + foldedQuery.length
+                ),
                 matched: true,
             });
-            cursor = matchIndex + trimmedQuery.length;
-            matchIndex = lowerText.indexOf(lowerQuery, cursor);
+            cursor = matchIndex + foldedQuery.length;
+            matchIndex = foldedText.indexOf(foldedQuery, cursor);
         }
 
-        if (cursor < text.length) {
-            segments.push({ value: text.slice(cursor), matched: false });
+        if (cursor < normalizedText.length) {
+            segments.push({
+                value: normalizedText.slice(cursor),
+                matched: false,
+            });
         }
 
         return segments;

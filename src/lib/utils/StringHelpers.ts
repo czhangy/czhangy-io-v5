@@ -9,6 +9,21 @@ export default class StringHelpers {
         return words.every((word) => /^[A-Z]/.test(word));
     };
 
+    // Lowercases and strips accents so that "poke" matches "Pokémon". Each
+    // character maps to exactly one, so match indices still line up with the
+    // NFC form of the input.
+    static foldForSearch = (str: string): string =>
+        str
+            .normalize('NFC')
+            .split('')
+            .map((char) => {
+                const base = char
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '');
+                return (base.length === 1 ? base : char).toLowerCase();
+            })
+            .join('');
+
     static formatDuration = (seconds: number): string => {
         if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
         const mins = Math.floor(seconds / 60);
