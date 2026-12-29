@@ -4,6 +4,7 @@
 .navbar {
     align-items: center;
     display: flex;
+    gap: 0.5rem;
     padding: 1.5rem;
     position: relative;
     z-index: 100;
@@ -12,214 +13,189 @@
         padding: 0.75rem;
     }
 
-    .session-badge {
-        @include mono-label;
+    .home-button,
+    .session-tile,
+    .nav-button {
+        @include panel-surface;
 
-        color: $accent;
-        font-size: 1.25rem;
-        letter-spacing: 0.2em;
-        white-space: nowrap;
+        height: 3.25rem;
+        position: relative;
 
         @media (width <= 768px) {
-            font-size: 1rem;
+            height: 2.75rem;
         }
     }
 
-    .preview-toggle {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 0;
+    .home-button,
+    .nav-button {
+        width: 3.25rem;
 
-        &--active {
-            .session-badge {
-                color: $text-dim;
+        @media (width <= 768px) {
+            width: 2.75rem;
+        }
+
+        .face {
+            @include hud-control;
+
+            height: 100%;
+            width: 100%;
+        }
+    }
+
+    .home-button {
+        .face {
+            svg {
+                height: 1.35rem;
+                width: 1.35rem;
+            }
+        }
+    }
+
+    .session-tile {
+        display: flex;
+
+        .session-badge {
+            @include mono-label;
+
+            align-self: center;
+            color: $accent;
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            padding: 0 1rem;
+            white-space: nowrap;
+
+            @media (width <= 768px) {
+                font-size: 0.85rem;
+                padding: 0 0.75rem;
+            }
+        }
+
+        .face {
+            @include hud-control;
+
+            &--previewing {
+                .session-badge {
+                    color: $text-dim;
+                }
             }
         }
     }
 
     .global-nav {
-        align-items: center;
-        display: flex;
-        gap: 0.5rem;
         margin-left: auto;
-
-        .home-link {
-            align-items: center;
-            background: $surface;
-            border: 1px solid $border-subtle;
-            border-radius: 0.5rem;
-            color: $text-mid;
-            display: flex;
-            height: 3.25rem;
-            justify-content: center;
-            transition:
-                border-color 0.15s ease,
-                color 0.15s ease;
-            width: 3.25rem;
-
-            svg {
-                fill: currentcolor;
-                height: 1.25rem;
-                width: 1.25rem;
-            }
-
-            @media (hover: hover) {
-                &:hover {
-                    border-color: $accent;
-                    color: $accent;
-                }
-            }
-        }
 
         .nav-wrapper {
             position: relative;
-        }
 
-        .nav-toggle {
-            align-items: center;
-            background: $surface;
-            border: 1px solid $border-subtle;
-            border-radius: 0.5rem;
-            color: $text-mid;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            height: 3.25rem;
-            justify-content: center;
-            padding: 0;
-            transition:
-                border-color 0.15s ease,
-                color 0.15s ease;
-            width: 3.25rem;
+            .nav-button {
+                .nav-toggle {
+                    flex-direction: column;
+                    gap: 5px;
 
-            .bar {
-                background: currentcolor;
-                border-radius: 1px;
-                height: 2px;
-                transition:
-                    opacity 0.2s ease,
-                    transform 0.25s ease;
-                width: 1.1rem;
-            }
-
-            &--open {
-                border-color: $accent;
-                color: $accent;
-
-                .bar:first-child {
-                    transform: translateY(7px) rotate(45deg);
-                }
-
-                .bar:nth-child(2) {
-                    opacity: 0;
-                }
-
-                .bar:last-child {
-                    transform: translateY(-7px) rotate(-45deg);
-                }
-            }
-
-            @media (hover: hover) {
-                &:hover {
-                    border-color: $accent;
-                    color: $accent;
-                }
-
-                &:not(.nav-toggle--open):hover {
-                    .bar:first-child {
-                        transform: translateY(-2px);
+                    .bar {
+                        background: currentcolor;
+                        height: 2px;
+                        transition:
+                            opacity 0.2s ease,
+                            transform 0.25s ease;
+                        width: 1.1rem;
                     }
 
-                    .bar:last-child {
-                        transform: translateY(2px);
+                    &--open {
+                        color: $accent;
+
+                        .bar:first-child {
+                            transform: translateY(7px) rotate(45deg);
+                        }
+
+                        .bar:nth-child(2) {
+                            opacity: 0;
+                        }
+
+                        .bar:last-child {
+                            transform: translateY(-7px) rotate(-45deg);
+                        }
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                        .bar {
+                            transition: none;
+                        }
                     }
                 }
             }
 
-            @media (prefers-reduced-motion: reduce) {
-                .bar {
-                    transition: none;
-                }
-            }
-        }
+            .menu {
+                @include panel-surface;
 
-        .menu {
-            background: $surface;
-            border: 1px solid $border-subtle;
-            border-radius: 0.5rem;
-            display: flex;
-            flex-direction: column;
-            margin-top: 0.5rem;
-            opacity: 0;
-            overflow: hidden;
-            pointer-events: none;
-            position: absolute;
-            right: 0;
-            transform: translateY(-6px);
-            transition:
-                opacity 0.15s ease,
-                transform 0.15s ease,
-                visibility 0s linear 0.15s;
-            visibility: hidden;
-
-            &--open {
-                opacity: 1;
-                pointer-events: auto;
-                transform: translateY(0);
+                display: flex;
+                flex-direction: column;
+                margin-top: 0.5rem;
+                opacity: 0;
+                overflow: hidden;
+                pointer-events: none;
+                position: absolute;
+                right: 0;
+                transform: translateY(-6px);
                 transition:
                     opacity 0.15s ease,
-                    transform 0.15s ease;
-                visibility: visible;
-            }
-
-            @media (prefers-reduced-motion: reduce) {
-                transition: none;
+                    transform 0.15s ease,
+                    visibility 0s linear 0.15s;
+                visibility: hidden;
 
                 &--open {
+                    opacity: 1;
+                    pointer-events: auto;
+                    transform: translateY(0);
+                    transition:
+                        opacity 0.15s ease,
+                        transform 0.15s ease;
+                    visibility: visible;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
                     transition: none;
-                }
-            }
-        }
 
-        .menu-item {
-            @include mono-label;
-
-            color: $text-dim;
-            font-size: 0.9rem;
-            letter-spacing: 0.15em;
-            padding: 0.875rem 1.25rem;
-            text-align: right;
-            text-decoration: none;
-            transition: color 0.15s ease;
-            white-space: nowrap;
-
-            @media (hover: hover) {
-                &:hover {
-                    color: $foreground;
+                    &--open {
+                        transition: none;
+                    }
                 }
             }
 
-            &--disabled {
-                color: rgba($foreground, 0.2);
-                pointer-events: none;
-            }
+            .menu-item {
+                @include mono-label;
 
-            &--separated {
-                border-top: 1px solid $border-subtle;
-            }
-        }
+                color: $text-dim;
+                font-size: 0.9rem;
+                letter-spacing: 0.15em;
+                padding: 0.875rem 1.25rem;
+                text-align: right;
+                text-decoration: none;
+                transition:
+                    background-color 0.15s ease,
+                    color 0.15s ease;
+                white-space: nowrap;
 
-        @media (width <= 768px) {
-            .home-link {
-                height: 2.75rem;
-                width: 2.75rem;
-            }
+                @media (hover: hover) {
+                    &:hover {
+                        background-color: rgba($accent, 0.08);
+                        color: $accent;
+                    }
+                }
 
-            .nav-toggle {
-                height: 2.75rem;
-                width: 2.75rem;
+                &:focus-visible {
+                    outline: 1px solid $accent;
+                    outline-offset: -1px;
+                }
+
+                &--disabled {
+                    color: rgba($foreground, 0.2);
+                    pointer-events: none;
+                }
+
+                &--separated {
+                    border-top: 1px solid $border-subtle;
+                }
             }
         }
     }

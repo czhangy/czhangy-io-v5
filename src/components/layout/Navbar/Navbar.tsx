@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
+import PanelGlow from '@/components/common/PanelGlow/PanelGlow';
 import { useSession } from '@/lib/context/SessionContext';
 import HomeIcon from '@/lib/icons/HomeIcon';
 import { Key } from '@/lib/static/enums';
@@ -34,6 +35,14 @@ const Navbar: React.FC = () => {
     const handleBadgeClick = (): void => {
         AuthHelpers.setPreview(!isPreviewing);
         window.location.reload();
+    };
+
+    const handleMenuToggleClick = (): void => {
+        setIsOpen((prev) => !prev);
+    };
+
+    const handleMenuItemClick = (): void => {
+        setIsOpen(false);
     };
 
     // -------------------------------------------------------------------------
@@ -96,33 +105,46 @@ const Navbar: React.FC = () => {
 
     return (
         <div className={styles.navbar}>
-            {isAdmin ? (
-                <button
-                    type="button"
-                    className={`${styles['preview-toggle']} ${isPreviewing ? styles['preview-toggle--active'] : ''}`}
-                    onClick={handleBadgeClick}
-                    aria-label="Preview logged out site"
-                    aria-pressed={isPreviewing}
-                >
-                    {badge}
-                </button>
-            ) : (
-                badge
-            )}
-            <div ref={containerRef} className={styles['global-nav']}>
-                <Link href="/" className={styles['home-link']}>
+            <div className={styles['home-button']}>
+                <Link href="/" className={styles.face} aria-label="Home">
                     <HomeIcon />
                 </Link>
+                <PanelGlow />
+            </div>
+            {badge ? (
+                <div className={styles['session-tile']}>
+                    {isAdmin ? (
+                        <button
+                            type="button"
+                            className={`${styles.face} ${isPreviewing ? styles['face--previewing'] : ''}`}
+                            onClick={handleBadgeClick}
+                            aria-label="Preview logged out site"
+                            aria-pressed={isPreviewing}
+                        >
+                            {badge}
+                        </button>
+                    ) : (
+                        badge
+                    )}
+                    <PanelGlow />
+                </div>
+            ) : null}
+            <div ref={containerRef} className={styles['global-nav']}>
                 <div className={styles['nav-wrapper']}>
-                    <button
-                        type="button"
-                        className={`${styles['nav-toggle']} ${isOpen ? styles['nav-toggle--open'] : ''}`}
-                        onClick={() => setIsOpen((prev) => !prev)}
-                    >
-                        <span className={styles.bar} />
-                        <span className={styles.bar} />
-                        <span className={styles.bar} />
-                    </button>
+                    <div className={styles['nav-button']}>
+                        <button
+                            type="button"
+                            className={`${styles.face} ${styles['nav-toggle']} ${isOpen ? styles['nav-toggle--open'] : ''}`}
+                            onClick={handleMenuToggleClick}
+                            aria-expanded={isOpen}
+                            aria-label="Menu"
+                        >
+                            <span className={styles.bar} />
+                            <span className={styles.bar} />
+                            <span className={styles.bar} />
+                        </button>
+                        <PanelGlow />
+                    </div>
                     <nav
                         className={`${styles.menu} ${isOpen ? styles['menu--open'] : ''}`}
                     >
@@ -138,7 +160,7 @@ const Navbar: React.FC = () => {
                                     key={item.href}
                                     href={item.href}
                                     className={`${styles['menu-item']}${isDisabled ? ` ${styles['menu-item--disabled']}` : ''}${isSeparated ? ` ${styles['menu-item--separated']}` : ''}`}
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={handleMenuItemClick}
                                 >
                                     {item.label.toUpperCase()}
                                 </Link>
