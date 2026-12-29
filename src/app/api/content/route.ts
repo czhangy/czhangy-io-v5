@@ -3,6 +3,7 @@ import { SESSION_COOKIE } from '@/lib/static/constants';
 import { prisma } from '@/lib/static/prisma';
 import { Content } from '@/lib/static/types';
 import AuthHelpers from '@/lib/utils/AuthHelpers';
+import TMDBHelpers from '@/lib/utils/TMDBHelpers';
 
 export const POST = async (request: NextRequest) => {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
@@ -12,15 +13,23 @@ export const POST = async (request: NextRequest) => {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, mediaType, poster, genres, isOldEntry, preventDuplicate } =
-        (await request.json()) as {
-            name: string;
-            mediaType: 'movie' | 'tv';
-            poster: string | null;
-            genres: string[];
-            isOldEntry?: boolean;
-            preventDuplicate?: boolean;
-        };
+    const {
+        name,
+        mediaType,
+        poster,
+        genres,
+        tmdbId,
+        isOldEntry,
+        preventDuplicate,
+    } = (await request.json()) as {
+        name: string;
+        mediaType: 'movie' | 'tv';
+        poster: string | null;
+        genres: string[];
+        tmdbId: number;
+        isOldEntry?: boolean;
+        preventDuplicate?: boolean;
+    };
 
     if (!poster || !genres?.length) {
         return NextResponse.json(
@@ -42,6 +51,8 @@ export const POST = async (request: NextRequest) => {
 
     const addedAt = isOldEntry ? new Date(0) : new Date();
 
+    const details = await TMDBHelpers.fetchDetails(tmdbId, mediaType);
+
     const record = await prisma.content.upsert({
         where: { name_poster: { name, poster } },
         create: {
@@ -50,8 +61,9 @@ export const POST = async (request: NextRequest) => {
             poster,
             genres,
             addedAt,
+            ...details,
         },
-        update: { addedAt },
+        update: { addedAt, ...details },
     });
 
     const entry: Content = {

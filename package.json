@@ -12,6 +12,8 @@
         "gen:component": "tsx src/lib/scripts/generators/generateComponent.ts",
         "gen:class": "tsx src/lib/scripts/generators/generateClass.ts",
         "gen:icon": "tsx src/lib/scripts/generators/generateIcon.ts",
+        "backfill:details": "tsx --env-file=.env.local src/lib/scripts/tmdb/backfillDetails.ts",
+        "upgrade:posters": "tsx --env-file=.env.local src/lib/scripts/tmdb/upgradePosters.ts",
         "auth:spotify": "tsx --env-file=.env.local src/lib/scripts/spotify/authorizeSpotify.ts",
         "db:push": "prisma db push && prisma generate",
         "db:seed": "tsx src/prisma/seed.ts",

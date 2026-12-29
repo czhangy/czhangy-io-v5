@@ -1,7 +1,8 @@
-import { TMDBResponse } from '@/lib/static/types';
+import { Content, TMDBResponse } from '@/lib/static/types';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
-const IMAGE_BASE = 'https://image.tmdb.org/t/p/w185';
+const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
+const LOGO_BASE = 'https://image.tmdb.org/t/p/w500';
 
 type TMDBMultiResult = {
     id: number;
@@ -17,6 +18,12 @@ type TMDBMultiResult = {
 
 type TMDBMultiResponse = {
     results: TMDBMultiResult[];
+};
+
+type TMDBDetails = {
+    overview?: string;
+    tagline?: string;
+    images?: { logos: { file_path: string; iso_639_1: string | null }[] };
 };
 
 export default class TMDBHelpers {
@@ -129,5 +136,35 @@ export default class TMDBHelpers {
                     r.media_type as 'movie' | 'tv'
                 ),
             }));
+    }
+
+    // Null if TMDB can't be asked, so that saved details are left as they are
+    static async fetchDetails(
+        tmdbId: number,
+        mediaType: 'movie' | 'tv'
+    ): Promise<Pick<
+        Content,
+        'tmdbId' | 'summary' | 'tagline' | 'logo'
+    > | null> {
+        if (!tmdbId || !this.apiKey) return null;
+        const res = await fetch(
+            `${BASE_URL}/${mediaType}/${tmdbId}?api_key=${this.apiKey}&append_to_response=images&include_image_language=en,null`,
+            { cache: 'no-store' }
+            // The title can still be saved without them
+        ).catch(() => null);
+        if (!res?.ok) return null;
+        const data = (await res.json()) as TMDBDetails;
+        // Vector logos are passed over, as next/image won't serve them
+        const logos = (data.images?.logos ?? []).filter(
+            (l) => !l.file_path.endsWith('.svg')
+        );
+        const logo = logos.find((l) => l.iso_639_1 === 'en') ?? logos[0];
+
+        return {
+            tmdbId,
+            summary: data.overview ?? '',
+            tagline: data.tagline ?? '',
+            logo: logo ? `${LOGO_BASE}${logo.file_path}` : '',
+        };
     }
 }

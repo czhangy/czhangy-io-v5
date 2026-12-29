@@ -38,11 +38,7 @@ const CrtMonitor: React.FC<CrtMonitorProps> = ({ children }) => {
     // -------------------------------------------------------------------------
 
     return (
-        <OrbitStage
-            defaultPitch={0}
-            className={styles.monitor}
-            stageClassName={styles.viewpoint}
-        >
+        <OrbitStage defaultPitch={0} className={styles.monitor}>
             <div className={styles.screen}>
                 {/* Hidden rather than unmounted, so it comes back as it was */}
                 <div className={isOn ? undefined : styles.off}>{children}</div>

@@ -117,6 +117,27 @@
     }
 }
 
+// Dashed outline of an empty slot that adds something to a collection.
+@mixin blank-slot {
+    @include mono-label;
+
+    background: transparent;
+    border: 2px dashed $border-subtle;
+    color: $text-dim;
+    cursor: pointer;
+    font-size: 0.7rem;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease;
+
+    @media (hover: hover) {
+        &:hover {
+            border-color: $accent;
+            color: $accent;
+        }
+    }
+}
+
 // Accent-filled button for primary/confirm actions (form submits, confirm dialogs).
 @mixin accent-button {
     @include mono-label;

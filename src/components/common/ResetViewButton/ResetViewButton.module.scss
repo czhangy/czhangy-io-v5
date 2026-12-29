@@ -1,0 +1,10 @@
+@use '@/styles/mixins' as *;
+
+.reset {
+    @include game-button;
+
+    cursor: pointer;
+    font-size: 0.75rem;
+    padding: 0.35rem 0.75rem;
+    position: absolute;
+}

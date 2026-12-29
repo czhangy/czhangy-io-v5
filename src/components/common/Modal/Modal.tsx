@@ -61,22 +61,7 @@ const Modal: React.FC<ModalProps> = ({
     useLayoutEffect(() => {
         const modal = modalRef.current;
         if (!modal || !originRect) return;
-
-        // Offsets ignore the running animation's transform, unlike client rects
-        const x =
-            originRect.left +
-            originRect.width / 2 -
-            (modal.offsetLeft + modal.offsetWidth / 2);
-        const y =
-            originRect.top +
-            originRect.height / 2 -
-            (modal.offsetTop + modal.offsetHeight / 2);
-        modal.style.setProperty('--from-x', `${x}px`);
-        modal.style.setProperty('--from-y', `${y}px`);
-        modal.style.setProperty(
-            '--from-scale',
-            String(originRect.width / modal.offsetWidth)
-        );
+        MediaHelpers.setGrowOrigin(modal, originRect);
     }, [originRect]);
 
     // -------------------------------------------------------------------------

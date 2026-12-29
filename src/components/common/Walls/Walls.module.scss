@@ -13,9 +13,4 @@
         transform: rotateZ(var(--angle)) rotateX(-90deg);
         transform-origin: 0 0;
     }
-
-    // There is no depth to see on a flat console
-    @media (width <= 768px) {
-        display: none;
-    }
 }

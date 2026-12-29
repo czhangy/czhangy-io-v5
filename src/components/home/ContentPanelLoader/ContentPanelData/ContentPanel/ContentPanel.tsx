@@ -89,6 +89,7 @@ const ContentPanel: React.FC<ContentPanelProps> = ({
             mediaType: result.mediaType,
             poster: result.poster,
             genres: result.genres,
+            tmdbId: result.tmdbId,
         });
         if (!saved) return;
         const filtered = entries.filter((e) => e.id !== saved.id);

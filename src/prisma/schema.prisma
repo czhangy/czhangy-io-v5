@@ -31,6 +31,10 @@ model Content {
     mediaType String
     poster    String
     genres    String[]
+    tmdbId    Int      @default(0)
+    summary   String   @default("")
+    tagline   String   @default("")
+    logo      String   @default("")
     addedAt   DateTime @default(now()) @db.Timestamptz(3)
 
     @@unique([name, poster])

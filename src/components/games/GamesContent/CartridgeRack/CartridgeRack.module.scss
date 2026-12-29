@@ -40,30 +40,15 @@
         }
 
         .blank {
-            @include mono-label;
+            @include blank-slot;
 
             align-items: center;
             aspect-ratio: 100 / 62;
-            background: transparent;
-            border: 2px dashed $border-subtle;
             border-radius: 0.5rem 0.5rem 0.25rem 0.25rem;
-            color: $text-dim;
-            cursor: pointer;
             display: flex;
-            font-size: 0.7rem;
             justify-content: center;
             text-align: center;
-            transition:
-                border-color 0.15s ease,
-                color 0.15s ease;
             width: 100%;
-
-            @media (hover: hover) {
-                &:hover {
-                    border-color: $accent;
-                    color: $accent;
-                }
-            }
         }
 
         // The one in the console stays lifted and lit

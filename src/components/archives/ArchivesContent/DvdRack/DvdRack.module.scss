@@ -1,0 +1,155 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.dvd-rack {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+
+    .stage {
+        cursor: grab;
+        display: flex;
+        justify-content: center;
+        padding: 3rem 0 2rem;
+        perspective: 1600px;
+        perspective-origin: 50% 20%;
+        touch-action: pan-y;
+        user-select: none;
+        width: 100%;
+
+        // The size of one side of the rack
+        --face-width: 28rem;
+        --face-height: 30rem;
+
+        .rack {
+            height: var(--face-height);
+
+            // Its own plane would otherwise swallow clicks on the faces
+            pointer-events: none;
+            position: relative;
+
+            // Leans a little, so the next face along peeks into view
+            transform: translateZ(calc(var(--face-width) / -2)) rotateX(-5deg)
+                rotateY(calc(var(--spin) - 14deg));
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            width: var(--face-width);
+
+            .cap {
+                background: color-mix(in srgb, $accent 25%, $surface);
+                border: 2px solid $border-accent;
+                height: var(--face-width);
+                left: 0;
+                position: absolute;
+                width: var(--face-width);
+
+                &--top {
+                    top: calc(var(--face-width) / -2);
+                    transform: rotateX(90deg);
+                }
+
+                &--bottom {
+                    bottom: calc(var(--face-width) / -2);
+                    transform: rotateX(90deg);
+                }
+            }
+
+            .face {
+                backface-visibility: hidden;
+                background-color: $background;
+                border: 2px solid $border-accent;
+                pointer-events: auto;
+                transform: rotateY(calc(var(--side) * 90deg))
+                    translateZ(calc(var(--face-width) / 2));
+                transform-style: preserve-3d;
+
+                @include fill-parent;
+
+                .pockets {
+                    display: grid;
+                    gap: 0.75rem 1rem;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    grid-template-rows: repeat(2, minmax(0, 1fr));
+                    height: 100%;
+                    list-style: none;
+                    margin: 0;
+                    padding: 1rem;
+                    transform-style: preserve-3d;
+
+                    .pocket {
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: flex-end;
+                        min-width: 0;
+                        transform-style: preserve-3d;
+
+                        .pick {
+                            background: transparent;
+                            border: none;
+                            cursor: pointer;
+                            display: flex;
+                            padding: 0;
+                            transform-style: preserve-3d;
+                            width: 100%;
+
+                            // The case highlights itself
+                            &:focus-visible {
+                                outline: none;
+                            }
+                        }
+
+                        .blank {
+                            @include blank-slot;
+
+                            aspect-ratio: 2 / 3;
+
+                            // Clear of the face, which it would flicker against
+                            transform: translateZ(1px);
+                            width: 100%;
+                        }
+
+                        // Out of the rack while it is being looked at
+                        &--picked {
+                            .pick {
+                                visibility: hidden;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        &--dragging {
+            cursor: grabbing;
+
+            .rack {
+                transition: none;
+            }
+        }
+    }
+
+    // Narrower and taller on phones, to keep the covers a usable size
+    @media (width <= 768px) {
+        .stage {
+            --face-width: min(15rem, 72vw);
+            --face-height: min(30rem, 144vw);
+
+            padding: 2rem 0 1.5rem;
+
+            .rack {
+                .face {
+                    .pockets {
+                        grid-template-columns: repeat(2, minmax(0, 1fr));
+                        grid-template-rows: repeat(3, minmax(0, 1fr));
+                    }
+                }
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dvd-rack .stage .rack {
+        transition: none;
+    }
+}

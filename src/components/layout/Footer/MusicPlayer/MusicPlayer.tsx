@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import PanelGlow from '@/components/common/PanelGlow/PanelGlow';
 import MusicIcon from '@/lib/icons/MusicIcon';
 import MuteIcon from '@/lib/icons/MuteIcon';
 import NextIcon from '@/lib/icons/NextIcon';
@@ -227,7 +226,6 @@ const MusicPlayer: React.FC = () => {
                     </div>
                 </div>
             </div>
-            <PanelGlow />
             <audio
                 ref={audioRef}
                 src={currentTrack.file}

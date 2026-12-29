@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import Controls from '@/components/common/Controls/Controls';
 import Dropdown from '@/components/common/Dropdown/Dropdown';
 import Pagination from '@/components/common/Pagination/Pagination';
@@ -30,8 +30,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    // Fills two shelves on desktop and six on mobile
-    const SLOTS_PER_PAGE: number = 12;
+    const PHONE_QUERY: string = '(width <= 768px)';
     const SORT_BY_RATING: string = 'Top rated';
     const SORT_BY_NAME: string = 'A to Z';
 
@@ -41,6 +40,12 @@ const GamesContent: React.FC<GamesContentProps> = ({
 
     const { role } = useSession();
     const consoleRef = useRef<HTMLDivElement>(null);
+    const isPhone: boolean = useSyncExternalStore(
+        (onChange: () => void) =>
+            MediaHelpers.subscribeToQuery(PHONE_QUERY, onChange),
+        () => window.matchMedia(PHONE_QUERY).matches,
+        () => false
+    );
 
     // -------------------------------------------------------------------------
     // STATE
@@ -84,7 +89,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
         const index: number =
             (from + step + orderedGames.length) % orderedGames.length;
         insert(orderedGames[index]);
-        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
+        setPage(Math.floor(index / slotsPerPage) + 1);
     };
 
     const handleEject = (): void => {
@@ -120,7 +125,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
         const index = sortGames(nextGames).findIndex((g) => g.id === game.id);
         setGames(nextGames);
         setSearchQuery('');
-        setPage(Math.floor(index / SLOTS_PER_PAGE) + 1);
+        setPage(Math.floor(index / slotsPerPage) + 1);
         insert(game);
     };
 
@@ -174,6 +179,8 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // -------------------------------------------------------------------------
 
     const isAdmin: boolean = role === 'ADMIN';
+    // Fills two shelves on desktop and three on phones
+    const slotsPerPage: number = isPhone ? 6 : 12;
 
     const sortedGames: Game[] = sortGames(games);
     // Search matches come to the front of the rack, ahead of the rest
@@ -190,14 +197,14 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // Admins have the blank cartridge taking up a slot at the end
     const totalPages: number = Math.max(
         1,
-        Math.ceil((games.length + (isAdmin ? 1 : 0)) / SLOTS_PER_PAGE)
+        Math.ceil((games.length + (isAdmin ? 1 : 0)) / slotsPerPage)
     );
     // Deleting can leave the last page with nothing on it
     const currentPage: number = Math.min(page, totalPages);
 
     const pageGames: Game[] = orderedGames.slice(
-        (currentPage - 1) * SLOTS_PER_PAGE,
-        currentPage * SLOTS_PER_PAGE
+        (currentPage - 1) * slotsPerPage,
+        currentPage * slotsPerPage
     );
 
     // -------------------------------------------------------------------------

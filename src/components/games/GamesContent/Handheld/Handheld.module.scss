@@ -6,6 +6,10 @@ $case-dark: color-mix(in srgb, black 35%, $case);
 $case-line: color-mix(in srgb, $accent 75%, $foreground);
 $depth: 2rem;
 
+// Corner radii of the case on phones
+$round-top: 1.25rem;
+$round-bottom: 2.5rem;
+
 // Sides of the controls where the console lies flat
 $edge: color-mix(in srgb, black 70%, $case-dark);
 $lift: 0.6rem;
@@ -32,7 +36,12 @@ $lift: 0.6rem;
 .handheld {
     margin: 0 auto;
     max-width: 52rem;
+
+    // Only the controls are hit tested, so no 3D face can swallow their clicks.
+    // Dragging still reaches the stage behind
+    pointer-events: none;
     position: relative;
+    transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
     width: 100%;
 
     // The front and back of the case, behind the controls
@@ -66,10 +75,17 @@ $lift: 0.6rem;
                 }
             }
 
-            // Only there to be turned to, on desktop
             &--rear {
-                display: none;
+                transform: translateZ(-$depth);
             }
+        }
+
+        // The sides of the box the case becomes on phones
+        .edge,
+        .corner {
+            display: none;
+            position: absolute;
+            transform-style: preserve-3d;
         }
     }
 
@@ -127,6 +143,7 @@ $lift: 0.6rem;
             min-height: 0;
             overflow: hidden;
             padding: 0.75rem;
+            pointer-events: auto;
             position: relative;
 
             .empty {
@@ -225,20 +242,13 @@ $lift: 0.6rem;
         }
     }
 
-    // The small pill buttons under the d-pad
+    // The small pill buttons for sound and power
     .option {
-        @include mono-label;
-
-        align-items: center;
         background: transparent;
         border: none;
         color: $text-mid;
         cursor: pointer;
         display: flex;
-        flex-direction: column;
-        font-size: 0.65rem;
-        gap: 0.6rem;
-        letter-spacing: 0.1em;
         padding: 0;
         pointer-events: auto;
         position: relative;
@@ -289,7 +299,6 @@ $lift: 0.6rem;
     .rear {
         @include fill-parent;
 
-        display: none;
         transform: translateZ(-$depth) rotateY(180deg);
         transform-style: preserve-3d;
     }
@@ -297,11 +306,6 @@ $lift: 0.6rem;
     // Controls are placed by their centers, to sit within the curves
     @media (width > 768px) {
         aspect-ratio: 1000 / 560;
-
-        // Only the controls are hit tested, so no 3D face can swallow their
-        // clicks. Dragging still reaches the stage behind
-        pointer-events: none;
-        transform: rotateX(var(--pitch)) rotateY(calc(var(--yaw) * -1));
 
         .bezel,
         .light,
@@ -364,10 +368,6 @@ $lift: 0.6rem;
             left: 24%;
             top: 9%;
             width: 52%;
-
-            .screen {
-                pointer-events: auto;
-            }
         }
 
         .light,
@@ -407,15 +407,6 @@ $lift: 0.6rem;
             left: 87%;
             top: 70%;
         }
-
-        .rear {
-            display: block;
-        }
-
-        .shell .layer--rear {
-            display: block;
-            transform: translateZ(-$depth);
-        }
     }
 
     // Narrow screens stack the controls under the glass
@@ -423,29 +414,114 @@ $lift: 0.6rem;
         display: grid;
         gap: 1.25rem 0.75rem;
         grid-template-areas:
+            'options light'
             'bezel bezel'
-            '. light'
             'dpad buttons'
-            'sound speaker'
-            'power speaker';
+            '. speaker';
         grid-template-columns: 1fr 1fr;
-        padding: 2.5rem 1.25rem 3rem;
+        padding: 1rem 1.25rem 3rem;
 
         // The wide outline would pinch the screen when stretched this tall
-        .shell .layer--front {
-            background: $case;
-            border: 2px solid $case-line;
-            border-radius: 1.25rem 1.25rem 2.5rem 2.5rem;
+        .shell {
+            .layer {
+                background: $case;
+                border: 2px solid $case-line;
+                border-radius: $round-top $round-top $round-bottom $round-bottom;
 
-            svg {
+                svg {
+                    display: none;
+                }
+            }
+
+            // Takes the place of the outline's walls
+            > .case-walls {
                 display: none;
+            }
+
+            .edge,
+            .corner {
+                display: block;
+            }
+
+            .edge {
+                background: $case-dark;
+
+                &--top,
+                &--bottom {
+                    height: $depth;
+                    left: $round-top;
+                    right: $round-top;
+                }
+
+                &--left,
+                &--right {
+                    bottom: $round-bottom;
+                    top: $round-top;
+                    width: $depth;
+                }
+
+                &--top {
+                    top: 0;
+                    transform: rotateX(-90deg);
+                    transform-origin: top;
+                }
+
+                &--right {
+                    right: 0;
+                    transform: rotateY(-90deg);
+                    transform-origin: right;
+                }
+
+                &--bottom {
+                    bottom: 0;
+                    left: $round-bottom;
+                    right: $round-bottom;
+                    transform: rotateX(90deg);
+                    transform-origin: bottom;
+                }
+
+                &--left {
+                    left: 0;
+                    transform: rotateY(90deg);
+                    transform-origin: left;
+                }
+            }
+
+            .corner {
+                aspect-ratio: 1;
+                width: $round-top;
+
+                &--top-left {
+                    left: 0;
+                    top: 0;
+                }
+
+                &--top-right {
+                    right: 0;
+                    top: 0;
+                }
+
+                &--bottom-right,
+                &--bottom-left {
+                    bottom: 0;
+                    width: $round-bottom;
+                }
+
+                &--bottom-right {
+                    right: 0;
+                }
+
+                &--bottom-left {
+                    left: 0;
+                }
             }
         }
 
         .light {
             grid-area: light;
-            justify-self: center;
+            justify-self: end;
             position: relative;
+            transform: translateZ(1px);
         }
 
         .bezel,
@@ -454,6 +530,7 @@ $lift: 0.6rem;
         .option,
         .speaker {
             position: relative;
+            transform: translateZ(1px);
         }
 
         .bezel {
@@ -473,16 +550,16 @@ $lift: 0.6rem;
             place-self: center;
         }
 
-        .sound {
-            grid-area: sound;
-            place-self: center;
+        // The two pills share the top left corner, across from the light
+        .sound,
+        .power {
+            grid-area: options;
+            place-self: center start;
         }
 
-        // Closes most of the row gap, keeping the two pills together
+        // Clears the sound pill beside it
         .power {
-            grid-area: power;
-            margin-top: -0.75rem;
-            place-self: center;
+            margin-left: 4rem;
         }
 
         .dpad .arm,
@@ -491,9 +568,20 @@ $lift: 0.6rem;
             box-shadow: 0 0.25rem 0 $edge;
         }
 
+        .option .pill {
+            rotate: none;
+        }
+
         .speaker {
             grid-area: speaker;
             place-self: center;
         }
+    }
+}
+
+// The controls stay flush on phones
+@media (width <= 768px) {
+    .control-walls {
+        display: none;
     }
 }

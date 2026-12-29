@@ -1,0 +1,161 @@
+@use '@/styles/mixins' as *;
+
+$depth: 0.75rem;
+$wall: 0.25rem;
+
+// A shallow tray, open towards the viewer at its own plane and closed at the
+// back. Every face points away from the plastic it belongs to
+.case-half {
+    // Its own plane lies across the opening, and would swallow clicks meant for
+    // what is inside
+    pointer-events: none;
+    transform-style: preserve-3d;
+
+    @include fill-parent;
+
+    > * {
+        backface-visibility: hidden;
+        pointer-events: auto;
+    }
+
+    .outer {
+        transform: rotateY(180deg) translateZ($depth);
+
+        @include fill-parent;
+    }
+
+    .floor {
+        background: #1c1c1c;
+        inset: $wall;
+        position: absolute;
+        transform: translateZ(calc(#{$wall} - #{$depth}));
+        transform-style: preserve-3d;
+    }
+
+    // The outsides of the four walls, folded back from the opening
+    .wall {
+        position: absolute;
+
+        &--top,
+        &--bottom {
+            height: $depth;
+        }
+
+        &--left,
+        &--right {
+            overflow: hidden;
+            width: $depth;
+        }
+
+        // Twice the width of the wall, which shows only one half of it
+        .spine {
+            @include mono-label;
+
+            bottom: 0;
+            font-size: 0.8rem;
+            line-height: calc(2 * #{$depth});
+            overflow: hidden;
+            padding: 0.5rem 0;
+            position: absolute;
+            text-align: center;
+            text-overflow: ellipsis;
+            top: 0;
+            white-space: nowrap;
+            width: 200%;
+            writing-mode: vertical-rl;
+        }
+
+        &--top {
+            background: #3d3d3d;
+            inset: auto 0 100%;
+            transform: rotateX(90deg);
+            transform-origin: bottom;
+        }
+
+        &--right {
+            background: #2e2e2e;
+            inset: 0 auto 0 100%;
+
+            .spine {
+                right: 0;
+            }
+
+            transform: rotateY(90deg);
+            transform-origin: left;
+        }
+
+        &--bottom {
+            background: #262626;
+            inset: 100% 0 auto;
+            transform: rotateX(-90deg);
+            transform-origin: top;
+        }
+
+        &--left {
+            background: #2e2e2e;
+            inset: 0 100% 0 auto;
+
+            .spine {
+                left: 0;
+            }
+
+            transform: rotateY(-90deg);
+            transform-origin: right;
+        }
+    }
+
+    // Their insides, reaching down to the floor
+    .liner {
+        position: absolute;
+
+        &--top,
+        &--bottom {
+            height: calc(#{$depth} - #{$wall});
+            left: $wall;
+            right: $wall;
+        }
+
+        &--left,
+        &--right {
+            bottom: $wall;
+            top: $wall;
+            width: calc(#{$depth} - #{$wall});
+        }
+
+        &--top {
+            background: #101010;
+            top: $wall;
+            transform: rotateX(-90deg);
+            transform-origin: top;
+        }
+
+        &--right {
+            background: #262626;
+            right: $wall;
+            transform: rotateY(-90deg);
+            transform-origin: right;
+        }
+
+        &--bottom {
+            background: #333;
+            bottom: $wall;
+            transform: rotateX(90deg);
+            transform-origin: bottom;
+        }
+
+        &--left {
+            background: #262626;
+            left: $wall;
+            transform: rotateY(90deg);
+            transform-origin: left;
+        }
+    }
+
+    // The lip around the opening
+    .rim {
+        border: $wall solid #3a3a3a;
+        pointer-events: none;
+
+        @include fill-parent;
+    }
+}

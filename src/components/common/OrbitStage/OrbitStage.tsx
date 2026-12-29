@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import ResetViewButton from '@/components/common/ResetViewButton/ResetViewButton';
 import styles from './OrbitStage.module.scss';
 
 type OrbitStageProps = {
@@ -10,6 +11,9 @@ type OrbitStageProps = {
     className: string;
     // Adjusts the viewpoint and spacing around the object
     stageClassName?: string;
+    // Lets a finger tip it as well as spin it, where nothing needs to scroll.
+    // The caller has to set touch-action
+    tipsOnTouch?: boolean;
     children: React.ReactNode;
 };
 
@@ -17,6 +21,7 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
     defaultPitch,
     className,
     stageClassName = '',
+    tipsOnTouch = false,
     children,
 }) => {
     // -------------------------------------------------------------------------
@@ -32,7 +37,6 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
     const DEGREES_PER_PX: number = 0.4;
     // Movement below this is still a click
     const DRAG_THRESHOLD_PX: number = 4;
-    const MOBILE_MAX_WIDTH_PX: number = 768;
 
     // -------------------------------------------------------------------------
     // HOOKS
@@ -52,13 +56,11 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
     // -------------------------------------------------------------------------
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
-        // Some content handles its own pointer, and mobile stays flat. Portals
-        // such as modals bubble events here without being inside the stage
+        // Some content handles its own pointer. Portals such as modals bubble
+        // events here without being inside the stage
         if (
             !e.currentTarget.contains(e.target as Node) ||
-            e.pointerType !== 'mouse' ||
             e.button !== 0 ||
-            window.innerWidth <= MOBILE_MAX_WIDTH_PX ||
             (e.target as Element).closest('[data-no-orbit]') ||
             isOnScrollbar(e)
         ) {
@@ -85,8 +87,12 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
             e.currentTarget.setPointerCapture(e.pointerId);
             setIsDragging(true);
         }
+        // A finger's up and down movement is for scrolling the page
+        const isSpinOnly: boolean = e.pointerType === 'touch' && !tipsOnTouch;
         setView({
-            pitch: drag.view.pitch - (e.clientY - drag.y) * DEGREES_PER_PX,
+            pitch: isSpinOnly
+                ? drag.view.pitch
+                : drag.view.pitch - (e.clientY - drag.y) * DEGREES_PER_PX,
             yaw: drag.view.yaw - (e.clientX - drag.x) * DEGREES_PER_PX,
         });
     };
@@ -144,14 +150,10 @@ const OrbitStage: React.FC<OrbitStageProps> = ({
             onDragStart={handleDragStart}
         >
             {isTurned ? (
-                <button
-                    type="button"
+                <ResetViewButton
                     className={styles.reset}
                     onClick={handleReset}
-                    data-no-orbit
-                >
-                    RESET VIEW
-                </button>
+                />
             ) : null}
             <div
                 className={`${styles.object} ${className}`}

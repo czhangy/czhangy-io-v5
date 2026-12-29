@@ -114,3 +114,14 @@ $raise: 0.5rem;
         top: 84%;
     }
 }
+
+// The grips' outlines don't fit a phone's proportions, so they lie flush there
+@media (width <= 768px) {
+    .back .grip {
+        transform: translateZ(2px);
+
+        .walls {
+            display: none;
+        }
+    }
+}
