@@ -9,8 +9,8 @@ import ContentHelpers from '@/lib/utils/ContentHelpers';
 import StringHelpers from '@/lib/utils/StringHelpers';
 import AddContentModal from './AddContentModal/AddContentModal';
 import styles from './ArchivesContent.module.scss';
-import TapeRack from './TapeRack/TapeRack';
-import TapeViewer from './TapeViewer/TapeViewer';
+import DvdRack from './DvdRack/DvdRack';
+import DvdViewer from './DvdViewer/DvdViewer';
 
 type ArchivesContentProps = {
     initialEntries: Content[];
@@ -149,7 +149,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
         .slice(0, NEW_RELEASE_COUNT)
         .map((e) => e.id);
 
-    // Admins have the blank tape taking up a pocket at the end
+    // Admins have the blank case taking up a pocket at the end
     const faceCount: number = Math.max(
         1,
         Math.ceil((entries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_FACE)
@@ -167,13 +167,12 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     return (
         <div className={styles['archives-content']}>
-            <TapeRack
+            <DvdRack
                 entries={orderedEntries}
                 slotsPerFace={SLOTS_PER_FACE}
                 face={currentFace}
                 turn={rack.turn}
                 onStep={handleStep}
-                searchQuery={searchQuery}
                 isMatch={isMatch}
                 newReleaseIds={newReleaseIds}
                 pickedId={picked?.id ?? null}
@@ -194,7 +193,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
                 }}
             />
             {picked && pickedEntry ? (
-                <TapeViewer
+                <DvdViewer
                     entry={pickedEntry}
                     isNewRelease={newReleaseIds.includes(pickedEntry.id)}
                     isAdmin={isAdmin}

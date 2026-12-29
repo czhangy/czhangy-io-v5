@@ -3,10 +3,10 @@
 import { useRef, useState } from 'react';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
-import TapeCase from './TapeCase/TapeCase';
-import styles from './TapeRack.module.scss';
+import DvdCase from './DvdCase/DvdCase';
+import styles from './DvdRack.module.scss';
 
-type TapeRackProps = {
+type DvdRackProps = {
     // Every title, in the order they fill the faces
     entries: Content[];
     slotsPerFace: number;
@@ -15,22 +15,20 @@ type TapeRackProps = {
     // Quarter turns the rack has spun, unbounded so that spins carry on
     turn: number;
     onStep: (step: number) => void;
-    searchQuery: string;
     isMatch: (entry: Content) => boolean;
     newReleaseIds: number[];
     pickedId: number | null;
     onPick: (entry: Content, origin: DOMRect) => void;
-    // Puts a blank tape in the pocket after the last title
+    // Puts a blank case in the pocket after the last title
     onAdd?: () => void;
 };
 
-const TapeRack: React.FC<TapeRackProps> = ({
+const DvdRack: React.FC<DvdRackProps> = ({
     entries,
     slotsPerFace,
     face,
     turn,
     onStep,
-    searchQuery,
     isMatch,
     newReleaseIds,
     pickedId,
@@ -69,7 +67,7 @@ const TapeRack: React.FC<TapeRackProps> = ({
     const handleKeyDown = (e: React.KeyboardEvent): void => {
         if (e.key !== Key.ArrowLeft && e.key !== Key.ArrowRight) return;
         e.preventDefault();
-        // The focused tape may be about to turn out of reach
+        // The focused case may be about to turn out of reach
         stageRef.current?.focus({ preventScroll: true });
         onStep(e.key === Key.ArrowRight ? 1 : -1);
     };
@@ -123,13 +121,13 @@ const TapeRack: React.FC<TapeRackProps> = ({
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['tape-rack']}>
+        <div className={styles['dvd-rack']}>
             <div
                 ref={stageRef}
                 className={`${styles.stage}${dragDegrees === null ? '' : ` ${styles['stage--dragging']}`}`}
                 tabIndex={0}
                 role="group"
-                aria-label="Tape rack"
+                aria-label="DVD rack"
                 onKeyDown={handleKeyDown}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
@@ -204,14 +202,11 @@ const TapeRack: React.FC<TapeRackProps> = ({
                                                                 )
                                                             }
                                                         >
-                                                            <TapeCase
+                                                            <DvdCase
                                                                 entry={entry}
                                                                 isNewRelease={newReleaseIds.includes(
                                                                     entry.id
                                                                 )}
-                                                                searchQuery={
-                                                                    searchQuery
-                                                                }
                                                             />
                                                         </button>
                                                     ) : null}
@@ -244,4 +239,4 @@ const TapeRack: React.FC<TapeRackProps> = ({
     );
 };
 
-export default TapeRack;
+export default DvdRack;

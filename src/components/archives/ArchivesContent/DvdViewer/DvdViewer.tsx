@@ -2,25 +2,25 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Tape from '@/components/archives/ArchivesContent/Tape/Tape';
+import DvdCover from '@/components/archives/ArchivesContent/DvdCover/DvdCover';
 import AdminActions from '@/components/common/AdminActions/AdminActions';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
-import styles from './TapeViewer.module.scss';
+import styles from './DvdViewer.module.scss';
 
-type TapeViewerProps = {
+type DvdViewerProps = {
     entry: Content;
     isNewRelease: boolean;
     isAdmin: boolean;
-    // The pocket the tape comes out of
+    // The pocket the case comes out of
     originRect: DOMRect;
     onFeature: () => void;
     onDelete: () => void;
     onClose: () => void;
 };
 
-const TapeViewer: React.FC<TapeViewerProps> = ({
+const DvdViewer: React.FC<DvdViewerProps> = ({
     entry,
     isNewRelease,
     isAdmin,
@@ -50,7 +50,7 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
         setIsFlipped((prev) => !prev);
     };
 
-    const handleTapeClick = (e: React.MouseEvent): void => {
+    const handleCaseClick = (e: React.MouseEvent): void => {
         const target = e.target as Element;
         // Admin buttons and their modals do their own thing
         if (!e.currentTarget.contains(target) || target.closest('button')) {
@@ -103,10 +103,10 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
             <div ref={heldRef} className={styles.held}>
                 <div
                     className={`${styles.box}${isFlipped ? ` ${styles['box--flipped']}` : ''}`}
-                    onClick={handleTapeClick}
+                    onClick={handleCaseClick}
                 >
                     <div className={styles.front} inert={isFlipped}>
-                        <Tape entry={entry} isNewRelease={isNewRelease} />
+                        <DvdCover entry={entry} isNewRelease={isNewRelease} />
                     </div>
                     <div className={styles.back} inert={!isFlipped}>
                         <span className={styles.name}>{entry.name}</span>
@@ -117,7 +117,7 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
                                 </span>
                             ))}
                         </div>
-                        <span className={styles.slogan}>BE KIND, REWIND</span>
+                        <span className={styles.slogan}>DVD VIDEO</span>
                         {isAdmin ? (
                             <AdminActions
                                 className={styles.actions}
@@ -163,4 +163,4 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
     );
 };
 
-export default TapeViewer;
+export default DvdViewer;

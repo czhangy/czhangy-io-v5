@@ -1,0 +1,98 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$depth: 2rem;
+
+// A solid block jutting out of the rack, sharing the rack's perspective
+.dvd-case {
+    display: block;
+    position: relative;
+    transform: translateZ($depth);
+    transform-style: preserve-3d;
+    width: 100%;
+
+    // Keeps the far side of the rack from showing through
+    > *,
+    &::after {
+        backface-visibility: hidden;
+    }
+
+    // Purple highlight over the front, clear of the poster it would flicker with
+    &::after {
+        background: rgb($accent, 0.25);
+        box-shadow:
+            0 0 0 2px $accent,
+            0 0 1rem $accent;
+        content: '';
+        opacity: 0;
+        transform: translateZ(1px);
+        transition: opacity 0.15s ease;
+
+        @include fill-parent;
+    }
+
+    // Each hinged on an edge of the front and folded back to the rack, facing
+    // outward so that only the sides towards the viewer are drawn
+    .side {
+        position: absolute;
+
+        &--top,
+        &--bottom {
+            height: $depth;
+            left: 0;
+            width: 100%;
+        }
+
+        &--left,
+        &--right {
+            height: 100%;
+            top: 0;
+            width: $depth;
+        }
+
+        // Shaded differently so that the edges read
+        &--top {
+            background: #5a5a5a;
+            bottom: 100%;
+            transform: rotateX(90deg);
+            transform-origin: bottom;
+        }
+
+        &--right {
+            background: #3d3d3d;
+            left: 100%;
+            transform: rotateY(90deg);
+            transform-origin: left;
+        }
+
+        &--bottom {
+            background: #262626;
+            top: 100%;
+            transform: rotateX(-90deg);
+            transform-origin: top;
+        }
+
+        &--left {
+            background: #2e2e2e;
+            right: 100%;
+            transform: rotateY(-90deg);
+            transform-origin: right;
+        }
+    }
+
+    @media (hover: hover) {
+        &:hover::after {
+            opacity: 1;
+        }
+    }
+}
+
+:focus-visible > .dvd-case::after {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dvd-case::after {
+        transition: none;
+    }
+}

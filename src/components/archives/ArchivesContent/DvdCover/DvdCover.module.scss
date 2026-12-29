@@ -1,0 +1,31 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+.dvd-cover {
+    container-type: inline-size;
+    display: block;
+    position: relative;
+    width: 100%;
+
+    .poster {
+        aspect-ratio: 2 / 3;
+        display: block;
+        height: auto;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    .sticker {
+        @include mono-label;
+
+        background: $warning;
+        box-shadow: 0 2px 4px rgb(black, 0.5);
+        color: $background;
+        font-size: max(7cqw, 0.5rem);
+        padding: 0.15rem 0.35rem;
+        position: absolute;
+        right: -0.4rem;
+        top: 0.5rem;
+        transform: rotate(8deg);
+    }
+}

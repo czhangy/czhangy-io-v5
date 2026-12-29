@@ -4,7 +4,7 @@
 $face-width: 28rem;
 $face-height: 30rem;
 
-.tape-rack {
+.dvd-rack {
     align-items: center;
     display: flex;
     flex-direction: column;
@@ -64,6 +64,7 @@ $face-height: 30rem;
                 pointer-events: auto;
                 transform: rotateY(calc(var(--side) * 90deg))
                     translateZ(calc(#{$face-width} / 2));
+                transform-style: preserve-3d;
 
                 @include fill-parent;
 
@@ -76,13 +77,14 @@ $face-height: 30rem;
                     list-style: none;
                     margin: 0;
                     padding: 1rem;
+                    transform-style: preserve-3d;
 
                     .pocket {
                         display: flex;
                         flex-direction: column;
                         justify-content: flex-end;
                         min-width: 0;
-                        transition: opacity 0.2s ease;
+                        transform-style: preserve-3d;
 
                         .pick {
                             background: transparent;
@@ -90,18 +92,12 @@ $face-height: 30rem;
                             cursor: pointer;
                             display: flex;
                             padding: 0;
-                            transition: transform 0.2s ease;
+                            transform-style: preserve-3d;
                             width: 100%;
 
+                            // The case highlights itself
                             &:focus-visible {
-                                outline: 2px solid $accent;
-                                transform: translateY(-0.5rem);
-                            }
-
-                            @media (hover: hover) {
-                                &:hover {
-                                    transform: translateY(-0.5rem);
-                                }
+                                outline: none;
                             }
                         }
 
@@ -109,11 +105,19 @@ $face-height: 30rem;
                             @include blank-slot;
 
                             aspect-ratio: 2 / 3;
+
+                            // Clear of the face, which it would flicker against
+                            transform: translateZ(1px);
                             width: 100%;
                         }
 
+                        // Darkened face by face, as dimming the pocket itself
+                        // would flatten the case
                         &--dimmed {
-                            opacity: 0.25;
+                            // The faces themselves, so that it isn't compounded
+                            .pick > * > :global(*) {
+                                filter: brightness(0.35);
+                            }
                         }
 
                         // Out of the rack while it is being looked at
@@ -172,9 +176,7 @@ $face-height: 30rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tape-rack .stage .rack,
-    .tape-rack .stage .rack .face .pockets .pocket,
-    .tape-rack .stage .rack .face .pockets .pocket .pick {
+    .dvd-rack .stage .rack {
         transition: none;
     }
 }
