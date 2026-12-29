@@ -70,14 +70,6 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
         }
     };
 
-    const handleCaseKeyDown = (e: React.KeyboardEvent): void => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === Key.Enter || e.key === Key.Space) {
-            e.preventDefault();
-            handleFlip();
-        }
-    };
-
     const handlePointerDown = (e: React.PointerEvent): void => {
         const target = e.target as Element;
         // Confirmation modals bubble events here from outside the view
@@ -158,9 +150,8 @@ const DvdViewer: React.FC<DvdViewerProps> = ({
             <div
                 ref={heldRef}
                 className={styles.held}
-                tabIndex={0}
-                aria-label="Turn the case over"
-                onKeyDown={handleCaseKeyDown}
+                // Takes focus from the pocket while the case is out
+                tabIndex={-1}
             >
                 <OrbitStage
                     defaultPitch={0}

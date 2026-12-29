@@ -111,15 +111,6 @@ $face-height: 30rem;
                             width: 100%;
                         }
 
-                        // Darkened face by face, as dimming the pocket itself
-                        // would flatten the case
-                        &--dimmed {
-                            // The faces themselves, so that it isn't compounded
-                            .pick > * > :global(*) {
-                                filter: brightness(0.35);
-                            }
-                        }
-
                         // Out of the rack while it is being looked at
                         &--picked {
                             .pick {

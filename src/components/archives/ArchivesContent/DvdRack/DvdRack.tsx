@@ -7,7 +7,7 @@ import DvdCase from './DvdCase/DvdCase';
 import styles from './DvdRack.module.scss';
 
 type DvdRackProps = {
-    // Every title, in the order they fill the faces
+    // The titles on the rack, in the order they fill the faces
     entries: Content[];
     slotsPerFace: number;
     // Which face's worth of titles is in front
@@ -15,7 +15,6 @@ type DvdRackProps = {
     // Quarter turns the rack has spun, unbounded so that spins carry on
     turn: number;
     onStep: (step: number) => void;
-    isMatch: (entry: Content) => boolean;
     newReleaseIds: number[];
     pickedId: number | null;
     onPick: (entry: Content, origin: DOMRect) => void;
@@ -29,7 +28,6 @@ const DvdRack: React.FC<DvdRackProps> = ({
     face,
     turn,
     onStep,
-    isMatch,
     newReleaseIds,
     pickedId,
     onPick,
@@ -173,16 +171,13 @@ const DvdRack: React.FC<DvdRackProps> = ({
                                             const isBlank: boolean =
                                                 start + i === entries.length &&
                                                 Boolean(onAdd);
-                                            const isDimmed: boolean =
-                                                Boolean(entry) &&
-                                                !isMatch(entry);
                                             const isPicked: boolean =
                                                 entry?.id === pickedId;
 
                                             return (
                                                 <li
                                                     key={entry?.id ?? `-${i}`}
-                                                    className={`${styles.pocket}${isDimmed ? ` ${styles['pocket--dimmed']}` : ''}${isPicked ? ` ${styles['pocket--picked']}` : ''}`}
+                                                    className={`${styles.pocket}${isPicked ? ` ${styles['pocket--picked']}` : ''}`}
                                                 >
                                                     {entry ? (
                                                         <button

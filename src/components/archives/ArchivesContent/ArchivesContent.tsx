@@ -136,11 +136,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
 
     const isAdmin: boolean = role === 'ADMIN';
 
-    // Search matches come to the front of the rack, ahead of the rest
-    const orderedEntries: Content[] = [
-        ...entries.filter(isMatch),
-        ...entries.filter((e) => !isMatch(e)),
-    ];
+    const matchingEntries: Content[] = entries.filter(isMatch);
 
     // Old entries are dated to the epoch, so they are never new
     const newReleaseIds: number[] = entries
@@ -152,7 +148,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // Admins have the blank case taking up a pocket at the end
     const faceCount: number = Math.max(
         1,
-        Math.ceil((entries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_FACE)
+        Math.ceil((matchingEntries.length + (isAdmin ? 1 : 0)) / SLOTS_PER_FACE)
     );
     // Deleting can leave the last face with nothing on it
     const currentFace: number = Math.min(rack.face, faceCount - 1);
@@ -168,12 +164,11 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     return (
         <div className={styles['archives-content']}>
             <DvdRack
-                entries={orderedEntries}
+                entries={matchingEntries}
                 slotsPerFace={SLOTS_PER_FACE}
                 face={currentFace}
                 turn={rack.turn}
                 onStep={handleStep}
-                isMatch={isMatch}
                 newReleaseIds={newReleaseIds}
                 pickedId={picked?.id ?? null}
                 onPick={handlePick}
