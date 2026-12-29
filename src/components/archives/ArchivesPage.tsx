@@ -1,10 +1,16 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Content } from '@/lib/static/types';
 import ArchivesContent from './ArchivesContent/ArchivesContent';
 import styles from './ArchivesPage.module.scss';
 
-const ArchivesPage = async () => {
+type ArchivesPageProps = {
+    // The entry to open on arrival
+    linkedId: number | null;
+};
+
+const ArchivesPage = async ({ linkedId }: ArchivesPageProps) => {
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -29,9 +35,10 @@ const ArchivesPage = async () => {
 
     return (
         <div className={styles['archives-page']}>
+            <DriftingBackground className={styles.film} />
             <div className={styles.content}>
                 <GlitchText text="ARCHIVES" className={styles.title} />
-                <ArchivesContent initialEntries={entries} />
+                <ArchivesContent initialEntries={entries} linkedId={linkedId} />
             </div>
         </div>
     );

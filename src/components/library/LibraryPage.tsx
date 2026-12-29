@@ -1,10 +1,16 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Book } from '@/lib/static/types';
 import LibraryContent from './LibraryContent/LibraryContent';
 import styles from './LibraryPage.module.scss';
 
-const LibraryPage = async () => {
+type LibraryPageProps = {
+    // The entry to open on arrival
+    linkedId: number | null;
+};
+
+const LibraryPage = async ({ linkedId }: LibraryPageProps) => {
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -32,9 +38,10 @@ const LibraryPage = async () => {
 
     return (
         <div className={styles['library-page']}>
+            <DriftingBackground className={styles.books} />
             <div className={styles.content}>
                 <GlitchText text="LIBRARY" className={styles.title} />
-                <LibraryContent initialEntries={entries} />
+                <LibraryContent initialEntries={entries} linkedId={linkedId} />
             </div>
         </div>
     );

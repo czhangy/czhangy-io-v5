@@ -3,6 +3,12 @@ import LibraryPage from '@/components/library/LibraryPage';
 
 export const metadata: Metadata = { title: 'Library' };
 
-export default function Library() {
-    return <LibraryPage />;
+type LibraryProps = {
+    searchParams: Promise<{ book?: string }>;
+};
+
+export default async function Library({ searchParams }: LibraryProps) {
+    const { book } = await searchParams;
+
+    return <LibraryPage linkedId={book ? Number(book) : null} />;
 }

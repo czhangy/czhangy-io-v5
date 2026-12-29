@@ -1,3 +1,4 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Move } from '@/lib/static/types';
@@ -51,6 +52,7 @@ const CardistryPage = async ({ opensOnHighlight }: CardistryPageProps) => {
 
     return (
         <div className={styles['cardistry-page']}>
+            <DriftingBackground className={styles.suits} />
             <div className={styles.content}>
                 <GlitchText text="CARDING" className={styles.title} />
                 <CardistryContent

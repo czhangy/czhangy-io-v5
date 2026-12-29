@@ -4,6 +4,7 @@ import { useState } from 'react';
 import AlertModal from '@/components/common/AlertModal/AlertModal';
 import Controls from '@/components/common/Controls/Controls';
 import { useSession } from '@/lib/context/SessionContext';
+import useOpenLinked from '@/lib/hooks/useOpenLinked';
 import { Content } from '@/lib/static/types';
 import ContentHelpers from '@/lib/utils/ContentHelpers';
 import MediaHelpers from '@/lib/utils/MediaHelpers';
@@ -15,10 +16,13 @@ import DvdViewer from './DvdViewer/DvdViewer';
 
 type ArchivesContentProps = {
     initialEntries: Content[];
+    // The entry to open on arrival
+    linkedId: number | null;
 };
 
 const ArchivesContent: React.FC<ArchivesContentProps> = ({
     initialEntries,
+    linkedId,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -34,6 +38,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // -------------------------------------------------------------------------
 
     const { role } = useSession();
+    const contentRef = useOpenLinked(linkedId);
 
     // -------------------------------------------------------------------------
     // STATE
@@ -42,9 +47,15 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     const [entries, setEntries] = useState<Content[]>(initialEntries);
     // The face in front, and the quarter turns spun to reach it. A jump across
     // several faces still only spins once
-    const [rack, setRack] = useState<{ face: number; turn: number }>({
-        face: 0,
-        turn: 0,
+    const [rack, setRack] = useState<{ face: number; turn: number }>(() => {
+        // Starts with the linked title in front
+        const index: number = initialEntries.findIndex(
+            (e) => e.id === linkedId
+        );
+        return {
+            face: Math.max(0, Math.floor(index / SLOTS_PER_FACE)),
+            turn: 0,
+        };
     });
     const [picked, setPicked] = useState<{
         id: number;
@@ -161,7 +172,7 @@ const ArchivesContent: React.FC<ArchivesContentProps> = ({
     // -------------------------------------------------------------------------
 
     return (
-        <div className={styles['archives-content']}>
+        <div ref={contentRef} className={styles['archives-content']}>
             <DvdRack
                 entries={matchingEntries}
                 slotsPerFace={SLOTS_PER_FACE}

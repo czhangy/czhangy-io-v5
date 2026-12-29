@@ -1,3 +1,4 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { FileEntry } from '@/lib/static/types';
@@ -26,6 +27,7 @@ const FilesPage = async ({ file }: FilesPageProps) => {
 
     return (
         <div className={styles['files-page']}>
+            <DriftingBackground className={styles.documents} />
             <div className={styles.content}>
                 <GlitchText text="FILES" className={styles.title} />
                 <FilesContent initialEntries={entries} initialSlug={file} />

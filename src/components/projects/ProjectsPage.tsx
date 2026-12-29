@@ -1,3 +1,4 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Project } from '@/lib/static/types';
@@ -31,6 +32,7 @@ const ProjectsPage = async ({ openId }: ProjectsPageProps) => {
 
     return (
         <div className={styles['projects-page']}>
+            <DriftingBackground className={styles.blueprints} />
             <div className={styles.content}>
                 <GlitchText text="PROJECTS" className={styles.title} />
                 <ProjectsContent projects={projects} openId={openId} />

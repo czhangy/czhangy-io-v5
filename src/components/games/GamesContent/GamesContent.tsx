@@ -20,12 +20,13 @@ import Handheld from './Handheld/Handheld';
 
 type GamesContentProps = {
     initialGames: Game[];
-    highlightedGame: Game | null;
+    // The game to arrive with in the console
+    linkedId: number | null;
 };
 
 const GamesContent: React.FC<GamesContentProps> = ({
     initialGames,
-    highlightedGame,
+    linkedId,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -54,10 +55,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
     const [isMuted, setIsMuted] = useState<boolean>(false);
     const [isOn, setIsOn] = useState<boolean>(true);
     const [sortBy, setSortBy] = useState<string>(SORT_BY_RATING);
-    // The current game starts out in the console
-    const [insertedId, setInsertedId] = useState<number | null>(
-        highlightedGame?.id ?? null
-    );
+    const [insertedId, setInsertedId] = useState<number | null>(linkedId);
 
     // -------------------------------------------------------------------------
     // HANDLERS

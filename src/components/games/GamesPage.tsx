@@ -1,26 +1,16 @@
+import DriftingBackground from '@/components/common/DriftingBackground/DriftingBackground';
 import GlitchText from '@/components/common/GlitchText/GlitchText';
 import { prisma } from '@/lib/static/prisma';
 import { Game } from '@/lib/static/types';
 import GamesContent from './GamesContent/GamesContent';
 import styles from './GamesPage.module.scss';
 
-const GamesPage = async () => {
-    // -------------------------------------------------------------------------
-    // COMPUTATIONS
-    // -------------------------------------------------------------------------
+type GamesPageProps = {
+    // The game to arrive with in the console
+    linkedId: number | null;
+};
 
-    const fetchHighlightedGame = async (list: Game[]): Promise<Game | null> => {
-        try {
-            const item = await prisma.highlights.findUnique({
-                where: { key: 'game' },
-            });
-            if (!item) return null;
-            return list.find((g) => g.id === Number(item.value)) ?? null;
-        } catch {
-            return null;
-        }
-    };
-
+const GamesPage = async ({ linkedId }: GamesPageProps) => {
     // -------------------------------------------------------------------------
     // RENDERING
     // -------------------------------------------------------------------------
@@ -35,7 +25,6 @@ const GamesPage = async () => {
         icon: g.icon,
         rating: g.rating,
     }));
-    const highlightedGame: Game | null = await fetchHighlightedGame(games);
 
     // -------------------------------------------------------------------------
     // MARKUP
@@ -43,12 +32,10 @@ const GamesPage = async () => {
 
     return (
         <div className={styles['games-page']}>
+            <DriftingBackground className={styles.icons} />
             <div className={styles.content}>
                 <GlitchText text="GAMES" className={styles.title} />
-                <GamesContent
-                    initialGames={games}
-                    highlightedGame={highlightedGame}
-                />
+                <GamesContent initialGames={games} linkedId={linkedId} />
             </div>
         </div>
     );

@@ -75,6 +75,7 @@ const Bookshelf: React.FC<BookshelfProps> = ({
                                 <li key={book.id}>
                                     <button
                                         type="button"
+                                        data-entry-id={book.id}
                                         className={`${styles.pick}${book.id === pickedId ? ` ${styles['pick--picked']}` : ''}`}
                                         aria-label={`${book.name} by ${book.author}`}
                                         onClick={(
