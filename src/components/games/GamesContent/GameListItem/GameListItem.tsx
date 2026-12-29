@@ -44,6 +44,9 @@ const GameListItem: React.FC<GameListItemProps> = ({
                         alt={`${game.name} icon`}
                         width={64}
                         height={64}
+                        // Hosts like Bulbagarden refuse hotlinked images that
+                        // name the page requesting them
+                        referrerPolicy="no-referrer"
                     />
                 </div>
                 <div className={styles.details}>
