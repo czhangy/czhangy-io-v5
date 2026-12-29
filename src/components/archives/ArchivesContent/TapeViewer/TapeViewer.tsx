@@ -100,10 +100,7 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
             aria-label={entry.name}
             onClick={handleOverlayClick}
         >
-            <div
-                ref={heldRef}
-                className={`${styles.held}${entry.mediaType === 'tv' ? ` ${styles['held--box-set']}` : ''}`}
-            >
+            <div ref={heldRef} className={styles.held}>
                 <div
                     className={`${styles.box}${isFlipped ? ` ${styles['box--flipped']}` : ''}`}
                     onClick={handleTapeClick}
@@ -113,9 +110,6 @@ const TapeViewer: React.FC<TapeViewerProps> = ({
                     </div>
                     <div className={styles.back} inert={!isFlipped}>
                         <span className={styles.name}>{entry.name}</span>
-                        <span className={styles.format}>
-                            {entry.mediaType === 'tv' ? 'TV SERIES' : 'MOVIE'}
-                        </span>
                         <div className={styles.genres}>
                             {entry.genres.map((genre) => (
                                 <span key={genre} className={styles.genre}>

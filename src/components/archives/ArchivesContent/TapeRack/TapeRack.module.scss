@@ -78,8 +78,6 @@ $face-height: 30rem;
                     padding: 1rem;
 
                     .pocket {
-                        // The wire lip that holds the tape in
-                        border-bottom: 4px solid rgb($foreground, 0.3);
                         display: flex;
                         flex-direction: column;
                         justify-content: flex-end;

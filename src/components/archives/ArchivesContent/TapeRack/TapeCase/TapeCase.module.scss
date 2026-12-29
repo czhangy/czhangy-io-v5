@@ -1,0 +1,45 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+$depth: 1.25rem;
+
+.case {
+    display: block;
+    perspective: 600px;
+    width: 100%;
+
+    // Turned to show its spine and top edge
+    .box {
+        display: block;
+        position: relative;
+        transform: rotateX(-6deg) rotateY(22deg);
+        transform-style: preserve-3d;
+        transition: transform 0.25s ease;
+
+        .side {
+            background: color-mix(in srgb, $accent 45%, black);
+            position: absolute;
+
+            @include box-faces($depth, 0);
+
+            &--top {
+                background: color-mix(in srgb, $accent 65%, black);
+            }
+        }
+    }
+
+    // Swings round to face the viewer
+    @media (hover: hover) {
+        &:hover {
+            .box {
+                transform: none;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .case .box {
+        transition: none;
+    }
+}

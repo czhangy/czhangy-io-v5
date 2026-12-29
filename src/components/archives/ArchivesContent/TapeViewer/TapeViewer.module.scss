@@ -70,14 +70,6 @@
                     font-size: 1.25rem;
                 }
 
-                .format {
-                    @include mono-label;
-
-                    color: $accent;
-                    font-size: 0.75rem;
-                    letter-spacing: 0.2em;
-                }
-
                 .genres {
                     display: flex;
                     flex-wrap: wrap;
@@ -132,11 +124,6 @@
             &--flipped {
                 transform: rotateY(198deg);
             }
-        }
-
-        // A box set is a chunkier thing to hold
-        &--box-set {
-            --depth: 4rem;
         }
     }
 

@@ -15,19 +15,11 @@ const Tape: React.FC<TapeProps> = ({
     searchQuery = '',
 }) => {
     // -------------------------------------------------------------------------
-    // RENDERING
-    // -------------------------------------------------------------------------
-
-    const isBoxSet: boolean = entry.mediaType === 'tv';
-
-    // -------------------------------------------------------------------------
     // MARKUP
     // -------------------------------------------------------------------------
 
     return (
-        <span
-            className={`${styles.tape}${isBoxSet ? ` ${styles['tape--box-set']}` : ''}`}
-        >
+        <span className={styles.tape}>
             <span className={styles.cover}>
                 <Image
                     className={styles.poster}

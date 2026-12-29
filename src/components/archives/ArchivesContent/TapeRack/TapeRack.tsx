@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Tape from '@/components/archives/ArchivesContent/Tape/Tape';
 import { Key } from '@/lib/static/enums';
 import { Content } from '@/lib/static/types';
+import TapeCase from './TapeCase/TapeCase';
 import styles from './TapeRack.module.scss';
 
 type TapeRackProps = {
@@ -204,7 +204,7 @@ const TapeRack: React.FC<TapeRackProps> = ({
                                                                 )
                                                             }
                                                         >
-                                                            <Tape
+                                                            <TapeCase
                                                                 entry={entry}
                                                                 isNewRelease={newReleaseIds.includes(
                                                                     entry.id

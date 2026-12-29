@@ -49,13 +49,4 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
-
-    // Seasons stacked behind the front sleeve
-    &--box-set {
-        box-shadow:
-            3px -3px 0 $surface,
-            4px -4px 0 rgb(white, 0.2),
-            7px -7px 0 $surface,
-            8px -8px 0 rgb(white, 0.2);
-    }
 }
