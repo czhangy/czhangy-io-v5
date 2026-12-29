@@ -1,7 +1,7 @@
 @use '@/styles/constants' as *;
 @use '@/styles/mixins' as *;
 
-$depth: 2rem;
+$depth: 0.75rem;
 
 // A solid block jutting out of the rack, sharing the rack's perspective
 .dvd-case {
