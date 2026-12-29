@@ -2,10 +2,19 @@
 @use '@/styles/mixins' as *;
 
 .file-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-top: 2rem;
+    // The monitor's stage turns off selection, which also blocks typing in the
+    // editor in some browsers
+    user-select: text;
+
+    .fields {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-height: 0;
+        overflow: hidden auto;
+        padding: 1rem 1.25rem;
+    }
 
     .body-field {
         display: flex;
@@ -87,7 +96,7 @@
             color: $foreground;
             font-family: $font-mono;
             font-size: 0.875rem;
-            min-height: 32rem;
+            min-height: 12rem;
             padding: 0.75rem;
             transition: border-color 0.15s ease;
 
