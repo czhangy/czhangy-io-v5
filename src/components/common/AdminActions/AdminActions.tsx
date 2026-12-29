@@ -13,6 +13,8 @@ type AdminActionsProps = {
     onEdit?: () => void;
     onDelete?: () => void;
     className?: string;
+    // Darkens the icons, which are otherwise made for the site's dark surfaces
+    isOnLight?: boolean;
 };
 
 const AdminActions: React.FC<AdminActionsProps> = ({
@@ -21,6 +23,7 @@ const AdminActions: React.FC<AdminActionsProps> = ({
     onEdit,
     onDelete,
     className,
+    isOnLight = false,
 }) => {
     // -------------------------------------------------------------------------
     // CONSTANTS
@@ -61,7 +64,9 @@ const AdminActions: React.FC<AdminActionsProps> = ({
     // -------------------------------------------------------------------------
 
     return (
-        <div className={`${styles['admin-actions']} ${className ?? ''}`}>
+        <div
+            className={`${styles['admin-actions']}${isOnLight ? ` ${styles['admin-actions--on-light']}` : ''} ${className ?? ''}`}
+        >
             {onHighlight ? (
                 <button
                     type="button"

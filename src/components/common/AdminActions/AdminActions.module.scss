@@ -26,4 +26,16 @@
             }
         }
     }
+
+    &--on-light {
+        .action-button {
+            color: rgb($background, 0.55);
+
+            @media (hover: hover) {
+                &:hover {
+                    color: $accent;
+                }
+            }
+        }
+    }
 }

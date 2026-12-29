@@ -29,10 +29,11 @@ export default class GoogleBooksHelpers {
 
     private static readonly apiKey = process.env.GOOGLE_BOOKS_API_KEY;
 
-    private static coverUrl(info: GoogleBooksVolumeInfo): string | null {
-        const url =
-            info.imageLinks?.thumbnail ?? info.imageLinks?.smallThumbnail;
-        return url ? url.replace('http:', 'https:') : null;
+    // The thumbnails it lists are too small to hold up close
+    private static coverUrl(item: GoogleBooksItem): string | null {
+        return item.volumeInfo.imageLinks
+            ? `https://books.google.com/books/publisher/content/images/frontcover/${item.id}?fife=w600`
+            : null;
     }
 
     private static titleCase(str: string): string {
@@ -115,7 +116,7 @@ export default class GoogleBooksHelpers {
         const data = (await res.json()) as GoogleBooksSearchResponse;
         const normalizedQuery = query.trim().toLowerCase();
         return (data.items ?? [])
-            .filter((item) => this.coverUrl(item.volumeInfo) !== null)
+            .filter((item) => this.coverUrl(item) !== null)
             .filter((item) => item.volumeInfo.publishedDate)
             .filter((item) => item.volumeInfo.authors?.length)
             .filter((item) => item.volumeInfo.categories?.length)
@@ -125,7 +126,7 @@ export default class GoogleBooksHelpers {
                 name: item.volumeInfo.title,
                 author: item.volumeInfo.authors?.[0] ?? null,
                 note: item.volumeInfo.publishedDate?.split('-')[0] ?? null,
-                cover: this.coverUrl(item.volumeInfo),
+                cover: this.coverUrl(item),
                 genres: this.normalizeGenres(item.volumeInfo.categories ?? []),
             }));
     }

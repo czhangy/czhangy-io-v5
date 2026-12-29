@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useState } from 'react';
 import Controls from '@/components/common/Controls/Controls';
 import Dropdown from '@/components/common/Dropdown/Dropdown';
 import Pagination from '@/components/common/Pagination/Pagination';
 import { useSession } from '@/lib/context/SessionContext';
+import useIsPhone from '@/lib/hooks/useIsPhone';
 import { Key } from '@/lib/static/enums';
 import { Game } from '@/lib/static/types';
 import ChimeHelpers from '@/lib/utils/ChimeHelpers';
@@ -30,7 +31,6 @@ const GamesContent: React.FC<GamesContentProps> = ({
     // CONSTANTS
     // -------------------------------------------------------------------------
 
-    const PHONE_QUERY: string = '(width <= 768px)';
     const SORT_BY_RATING: string = 'Top rated';
     const SORT_BY_NAME: string = 'A to Z';
 
@@ -40,12 +40,7 @@ const GamesContent: React.FC<GamesContentProps> = ({
 
     const { role } = useSession();
     const consoleRef = useRef<HTMLDivElement>(null);
-    const isPhone: boolean = useSyncExternalStore(
-        (onChange: () => void) =>
-            MediaHelpers.subscribeToQuery(PHONE_QUERY, onChange),
-        () => window.matchMedia(PHONE_QUERY).matches,
-        () => false
-    );
+    const isPhone: boolean = useIsPhone();
 
     // -------------------------------------------------------------------------
     // STATE

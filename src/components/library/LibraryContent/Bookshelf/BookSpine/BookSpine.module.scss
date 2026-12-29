@@ -1,0 +1,78 @@
+@use '@/styles/constants' as *;
+@use '@/styles/mixins' as *;
+
+// A solid block standing on the shelf, with its spine to the front
+.book-spine {
+    display: block;
+    height: var(--height);
+    pointer-events: none;
+    position: relative;
+    transform-origin: bottom;
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease;
+    width: var(--thickness);
+
+    // Printed over a color taken from the book's own cover
+    .spine {
+        align-items: center;
+        background: color-mix(in srgb, black 45%, var(--color, $surface));
+        border: 1px solid rgb(white, 0.15);
+
+        // Buttons don't pass their text color down
+        color: $foreground;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
+        padding: 0.4rem 0;
+        text-shadow: 0 0 3px black;
+        writing-mode: vertical-rl;
+
+        @include fill-parent;
+
+        // Runs on to a second line down the spine
+        .title {
+            @include mono-label;
+
+            font-size: 0.6rem;
+            line-height: 1.2;
+            max-height: 100%;
+            max-width: 2.4em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .side {
+        background: color-mix(in srgb, black 25%, var(--color, $surface));
+        position: absolute;
+
+        // Two thirds as deep as it is tall, like its cover
+        @include box-faces(calc(var(--height) * 2 / 3), 0);
+
+        &--top {
+            background: repeating-linear-gradient(
+                90deg,
+                #d8d2c4 0 2px,
+                #b9b3a6 2px 3px
+            );
+        }
+    }
+
+    // A bookmark hanging out over the top of the spine
+    .ribbon {
+        background: $accent;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+        height: 1.4rem;
+        left: 50%;
+        position: absolute;
+        top: -0.3rem;
+        transform: translateX(-50%) translateZ(2px);
+        width: 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-spine {
+        transition: none;
+    }
+}
