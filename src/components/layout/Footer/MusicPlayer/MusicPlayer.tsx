@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import PanelGlow from '@/components/common/PanelGlow/PanelGlow';
 import MusicIcon from '@/lib/icons/MusicIcon';
 import MuteIcon from '@/lib/icons/MuteIcon';
 import NextIcon from '@/lib/icons/NextIcon';
@@ -98,6 +99,7 @@ const MusicPlayer: React.FC = () => {
     const currentTrack: Track = MUSIC_TRACKS[trackIndex];
     const currentTimeLabel = StringHelpers.formatDuration(currentTime);
     const durationLabel = StringHelpers.formatDuration(duration);
+    const progress: number = duration > 0 ? currentTime / duration : 0;
 
     // -------------------------------------------------------------------------
     // EFFECTS
@@ -161,9 +163,14 @@ const MusicPlayer: React.FC = () => {
                     isExpanded ? 'Collapse music player' : 'Expand music player'
                 }
             >
-                <MusicIcon />
+                <span className={styles.icon}>
+                    <MusicIcon />
+                </span>
+                <span className={styles.heading}>
+                    <span className={styles.label}>NOW PLAYING</span>
+                </span>
             </button>
-            <div className={styles.content}>
+            <div className={styles.content} inert={!isExpanded}>
                 <div className={styles.inner}>
                     <div className={styles.info}>
                         <span className={styles.title}>
@@ -173,6 +180,16 @@ const MusicPlayer: React.FC = () => {
                             {currentTrack.source} · {currentTimeLabel} /{' '}
                             {durationLabel}
                         </span>
+                    </div>
+                    <div className={styles.progress} aria-hidden="true">
+                        <div
+                            className={styles.fill}
+                            style={
+                                {
+                                    '--progress': progress,
+                                } as React.CSSProperties
+                            }
+                        />
                     </div>
                     <div className={styles.controls}>
                         <button
@@ -210,9 +227,11 @@ const MusicPlayer: React.FC = () => {
                     </div>
                 </div>
             </div>
+            <PanelGlow />
             <audio
                 ref={audioRef}
                 src={currentTrack.file}
+                preload="metadata"
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
                 onEnded={handleNextClick}

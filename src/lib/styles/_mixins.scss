@@ -11,6 +11,37 @@
     flex: 1;
 }
 
+// Raised square surface shared by the home panels and the floating HUD controls.
+@mixin panel-surface {
+    background: $surface;
+    border: 1px solid $border-subtle;
+    box-shadow: 0 4px 12px rgb(black, 0.5);
+}
+
+// Borderless control within a panel surface, tinted on hover.
+@mixin hud-control {
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: $text-mid;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($accent, 0.08);
+            color: $accent;
+        }
+    }
+
+    &:focus-visible {
+        outline: 1px solid $accent;
+        outline-offset: -1px;
+    }
+}
+
 // Monospace bold text used for labels, titles, and navigation items.
 @mixin mono-label {
     font-family: $font-mono;

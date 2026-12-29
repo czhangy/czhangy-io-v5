@@ -2,9 +2,8 @@
 @use '@/styles/mixins' as *;
 
 .panel {
-    background: $surface;
-    border: 1px solid $border-subtle;
-    box-shadow: 0 4px 12px rgb(black, 0.5);
+    @include panel-surface;
+
     display: flex;
     flex-direction: column;
     grid-column: span var(--cols);

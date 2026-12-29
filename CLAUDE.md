@@ -139,6 +139,8 @@ Before writing a raw CSS value in a component SCSS file, check whether it belong
 - `full-height` — `flex: 1`, fills the remaining height in the page flex column (`body → .page-main → page component`); use on the outermost element of every full-page component
 - `mono-label` — `font-family: $font-mono; font-weight: 700` — use for all bold monospace text (titles, nav items, button labels)
 - `game-button` — bordered interactive button with hover accent transition — use for any standalone link or action button in the site UI
+- `panel-surface` — surface background, subtle square border and drop shadow — use for home panels and floating HUD controls; pair with `PanelGlow` (in `components/common/`) and `position: relative`
+- `hud-control` — borderless button or link within a `panel-surface`, with accent hover tint and focus outline
 - `focus-glow` — `border-color: $accent` + `box-shadow` accent glow — use in `:focus` blocks on interactive input elements
 
 ### SCSS nesting

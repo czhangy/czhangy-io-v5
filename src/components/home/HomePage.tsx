@@ -41,7 +41,7 @@ const HomePage = async () => {
                 isLoading={isLoading}
                 cols={6}
                 rows={3}
-                mobileOrder={5}
+                mobileOrder={7}
             />
             <GamePanelLoader isLoading={isLoading} cols={5} />
             <ProjectPanelLoader isLoading={isLoading} cols={5} />
@@ -50,22 +50,22 @@ const HomePage = async () => {
                 cols={6}
                 rows={isLoggedIn ? 2 : 3}
                 limit={isLoggedIn ? 3 : 5}
-                mobileOrder={6}
+                mobileOrder={8}
             />
             <VickyPanel
                 isLoading={isLoading}
                 cols={4}
                 rows={2}
-                mobileOrder={7}
+                mobileOrder={9}
             />
-            <NBAPanel isLoading={isLoading} cols={6} mobileOrder={4} />
+            <NBAPanel isLoading={isLoading} cols={6} mobileOrder={6} />
             {isLoggedIn ? (
-                <FilePanel isLoading={isLoading} cols={6} mobileOrder={8} />
+                <FilePanel isLoading={isLoading} cols={6} mobileOrder={4} />
             ) : null}
             <CardistryPanelLoader
                 isLoading={isLoading}
                 cols={6}
-                mobileOrder={9}
+                mobileOrder={5}
             />
             <SocialPanel isLoading={isLoading} cols={4} mobileOrder={10} />
         </>

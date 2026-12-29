@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import PanelGlow from './PanelGlow/PanelGlow';
+import PanelGlow from '@/components/common/PanelGlow/PanelGlow';
 import styles from './StatusPanel.module.scss';
 
 type StatusPanelProps = {
